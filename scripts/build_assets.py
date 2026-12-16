@@ -30,18 +30,52 @@ def flood_from_border(mask):
             reach = reach | (np.isin(lab, ids) & mask)
         if reach.sum() == prev: return reach
 
-def remove_white(im, thr=226):
-    """Xóa nền trắng nối với viền ảnh (không xóa vùng trắng bên trong vật thể)."""
+def _components(mask):
+    """Gán nhãn thành phần liên thông 4 hướng cho vùng True (BFS, dùng cho vùng nhỏ)."""
+    from collections import deque
+    h, w = mask.shape
+    lab = np.zeros((h, w), dtype=np.int32); n = 0
+    for y, x in np.argwhere(mask):
+        if lab[y, x]: continue
+        n += 1; lab[y, x] = n; dq = deque([(y, x)])
+        while dq:
+            cy, cx = dq.popleft()
+            for ny, nx in ((cy+1, cx), (cy-1, cx), (cy, cx+1), (cy, cx-1)):
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not lab[ny, nx]:
+                    lab[ny, nx] = n; dq.append((ny, nx))
+    return lab, n
+
+def remove_white(im, thr=226, holes='obj'):
+    """Xóa nền trắng nối với viền ảnh; sau đó xóa bóng đổ nhạt và các lỗ trắng bị bao kín.
+    holes='obj': xóa mọi mảng trắng bị bao (nhà, cây). holes='feet': chỉ xóa mảng ở 18% dưới (giữa hai chân)."""
     rgb = np.asarray(im.convert('RGB')).astype(int)
-    bg = flood_from_border(rgb.min(axis=2) >= thr)
-    # lượt 2: xóa bóng đổ xám nhạt sát vật thể (ít bão hòa, trong dải 18px quanh nền)
-    soft = (rgb.min(axis=2) >= 196) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 22) & ~bg
+    mn, mx = rgb.min(axis=2), rgb.max(axis=2)
+    bg = flood_from_border(mn >= thr)
+    soft = (mn >= 200) & ((mx - mn) < 30) & ~bg
     reach = Image.fromarray((bg * 255).astype('uint8'), 'L')
-    soft_im = Image.fromarray((soft * 255).astype('uint8'), 'L')
-    for _ in range(22):
-        grown = reach.filter(ImageFilter.MaxFilter(3))
-        reach = Image.fromarray(np.maximum(np.asarray(reach), np.minimum(np.asarray(grown), np.asarray(soft_im))), 'L')
+    soft_im = np.asarray(Image.fromarray((soft * 255).astype('uint8'), 'L'))
+    for _ in range(60):
+        grown = np.asarray(reach.filter(ImageFilter.MaxFilter(3)))
+        nxt = np.maximum(np.asarray(reach), np.minimum(grown, soft_im))
+        if (nxt == np.asarray(reach)).all(): break
+        reach = Image.fromarray(nxt, 'L')
     bg = np.asarray(reach) > 127
+    # lỗ trắng bị bao kín
+    cand = (mn >= 236) & ((mx - mn) < 16) & ~bg
+    if cand.any():
+        lab, n = _components(cand)
+        ys = np.where(~bg)[0]; top, bot = ys.min(), ys.max()
+        for k in range(1, n + 1):
+            m = lab == k; area = m.sum()
+            if area < 40: continue
+            cy = np.argwhere(m)[:, 0].mean()
+            if holes == 'obj' or cy > bot - 0.18 * (bot - top):
+                bg |= m
+    # vệt trắng mảnh sát mép bóng: bỏ điểm sáng, ít bão hòa nằm trong dải 6px quanh vùng đã xóa
+    whitish = (mn >= 205) & ((mx - mn) < 36)
+    for _ in range(2):
+        band = np.asarray(Image.fromarray((bg * 255).astype('uint8'), 'L').filter(ImageFilter.MaxFilter(13))) > 127
+        bg = bg | (band & whitish)
     alpha = np.where(bg, 0, 255).astype('uint8')
     a = Image.fromarray(alpha, 'L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
     out = im.convert('RGBA'); out.putalpha(a)
@@ -78,8 +112,8 @@ def split_columns(im, n, min_gap=20):
 # --- Nhân vật: lấy góc nhìn chính diện
 chars = {'dan_nam': 380, 'dan_nu': 380, 'dan_cu_ong': 380, 'dan_cu_ba': 380, 'dan_tre_em': 320, 'dan_be_gai': 320, 'quan': 520}
 for n, h in chars.items():
-    im = load(n + '.png'); im.thumbnail((1700, 1700))
-    im = remove_white(im)
+    im = load(n + '.png'); im.thumbnail((1200, 1200))
+    im = remove_white(im, holes='feet')
     views = split_columns(im, 3)
     print(n, 'views', len(views))
     front = trim(views[0])
@@ -115,7 +149,9 @@ print('-> ban_co.jpg', b.size)
 
 # --- Ô chọn (viền sáng), phông cảnh
 o = load('o_dan_top_chon.png'); o.thumbnail((512, 512)); save(o, 'o_chon.webp')
-n = load('nen_lang.png').convert('RGB'); n.thumbnail((2048, 2048)); n.save(os.path.join(OUT, 'nen_lang.jpg'), quality=82)
+n = load('nen_lang.png').convert('RGB'); W2, H2 = n.size
+n.paste(n.crop((W2 - 360, H2 - 190, W2 - 120, H2 - 60)).resize((200, 130)), (W2 - 200, H2 - 130))  # che dấu sao Gemini
+n.thumbnail((2048, 2048)); n.save(os.path.join(OUT, 'nen_lang.jpg'), quality=82)
 
 # --- UI: logo, khung điểm (xóa dấu sao góc phải dưới)
 for name, size in [('logo', 900), ('khung_diem', 900), ('icon_app', 512)]:
