@@ -149,6 +149,9 @@ print('-> ban_co.jpg', b.size)
 
 # --- Ô chọn (viền sáng), phông cảnh
 o = load('o_dan_top_chon.png'); o.thumbnail((512, 512)); save(o, 'o_chon.webp')
+for src, dst in [('o_dan_top_an.png', 'o_an.webp'), ('o_dan_top_khoa.png', 'o_khoa.webp')]:
+    o = load(src); o.thumbnail((512, 512)); save(o, dst)
+q = load('o_quan_top.png'); q.thumbnail((900, 900)); save(fit_h(trim(remove_white(q, 232)), 640), 'o_quan.webp')
 n = load('nen_lang.png').convert('RGB'); W2, H2 = n.size
 n.paste(n.crop((W2 - 360, H2 - 190, W2 - 120, H2 - 60)).resize((200, 130)), (W2 - 200, H2 - 130))  # che dấu sao Gemini
 n.thumbnail((2048, 2048)); n.save(os.path.join(OUT, 'nen_lang.jpg'), quality=82)

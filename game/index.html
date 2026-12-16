@@ -33,12 +33,15 @@ button.b{background:linear-gradient(#c8372a,#8e1c12);cursor:pointer;font-size:ca
 button.b.sec{background:linear-gradient(#7a4223,#4d2512);font-size:calc(15px*var(--u)*1.1)}
 button.b:active{transform:scale(.98)}
 .small{font-size:calc(12.5px*var(--u)*1.1);opacity:.85;text-align:left;line-height:1.4;margin:6px 0}
-#app.short .card{width:min(96%,820px);display:grid;grid-template-columns:34% 1fr;column-gap:16px;align-items:center;padding:10px 16px}
-#app.short .card img.logo{grid-column:1;grid-row:1/12;width:100%;max-height:70vh;object-fit:contain;margin:0}
-#app.short .card>*:not(img){grid-column:2}
+#app.short #menu .card{width:min(96%,820px);display:grid;grid-template-columns:34% 1fr;column-gap:16px;align-items:center;padding:10px 16px}
+#app.short #menu .card img.logo{grid-column:1;grid-row:1/12;width:100%;max-height:70vh;object-fit:contain;margin:0}
+#app.short #menu .card>*:not(img){grid-column:2}
 #app.short .row{margin:4px 0;font-size:13px}#app.short .chips button{font-size:12px;padding:4px 9px}#app.short .small{font-size:10.5px;margin:2px 0}
 #app.short button.b{font-size:15px;margin-top:4px;padding:7px}
-#app.short #res{font-size:20px;margin:4px 0}
+#app.short #end .card{width:min(86%,calc(420px*var(--u)*1.25));display:flex;flex-direction:column;align-items:center;text-align:center}
+#resImg{height:calc(130px*var(--u)*1.1);max-height:34vh;filter:drop-shadow(0 4px 6px #0008);margin-bottom:4px}
+#resSub{font-weight:600;font-size:calc(15px*var(--u)*1.1);opacity:.9}
+#res{font-size:20px;margin:4px 0}
 #load{position:fixed;inset:0;z-index:30;background:#3a1d0c;display:flex;align-items:center;justify-content:center;font-weight:700}
 #res{font-size:calc(26px*var(--u)*1.1);font-weight:800;margin:10px 0}
 </style></head><body>
@@ -59,7 +62,7 @@ button.b:active{transform:scale(.98)}
  <button class="b" id="start" data-i="play"></button>
  <button class="b sec" id="resume" data-i="resume" style="display:none"></button>
 </div></div>
-<div class="ov hide" id="end"><div class="card pill"><div id="res"></div><div id="resSub"></div><button class="b" id="again" data-i="again"></button></div></div>
+<div class="ov hide" id="end"><div class="card pill endcard"><img id="resImg" src="assets/quan.webp" alt=""><div id="res"></div><div id="resSub"></div><button class="b" id="again" data-i="again"></button></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -116,14 +119,14 @@ function layout(){const app=$('app');ROT=innerHeight>innerWidth*1.02;
 // toạ độ màn hình -> toạ độ ứng dụng (khi xoay 90 độ)
 const toApp=(cx,cy)=>ROT?[cy,innerWidth-cx]:[cx,cy];
 function fitCamera(){layout();const w=AW,h=AH;renderer.setSize(w,h,false);camera.aspect=w/h;
- const need=20.6,dH=(9.4/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+ const need=18.4,dH=(8.2/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
  controls.minDistance=d*0.55;controls.maxDistance=d*1.25;
  const dir=new THREE.Vector3().subVectors(camera.position,controls.target);
  if(dir.length()<1)dir.set(0,0.76,0.65);dir.normalize().multiplyScalar(d);camera.position.copy(controls.target).add(dir);camera.updateProjectionMatrix()}
 addEventListener('resize',fitCamera);
 /* ================= assets ================= */
 const loader=new THREE.TextureLoader(),TEX={};
-const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan','cay_da','luy_tre','kho_diem','o_chon','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
+const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_quan','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
 const EXTRA=[];
 function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
 async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),'ban_co.jpg',...EXTRA];
@@ -138,7 +141,7 @@ const QX=6.0;
 function cellPos(i){if(i===0)return[QX,0];if(i===6)return[-QX,0];if(i<6)return[(3-i)*2,-1.05];return[(i-9)*2,1.05]}
 const DAN=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai'];
 const DAN_H={dan_nam:.62,dan_nu:.62,dan_cu_ong:.62,dan_cu_ba:.6,dan_tre_em:.5,dan_be_gai:.5};
-let arrows=[],world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
+let arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
 function buildWorld(){
  world=new THREE.Group();scene.add(world);
  // nền xa + mặt đất
@@ -148,14 +151,19 @@ function buildWorld(){
  board.rotation.x=-Math.PI/2;board.position.y=-0.01;world.add(board);
  // nhà: hàng trên, hàng dưới, hai đầu
  for(let i=1;i<=11;i++){if(isQ(i))continue;const [x,z]=cellPos(i),top=i<6,k=top?i:i-6;
-  const ngoi=k%2===1;const h=spriteW(ngoi?'nha_dan_ngoi':'nha_dan_tranh',ngoi?2.3:2.0);
-  h.position.set(x+(ngoi?0.05:0),0,top?-3.7:4.1);world.add(h)}
- for(const sx of[-1,1]){const h=spriteW('nha_quan',2.7);h.position.set(sx*8.75,0,0.1);world.add(h)}
+  const ngoi=k%2===1;const h=spriteW(ngoi?'nha_dan_ngoi':'nha_dan_tranh',ngoi?1.95:1.7);
+  h.position.set(x+(ngoi?0.05:0),0,top?-3.2:3.45);world.add(h)}
+ for(const sx of[-1,1]){const h=spriteW('nha_quan',2.1);h.position.set(sx*7.95,0,0.1);world.add(h)}
  // mũi tên chọn hướng ngay trên cảnh
  for(const [k,nm] of [[-1,'mui_ten_trai'],[1,'mui_ten_phai']]){const a=sprite(nm,1.15,{cy:0.5});a.visible=false;a.userData.dir=k;a.renderOrder=30;a.material.depthTest=false;world.add(a);arrows.push(a)}
  // ô chọn
  selPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.05),new THREE.MeshBasicMaterial({map:TEX.o_chon,transparent:true,depthWrite:false,opacity:0}));
  selPlane.rotation.x=-Math.PI/2;selPlane.position.y=0.02;world.add(selPlane);
+ // lớp phủ: ô bị ăn, ô khóa, ô quan
+ flashPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.05),new THREE.MeshBasicMaterial({map:TEX.o_an,transparent:true,depthWrite:false,opacity:0}));flashPlane.rotation.x=-Math.PI/2;flashPlane.position.y=0.025;world.add(flashPlane);
+ const qa=TEX.o_quan.image.width/TEX.o_quan.image.height;
+ flashQ=new THREE.Mesh(new THREE.PlaneGeometry(4.05*qa,4.05),new THREE.MeshBasicMaterial({map:TEX.o_quan,transparent:true,depthWrite:false,opacity:0,color:0xff6a4a}));flashQ.rotation.x=-Math.PI/2;flashQ.position.y=0.025;world.add(flashQ);
+ for(const i of own(0)){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.95,1.95),new THREE.MeshBasicMaterial({map:TEX.o_khoa,transparent:true,depthWrite:false,opacity:0}));m.rotation.x=-Math.PI/2;m.position.set(cellPos(i)[0],0.022,cellPos(i)[1]);m.userData.idx=i;world.add(m);khoaPlanes.push(m)}
  // cell groups + pick planes
  for(let i=0;i<12;i++){const [x,z]=cellPos(i),q=isQ(i);
   const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
@@ -203,6 +211,7 @@ function fx(name,x,z,size,dur=800,rise=0.8){const s=spriteW(name,size,{cy:0.5,op
 function fly(from,to,name){return new Promise(res=>{const h=DAN_H[name];const s=sprite(name,h);world.add(s);
  flyList.push({s,from,to,t0:performance.now(),dur:230,done:()=>{world.remove(s);res()}})})}
 function tick(now){
+ for(const m of khoaPlanes){const want=(humanResolve&&selected===null&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
  for(const a of arrows)if(a.visible){const k=1+0.08*Math.sin(now/180);a.scale.set(1.15*a.userData.asp*k,1.15*k,1);a.position.x=a.userData.bx+a.userData.dir*0.12*Math.sin(now/180)}
  for(let k=fxList.length-1;k>=0;k--){const f=fxList[k],u=(now-f.t0)/f.dur;
   if(u>=1){world.remove(f.s);fxList.splice(k,1);continue}
@@ -268,7 +277,7 @@ async function play(p,start,dir,sid){
   else if(e.t==='sow'){const to=[cells3[e.i].x,cells3[e.i].z];await fly(hand,to,DAN[(Math.random()*6)|0]);if(sid!==sessionId)return false;hand=to;refresh(e.i)}
   else{refresh(e.i);updScore();msg(t('eat',who,e.d,e.q));
    const c=cells3[e.i];fx('fx_tien',c.x,c.z,1.6,900,1.0);if(e.q)fx('fx_vong',c.x,c.z,2.4,900,0.6);
-   selPlane.position.set(c.x,0.02,c.z);selPlane.material.color.set(0xff6a4a);selPlane.material.opacity=1;await sleep(750);selPlane.material.opacity=0;selPlane.material.color.set(0xffffff)}
+   const fp=isQ(e.i)?flashQ:flashPlane;fp.position.x=isQ(e.i)?(e.i===0?c.x-0.15:c.x+0.15):c.x;fp.position.z=c.z;if(isQ(e.i))fp.scale.x=e.i===0?1:-1;fp.material.opacity=1;await sleep(750);fp.material.opacity=0}
   updScore();
  }
  return true}
@@ -289,6 +298,7 @@ async function loop(sid,turn){
 }
 function finish(){
  const a=pts(G,0),b=pts(G,1);msg('');updScore();
+ $('resImg').src=a>b?'assets/quan.webp':a<b?'assets/dan_cu_ong.webp':'assets/dan_nam.webp';
  $('res').textContent=a>b?t('win',a,b):a<b?t('lose',a,b):t('draw',a);$('resSub').textContent=t('sub',a,b);
  if(a>=b)for(let k=0;k<8;k++)setTimeout(()=>fx('fx_phaohoa',(Math.random()-.5)*12,(Math.random()-.5)*4,3,1400,2.2),k*260);
  setTimeout(()=>$('end').classList.remove('hide'),1500)}
