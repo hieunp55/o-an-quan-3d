@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Ô ăn quan 3D – Làng quê</title>
+<meta name="claude:search" content="Game Ô ăn quan (mancala Việt Nam) 3D bằng three.js, theme làng quê. Quân là nhân vật chibi bằng đất nặn, ô là sân gạch đỏ, ô quan là đình làng. Chơi với máy ba mức độ, bật tắt luật quan non, đổi ngôn ngữ Việt hoặc Anh.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#5a2f17;--gold:#f3c969;--red:#a6281c;--paper:#fff3d6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f0;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--paper);-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.pill{background:linear-gradient(#7a4223,#4d2512);border:2px solid var(--gold);border-radius:14px;box-shadow:0 3px 8px #0006;color:var(--paper)}
+#msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);padding:8px 18px;font-weight:700;font-size:clamp(13px,2.4vw,18px);text-align:center;max-width:92vw;z-index:5}
+.panel{position:fixed;z-index:4;width:clamp(120px,15vw,178px);height:clamp(90px,11.25vw,133px);background:url(assets/khung_diem.webp) center/100% 100% no-repeat,linear-gradient(#f3e2b8,#f3e2b8) center 60%/80% 62% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a1d0c;text-shadow:0 1px 0 #fff8;line-height:1.1;padding:16% 12% 10%;overflow:hidden}
+.panel b.n{font-size:clamp(10px,1.3vw,13px)}.panel .pt{font-size:clamp(22px,3.6vw,36px);font-weight:800;color:#8a1a10}.panel small{white-space:nowrap;font-size:clamp(9px,1.1vw,11px);font-weight:700}
+#p1{left:8px;top:8px}#p0{left:8px;bottom:8px}
+.panel.act{filter:drop-shadow(0 0 10px #ffd54a)}
+#bot{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:18px;z-index:5;align-items:center}
+.arrow{border:0;background:none;padding:0;cursor:pointer;transition:transform .15s,opacity .2s,filter .2s}
+.arrow img{height:clamp(54px,11vw,84px);display:block;filter:drop-shadow(0 4px 4px #0006)}
+.arrow:disabled{opacity:.3;filter:grayscale(1);cursor:default}.arrow:not(:disabled):hover{transform:scale(1.1)}
+#menuBtn{position:fixed;top:10px;right:10px;z-index:6;padding:8px 14px;font:700 14px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(#0000,#0007),#0004;backdrop-filter:blur(3px)}
+.ov.hide{display:none}
+.card{width:min(92vw,460px);padding:18px 22px;text-align:center;max-height:96vh;overflow:auto}
+.card img.logo{width:min(70vw,300px,28vh);margin:-6px auto 0;display:block;filter:drop-shadow(0 4px 8px #0008)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0;font-weight:600;font-size:15px;text-align:left}
+select,button.b{font:700 15px "Be Vietnam Pro",sans-serif;border-radius:10px;border:2px solid var(--gold);background:#3a1d0c;color:var(--paper);padding:8px 12px}
+button.b{background:linear-gradient(#c8372a,#8e1c12);cursor:pointer;font-size:18px;width:100%;margin-top:8px;padding:11px}
+button.b.sec{background:linear-gradient(#7a4223,#4d2512);font-size:15px}
+button.b:active{transform:scale(.98)}
+input[type=checkbox]{width:22px;height:22px;accent-color:#c8372a}
+.small{font-size:12.5px;opacity:.85;text-align:left;line-height:1.45;margin:6px 0}
+#load{position:fixed;inset:0;z-index:30;background:#3a1d0c;display:flex;align-items:center;justify-content:center;font-weight:700}
+#res{font-size:26px;font-weight:800;margin:10px 0}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="load">Đang tải làng quê… <span id="pc"></span></div>
+<div id="msg" class="pill"></div>
+<div class="panel" id="p1"></div><div class="panel" id="p0"></div>
+<div id="bot"><button class="arrow" id="L" disabled><img src="assets/mui_ten_trai.webp" alt="◀"></button><button class="arrow" id="R" disabled><img src="assets/mui_ten_phai.webp" alt="▶"></button></div>
+<button id="menuBtn" class="pill" data-i="menu"></button>
+<div class="ov" id="menu"><div class="card pill">
+ <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
+ <div class="row"><span data-i="lang"></span><select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
+ <div class="row"><span data-i="theme"></span><select id="theme"><option value="village" data-i="t_village"></option><option disabled data-i="t_villa"></option><option disabled data-i="t_office"></option></select></div>
+ <div class="row"><span data-i="diff"></span><select id="diff"><option value="0" data-i="d0"></option><option value="1" data-i="d1" selected></option><option value="3" data-i="d3"></option></select></div>
+ <div class="row"><span data-i="quanNon"></span><input type="checkbox" id="non" checked></div>
+ <div class="row"><span data-i="first"></span><select id="first"><option value="0" data-i="f0"></option><option value="1" data-i="f1"></option></select></div>
+ <div class="small" id="howto"></div>
+ <button class="b" id="start" data-i="play"></button>
+ <button class="b sec" id="resume" data-i="resume" style="display:none"></button>
+</div></div>
+<div class="ov hide" id="end"><div class="card pill"><div id="res"></div><div id="resSub"></div><button class="b" id="again" data-i="again"></button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ================= i18n ================= */
+const I18={
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
+howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc.',
+yourTurn:'Lượt bạn: bấm vào một ô nhà có quân phía dưới',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
+pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân${q?` + ${q} quan!`:''}`,
+empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
+win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
+sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
+en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',first:'Who starts',f0:'You',f1:'Computer',
+play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
+howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken.',
+yourTurn:'Your turn: tap one of your houses with pieces',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
+pick:(w,n)=>w==='You'?`You pick up ${n} and sow`:`${w} picks up ${n} and sows`,eat:(w,d,q)=>`${w==='You'?'You capture':w+' captures'} ${d}${q?` + ${q} mandarin!`:''}`,
+empty:(w,debt)=>`${w==='You'?'You are':w+' is'} out of pieces: ${w==='You'?(debt?'borrow':'take'):(debt?'borrows':'takes')} 5 to refill`,
+win:(a,b)=>`🎉 You win ${a} – ${b}`,lose:(a,b)=>`Computer wins ${b} – ${a}`,draw:a=>`Draw ${a} – ${a}`,
+sub:(a,b)=>`You ${a} pts, computer ${b} pts`,pts:'pts'}};
+let lang=(localStorage.oaqLang)||'vi';try{if(!localStorage.oaqLang&&!/^vi/.test(navigator.language))lang='en'}catch(e){}
+const t=(k,...a)=>{const v=(I18[lang][k]??I18.vi[k]);return typeof v==='function'?v(...a):v};
+function applyLang(){document.documentElement.lang=lang;$('lang').value=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});$('howto').innerHTML=t('howto');updScore();
+ if(typeof G!=='undefined'&&G&&!busyMsg)msg(humanResolve?t('yourTurn'):'')}
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.oaqLang=lang}catch(_){}applyLang()};
+let busyMsg=false;
+const msg=s=>{$('msg').textContent=s;$('msg').style.display=s?'':'none'};
+/* ================= three setup ================= */
+const A='assets/';
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe0f0);
+const camera=new THREE.PerspectiveCamera(40,1,0.1,300);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=0.08;
+controls.minPolarAngle=0.55;controls.maxPolarAngle=1.12;controls.minAzimuthAngle=-0.7;controls.maxAzimuthAngle=0.7;
+controls.target.set(0,0.2,0.3);
+function fitCamera(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
+ const need=(w/h<1?17:22),d=Math.max(15,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+ controls.minDistance=d*0.55;controls.maxDistance=d*1.25;
+ const dir=new THREE.Vector3().subVectors(camera.position,controls.target);
+ if(dir.length()<1)dir.set(0,0.76,0.65);dir.normalize().multiplyScalar(d);camera.position.copy(controls.target).add(dir);camera.updateProjectionMatrix()}
+addEventListener('resize',fitCamera);
+/* ================= assets ================= */
+const loader=new THREE.TextureLoader(),TEX={};
+const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan','cay_da','luy_tre','kho_diem','o_chon','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui'];
+const EXTRA=[];
+function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
+async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),'ban_co.jpg','nen_lang.jpg',...EXTRA];
+ await Promise.all(all.map(async f=>{TEX[f.replace(/\.\w+$/,'')]=await loadTex(f);$('pc').textContent=Math.round(++n/all.length*100)+'%'}))}
+function sprite(name,h,opt={}){const tx=TEX[name],asp=tx.image.width/tx.image.height;
+ const m=new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:0.06,depthWrite:true,color:opt.color||0xffffff,opacity:opt.opacity??1});
+ const s=new THREE.Sprite(m);s.center.set(0.5,opt.cy??0.04);s.scale.set(h*asp,h,1);s.userData.asp=asp;return s}
+const spriteW=(name,w,opt)=>{const tx=TEX[name];return sprite(name,w/(tx.image.width/tx.image.height),opt)};
+/* ================= layout ================= */
+const isQ=i=>i===0||i===6;
+const QX=6.0;
+function cellPos(i){if(i===0)return[QX,0];if(i===6)return[-QX,0];if(i<6)return[(3-i)*2,-1.05];return[(i-9)*2,1.05]}
+const DAN=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai'];
+const DAN_H={dan_nam:.62,dan_nu:.62,dan_cu_ong:.62,dan_cu_ba:.6,dan_tre_em:.5,dan_be_gai:.5};
+let world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
+function buildWorld(){
+ world=new THREE.Group();scene.add(world);
+ // nền xa + mặt đất
+ const SH=96,sky=new THREE.Mesh(new THREE.PlaneGeometry(SH*16/9,SH),new THREE.MeshBasicMaterial({map:TEX.nen_lang}));
+ sky.position.set(0,SH*0.02,-48);world.add(sky);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,96),new THREE.MeshBasicMaterial({color:new THREE.Color(0x5c7a34).convertSRGBToLinear()}));
+ ground.rotation.x=-Math.PI/2;ground.position.set(0,-0.04,0);world.add(ground);
+ const fc=document.createElement('canvas');fc.width=512;fc.height=288;const fx_=fc.getContext('2d');
+ fx_.fillStyle='#000';fx_.fillRect(0,0,512,288);fx_.fillStyle='#fff';fx_.filter='blur(14px)';fx_.fillRect(26,22,460,244);
+ const board=new THREE.Mesh(new THREE.PlaneGeometry(15,15*9/16),new THREE.MeshBasicMaterial({map:TEX.ban_co,alphaMap:new THREE.CanvasTexture(fc),transparent:true}));
+ board.rotation.x=-Math.PI/2;board.position.y=-0.01;world.add(board);
+ // nhà: hàng trên, hàng dưới, hai đầu
+ for(let i=1;i<=11;i++){if(isQ(i))continue;const [x,z]=cellPos(i),top=i<6,k=top?i:i-6;
+  const ngoi=k%2===1;const h=spriteW(ngoi?'nha_dan_ngoi':'nha_dan_tranh',ngoi?2.3:2.0);
+  h.position.set(x+(ngoi?0.05:0),0,top?-3.45:3.75);world.add(h)}
+ for(const sx of[-1,1]){const h=spriteW('nha_quan',4.3);h.position.set(sx*9.2,0,0.2);world.add(h)}
+ const d1=spriteW('cay_da',3.6);d1.position.set(-9.5,0,-4.6);world.add(d1);
+ const d2=spriteW('luy_tre',3.0);d2.position.set(9.8,0,-4.8);world.add(d2);
+ const d3=spriteW('luy_tre',2.4);d3.position.set(-10.5,0,5.0);world.add(d3);
+ // kho điểm
+ const k0=spriteW('kho_diem',1.7);k0.position.set(-7.4,0,4.0);world.add(k0);
+ const k1=spriteW('kho_diem',1.5);k1.position.set(7.4,0,-4.0);world.add(k1);
+ // ô chọn
+ selPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.05),new THREE.MeshBasicMaterial({map:TEX.o_chon,transparent:true,depthWrite:false,opacity:0}));
+ selPlane.rotation.x=-Math.PI/2;selPlane.position.y=0.02;world.add(selPlane);
+ // cell groups + pick planes
+ for(let i=0;i<12;i++){const [x,z]=cellPos(i),q=isQ(i);
+  const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+  const pm=new THREE.Mesh(new THREE.PlaneGeometry(q?2.4:1.9,q?3.9:1.9),new THREE.MeshBasicMaterial({visible:false}));
+  pm.rotation.x=-Math.PI/2;pm.position.set(x,0.05,z);pm.userData.idx=i;world.add(pm);pickMeshes.push(pm);
+  const lab=makeLabel();lab.position.set(x,0.12,z+(q?1.6:0.82));world.add(lab);
+  cells3.push({g,x,z,lab,people:[]});
+ }
+}
+function makeLabel(){const c=document.createElement('canvas');c.width=128;c.height=64;const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));s.scale.set(0.8,0.4,1);s.center.set(0.5,0);s.renderOrder=20;s.userData={c,tx};return s}
+function setLabel(s,txt){const c=s.userData.c,x=c.getContext('2d');x.clearRect(0,0,128,64);
+ if(txt){x.fillStyle='#3a1d0ccc';x.strokeStyle='#f3c969';x.lineWidth=4;x.beginPath();
+  if(x.roundRect)x.roundRect(10,8,108,48,16);else x.rect(10,8,108,48);x.fill();x.stroke();
+  x.fillStyle='#fff3d6';x.font='bold 32px "Be Vietnam Pro",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,34)}
+ s.userData.tx.needsUpdate=true}
+/* ================= hiển thị quân ================= */
+let rng=12345;const rnd=()=>(rng=(rng*1664525+1013904223)%4294967296)/4294967296;
+function refresh(i){
+ const c=cells3[i],S=G.cells[i],q=isQ(i);
+ c.people.forEach(p=>c.g.remove(p));c.people=[];
+ const n=S.d,sc=n>16?0.62:n>9?0.78:1;
+ const half=q?[1.0,1.8]:[0.78,0.78];
+ const place=[];
+ if(q){for(let j=0;j<n;j++){const a=j*2.399,r=0.3+0.22*Math.sqrt(j+1);place.push([Math.cos(a)*Math.min(r,half[0])*0.95,Math.sin(a)*Math.min(r*1.6,half[1])*0.95])}}
+ else{const cols=Math.max(1,Math.ceil(Math.sqrt(n)));for(let j=0;j<n;j++){const r=Math.floor(j/cols),cc=j%cols,rows=Math.ceil(n/cols);
+   const gx=(cc-(Math.min(cols,n-r*cols)-1)/2)*(1.55/Math.max(cols,2)),gz=(r-(rows-1)/2)*(1.3/Math.max(rows,2));place.push([gx,gz])}}
+ const seedBase=i*97;
+ for(let j=0;j<n;j++){const name=DAN[(seedBase+j*5)%DAN.length],s=sprite(name,DAN_H[name]*sc);
+  s.position.set(place[j][0]+(rnd()-.5)*0.08,0.02,place[j][1]+(q?0:0.18));c.g.add(s);c.people.push(s)}
+ for(let k=0;k<S.q;k++){const s=sprite('quan',1.05);s.position.set(q?(i===0?0.15:-0.15):0,0.02,q?-0.55+k*0.5:0);c.g.add(s);c.people.push(s)}
+ setLabel(c.lab,(S.d||S.q)?(S.q?`${S.d}+♛`:String(S.d)):'');
+ c.pop=1;
+}
+function refreshAll(){for(let i=0;i<12;i++)refresh(i);updScore()}
+function updScore(){
+ if(typeof G==='undefined'||!G)return;
+ const pt=p=>G.dan[p]+10*G.quan[p];
+ const html=(p,name)=>`<b class="n">${name}</b><div class="pt">${pt(p)}</div><small>${G.dan[p]} 👤 · ${G.quan[p]} ♛</small>`;
+ $('p0').innerHTML=html(0,t('you'));$('p1').innerHTML=html(1,t('cpu'));
+ $('p0').classList.toggle('act',turnNow===0);$('p1').classList.toggle('act',turnNow===1)}
+/* ================= hiệu ứng ================= */
+function fx(name,x,z,size,dur=800,rise=0.8){const s=spriteW(name,size,{cy:0.5,opacity:1});s.position.set(x,0.5,z);world.add(s);
+ fxList.push({s,t0:performance.now(),dur,rise,size,y0:0.5})}
+function fly(from,to,name){return new Promise(res=>{const h=DAN_H[name];const s=sprite(name,h);world.add(s);
+ flyList.push({s,from,to,t0:performance.now(),dur:230,done:()=>{world.remove(s);res()}})})}
+function tick(now){
+ for(let k=fxList.length-1;k>=0;k--){const f=fxList[k],u=(now-f.t0)/f.dur;
+  if(u>=1){world.remove(f.s);fxList.splice(k,1);continue}
+  f.s.position.y=f.y0+f.rise*u;const sc=f.size*(0.6+0.8*Math.min(1,u*2));const a=f.s.userData.asp;f.s.scale.set(sc,sc/a,1);f.s.material.opacity=u<0.6?1:(1-u)/0.4}
+ for(let k=flyList.length-1;k>=0;k--){const f=flyList[k],u=Math.min(1,(now-f.t0)/f.dur);
+  f.s.position.set(f.from[0]+(f.to[0]-f.from[0])*u,0.02+Math.sin(u*Math.PI)*0.9,f.from[1]+(f.to[1]-f.from[1])*u);
+  if(u>=1){flyList.splice(k,1);f.done()}}
+ for(const c of cells3){if(c.pop>0.01){c.pop*=0.9;c.g.position.y=0.12*c.pop}else c.g.position.y=0}
+}
+/* ================= luật ================= */
+let G=null,humanResolve=null,selected=null,turnNow=0,sessionId=0;
+const own=p=>p===0?[7,8,9,10,11]:[1,2,3,4,5];
+function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').checked}}
+const capturable=(S,i)=>{const c=S.cells[i];return !(c.q>0&&S.quanNon&&c.d<5)};
+function* moveGen(S,p,start,dir){
+ const nx=i=>(i+dir+12)%12;
+ let hand=S.cells[start].d;S.cells[start].d=0;yield{t:'pick',i:start,n:hand};
+ let pos=start;
+ while(true){
+  while(hand>0){pos=nx(pos);S.cells[pos].d++;hand--;yield{t:'sow',i:pos}}
+  const n1=nx(pos),c1=S.cells[n1];
+  if(!isQ(n1)&&c1.d>0){hand=c1.d;c1.d=0;pos=n1;yield{t:'pick',i:n1,n:hand};continue}
+  if(c1.d===0&&c1.q===0){
+   let cur=n1;
+   while(true){
+    const n2=nx(cur),c2=S.cells[n2];
+    if((c2.d>0||c2.q>0)&&capturable(S,n2)){
+     S.dan[p]+=c2.d;S.quan[p]+=c2.q;const ev={t:'capture',i:n2,d:c2.d,q:c2.q};c2.d=0;c2.q=0;yield ev;
+     cur=nx(n2);const cc=S.cells[cur];if(cc.d||cc.q)break;
+    }else break;
+   }
+  }
+  return;
+ }
+}
+const clone=S=>({cells:S.cells.map(c=>({...c})),dan:[...S.dan],quan:[...S.quan],quanNon:S.quanNon});
+const ended=S=>S.cells[0].q+S.cells[6].q===0;
+const pts=(S,p)=>S.dan[p]+10*S.quan[p];
+function refill(S,p){if(own(p).every(i=>S.cells[i].d===0)){S.dan[p]-=5;own(p).forEach(i=>S.cells[i].d=1);return true}return false}
+function movesOf(S,p){const m=[];for(const i of own(p))if(S.cells[i].d>0)for(const d of[1,-1])m.push([i,d]);return m}
+function search(S,p,depth){
+ const S0=clone(S);refill(S0,p);let best=-1e9;
+ for(const [i,d] of movesOf(S0,p)){const S2=clone(S0);for(const _ of moveGen(S2,p,i,d));
+  let v=pts(S2,p)-pts(S2,1-p);
+  if(depth>1&&!ended(S2))v=-search(S2,1-p,depth-1);
+  v+=Math.random()*0.3;if(v>best)best=v}
+ return best===-1e9?0:best}
+function aiPick(){const mv=movesOf(G,1);
+ if(DIFF===0)return mv[Math.random()*mv.length|0];
+ let best=null,bs=-1e9;
+ for(const [i,d] of mv){const S2=clone(G);for(const _ of moveGen(S2,1,i,d));
+  let v=pts(S2,1)-pts(S2,0);if(DIFF>1&&!ended(S2))v=-search(S2,0,DIFF-1);v+=Math.random()*0.3;
+  if(v>bs){bs=v;best=[i,d]}}
+ return best}
+let DIFF=1;
+/* ================= vòng chơi ================= */
+let hand=[0,0];
+async function play(p,start,dir,sid){
+ const who=p?t('cpu'):t('you');
+ for(const e of moveGen(G,p,start,dir)){
+  if(sid!==sessionId)return false;
+  if(e.t==='pick'){hand=[cells3[e.i].x,cells3[e.i].z];refresh(e.i);msg(t('pick',who,e.n));await sleep(380)}
+  else if(e.t==='sow'){const to=[cells3[e.i].x,cells3[e.i].z];await fly(hand,to,DAN[(Math.random()*6)|0]);if(sid!==sessionId)return false;hand=to;refresh(e.i)}
+  else{refresh(e.i);updScore();msg(t('eat',who,e.d,e.q));
+   const c=cells3[e.i];fx('fx_tien',c.x,c.z,1.6,900,1.0);if(e.q)fx('fx_vong',c.x,c.z,2.4,900,0.6);
+   selPlane.position.set(c.x,0.02,c.z);selPlane.material.color.set(0xff6a4a);selPlane.material.opacity=1;await sleep(750);selPlane.material.opacity=0;selPlane.material.color.set(0xffffff)}
+  updScore();
+ }
+ return true}
+async function loop(sid,turn){
+ while(true){
+  if(sid!==sessionId)return;
+  turnNow=turn;updScore();
+  if(ended(G)){
+   for(let p=0;p<2;p++)for(const i of own(p)){G.dan[p]+=G.cells[i].d;G.cells[i].d=0}
+   for(const i of[0,6]){G.dan[turn]+=G.cells[i].d;G.cells[i].d=0}
+   refreshAll();finish();return}
+  if(refill(G,turn)){refreshAll();msg(t('empty',turn?t('cpu'):t('you'),G.dan[turn]<0));await sleep(1300)}
+  if(turn===0){msg(t('yourTurn'));
+   const mv=await new Promise(r=>humanResolve=r);if(sid!==sessionId)return;
+   if(!await play(0,mv[0],mv[1],sid))return;
+  }else{msg(t('cpuThink'));await sleep(800);if(sid!==sessionId)return;const [i,d]=aiPick();if(!await play(1,i,d,sid))return}
+  turn^=1}
+}
+function finish(){
+ const a=pts(G,0),b=pts(G,1);msg('');updScore();
+ $('res').textContent=a>b?t('win',a,b):a<b?t('lose',a,b):t('draw',a);$('resSub').textContent=t('sub',a,b);
+ if(a>=b)for(let k=0;k<8;k++)setTimeout(()=>fx('fx_phaohoa',(Math.random()-.5)*12,(Math.random()-.5)*4,3,1400,2.2),k*260);
+ setTimeout(()=>$('end').classList.remove('hide'),1500)}
+/* ================= nhập liệu ================= */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
+function pickAt(cx,cy){mouse.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
+ const h=ray.intersectObjects(pickMeshes)[0];return h?h.object.userData.idx:null}
+const canPick=i=>i!==null&&humanResolve&&own(0).includes(i)&&G.cells[i].d>0;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointermove',e=>{if(!humanResolve||selected!==null)return;const i=pickAt(e.clientX,e.clientY);
+ renderer.domElement.style.cursor=canPick(i)?'pointer':'default';
+ if(canPick(i)){const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.material.opacity=0.55}else selPlane.material.opacity=0});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!humanResolve)return;
+ const i=pickAt(e.clientX,e.clientY);if(canPick(i))select(i)});
+function select(i){selected=i;const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.material.opacity=1;
+ $('L').disabled=$('R').disabled=false;msg(t('pickDir'))}
+function go(dir){if(selected===null||!humanResolve)return;const i=selected;selected=null;selPlane.material.opacity=0;
+ $('L').disabled=$('R').disabled=true;const r=humanResolve;humanResolve=null;r([i,dir])}
+$('L').onclick=()=>go(-1);$('R').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+/* ================= menu ================= */
+function startGame(){
+ sessionId++;humanResolve=null;selected=null;$('L').disabled=$('R').disabled=true;selPlane.material.opacity=0;
+ fxList.forEach(f=>world.remove(f.s));fxList=[];
+ DIFF=+$('diff').value;G=newState();rng=12345;refreshAll();
+ $('menu').classList.add('hide');$('end').classList.add('hide');$('resume').style.display='';
+ loop(sessionId,+$('first').value)}
+$('start').onclick=startGame;$('again').onclick=startGame;
+$('resume').onclick=()=>$('menu').classList.add('hide');
+$('menuBtn').onclick=()=>$('menu').classList.remove('hide');
+/* ================= khởi động ================= */
+(async()=>{
+ applyLang();
+ try{await loadAll()}catch(e){$('load').textContent='Lỗi tải ảnh: '+e;return}
+ fitCamera();G=newState();buildWorld();refreshAll();$('load').remove();
+ renderer.setAnimationLoop(now=>{tick(now);controls.update();renderer.render(scene,camera)});
+ window.__ready=true;
+})();
+</script></body></html>
