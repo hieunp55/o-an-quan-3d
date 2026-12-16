@@ -1,6 +1,6 @@
 # Ảnh theme làng quê
 
-Ảnh lấy từ chat Gemini "Làng Quê Chibi". Tên file theo `docs/gemini-prompts-lang-que.md`. Tất cả là PNG.
+Ảnh lấy từ chat Gemini "Làng Quê Chibi". Tên file theo `docs/gemini-prompts-lang-que.md` và `docs/gemini-prompts-bo-sung.md`. Tất cả là PNG.
 
 | File | Mục | Nội dung | Ghi chú |
 |---|---|---|---|
@@ -19,8 +19,16 @@
 | `nut.png` | D3 | 3 nút gỗ sơn son: bình thường, được chọn, bị khóa | 2720x1530, 3 nút chung một tấm chưa cắt. Chữ in sẵn trên nút (đúng dấu); nên dùng font trong game. Còn dấu sao Gemini |
 | `icon_app.png` | D4 | Quan chibi trên nền trống đồng đỏ son | 2048x2048, cần thu về 1024x1024. Góc bo có nền trong suốt. Còn dấu sao Gemini |
 | `feature_graphic.png` | D5 | Trẻ em và ông bà chơi ô ăn quan trước đình | 1024x500 đúng cỡ, nhưng viền mờ và nền trong suốt; Play Store cần ảnh không trong suốt. Còn dấu sao Gemini |
+| `nha_dan_tranh.png` | B1 | Nhà tranh mái rạ, vách đất | 2048x2048, nền không trong suốt |
+| `nha_quan.png` | B3 | Nhà quan mái ngói cong | 2048x2048, nền không trong suốt |
+| `texture_go_lim.png` | C3 | Texture gỗ lim | 2048x2048. Còn dấu sao Gemini thấy rõ |
+| `kho_diem.png` | bổ sung | Rổ thóc và nồi gạo đựng quân ăn được | 2336x1752, hai món chung một tấm, nền không trong suốt |
+| `cay_da.png` | bổ sung | Cây đa | 2048x2048, nền không trong suốt |
+| `luy_tre.png` | bổ sung | Lũy tre | 2048x2048, nền không trong suốt |
+| `hieu_ung.png` | bổ sung | Bộ hiệu ứng, lưới 3x2 | 2496x1664, chưa cắt, nền không trong suốt |
+| `feature_graphic-v2.png` | D5 | Feature graphic bản mới | 1024x500, không trong suốt, đúng yêu cầu Play Store. Thêm -v2 vì đã có `feature_graphic.png` |
 | `canh-lang-que.jpg` | ngoài A–D | Cảnh làng, hai bé chibi trên đường làng | 1752x2336, ảnh dọc |
 | `canh-lang-que-vuon-rau.jpg` | ngoài A–D | Cảnh làng có vườn rau, hàng rào cây | 1752x2336, bản sửa của ảnh trên |
 
 ## Còn thiếu
-- A2 `dan_nu.png`, B1 `nha_dan_tranh.png`, B3 `nha_quan.png`, texture gỗ lim
+Chưa có trong chat Gemini: A2 `dan_nu.png` (prompt có nhưng Gemini không ra ảnh), `o_dan_top.png`, `huong_ten.png`, bộ nút trống không chữ.
