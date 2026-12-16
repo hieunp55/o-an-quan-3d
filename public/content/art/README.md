@@ -19,10 +19,10 @@
 | `nut.png` | D3 | 3 nút gỗ sơn son: bình thường, được chọn, bị khóa | 2720x1530, 3 nút chung một tấm chưa cắt. Chữ in sẵn trên nút (đúng dấu); nên dùng font trong game. Còn dấu sao Gemini |
 | `icon_app.png` | D4 | Quan chibi trên nền trống đồng đỏ son | 2048x2048, cần thu về 1024x1024. Góc bo có nền trong suốt. Còn dấu sao Gemini |
 | `feature_graphic.png` | D5 | Trẻ em và ông bà chơi ô ăn quan trước đình | 1024x500 đúng cỡ, nhưng viền mờ và nền trong suốt; Play Store cần ảnh không trong suốt. Còn dấu sao Gemini |
-| `nha_dan_tranh.png` | B1 | Nhà tranh mái rạ, vách đất | 2048x2048, nền không trong suốt |
-| `nha_quan.png` | B3 | Nhà quan mái ngói cong | 2048x2048, nền không trong suốt |
+| `nha_dan_tranh.png` | B1 | Nhà tranh | 2048x2048, nền không trong suốt |
+| `nha_quan.png` | B3 | Nhà quan | 2048x2048, nền không trong suốt |
 | `texture_go_lim.png` | C3 | Texture gỗ lim | 2048x2048. Còn dấu sao Gemini thấy rõ |
-| `kho_diem.png` | bổ sung | Rổ thóc và nồi gạo đựng quân ăn được | 2336x1752, hai món chung một tấm, nền không trong suốt |
+| `kho_diem.png` | bổ sung | Rổ thóc và nồi gạo (kho điểm) | 2336x1752, hai món chung một tấm, nền không trong suốt |
 | `cay_da.png` | bổ sung | Cây đa | 2048x2048, nền không trong suốt |
 | `luy_tre.png` | bổ sung | Lũy tre | 2048x2048, nền không trong suốt |
 | `hieu_ung.png` | bổ sung | Bộ hiệu ứng, lưới 3x2 | 2496x1664, chưa cắt, nền không trong suốt |
