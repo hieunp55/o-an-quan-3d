@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Ô ăn quan 3D – Nghiên cứu & đề xuất gameplay</title>
+<meta name="claude:search" content="Tài liệu thiết kế game Ô ăn quan 3D bằng three.js: luật chơi truyền thống và biến thể, gameplay cho các theme làng quê, biệt phủ, công sở, kiến trúc kỹ thuật, danh sách asset và câu hỏi cần trả lời.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:16px/1.65 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:24px 18px 80px;color:#222;background:#fffdf8}
+h1{font-size:30px;margin-bottom:4px}h2{margin-top:44px;border-bottom:2px solid #e8d9b5;padding-bottom:6px}h3{margin-top:26px}
+.sub{color:#777;margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{border:1px solid #e3d9c0;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f6ecd4}
+.card{background:#f6f0e0;border-radius:10px;padding:12px 16px;margin:14px 0}
+code{background:#f0eadb;padding:1px 5px;border-radius:4px;font-size:14px}
+pre{background:#2a2a2a;color:#eee;padding:12px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.45}
+.q li{margin:6px 0}
+.tag{display:inline-block;background:#ffd54a;border-radius:6px;padding:0 7px;font-size:13px;font-weight:600}
+</style></head><body>
+<h1>Ô ăn quan 3D</h1>
+<p class="sub">Nghiên cứu luật chơi, đề xuất gameplay theo theme, kiến trúc three.js và danh sách asset</p>
+<div class="card"><b>Tóm tắt.</b> Giữ nguyên luật Ô ăn quan truyền thống làm "lõi" game, rồi mỗi theme chỉ thay <i>giao diện, nhân vật, âm thanh và một vài "luật phụ" tùy chọn</i> để khác biệt. Đi kèm là một <b>bản chơi thử three.js</b> (đã chạy được: chơi với máy, 3 theme, luật quan non, vay quân) để bạn cảm nhận thử.</div>
+
+<h2>1. Luật Ô ăn quan truyền thống</h2>
+<h3>Bàn cờ và quân</h3>
+<ul>
+<li>Bàn chữ nhật chia <b>10 ô dân</b> (2 hàng × 5 ô) và <b>2 ô quan</b> hình bán nguyệt ở hai đầu. Mỗi người ngồi một bên, sở hữu hàng 5 ô dân phía mình.</li>
+<li>Mỗi ô dân có <b>5 quân dân</b> (sỏi, hạt, quân nhỏ), mỗi ô quan có <b>1 quan</b> (to, giá trị 10 dân; có vùng dùng 5 hoặc 10). Tổng: 50 dân + 2 quan = 70 điểm.</li>
+</ul>
+<h3>Một lượt đi</h3>
+<ol>
+<li>Chọn một ô dân của mình có quân, chọn <b>hướng</b> (trái hoặc phải), bốc <b>toàn bộ</b> quân trong ô đó, rải lần lượt mỗi ô một quân.</li>
+<li>Rải xong, nhìn ô kế tiếp: 
+ <ul><li><b>Ô dân có quân</b>: bốc hết quân ô đó và rải tiếp cùng hướng.</li>
+ <li><b>Ô quan có quân</b> (hoặc hai ô liền có quân): mất lượt, đổi người.</li>
+ <li><b>Ô trống</b>, sau đó là ô có quân: <b>ăn</b> toàn bộ quân ô đó. Nếu tiếp theo lại là một ô trống rồi một ô có quân thì ăn tiếp (ăn liên hoàn). Hết điều kiện thì dừng.</li>
+ <li><b>Ô trống rồi lại ô trống</b>: mất lượt.</li></ul></li>
+</ol>
+<h3>Các luật đặc biệt</h3>
+<table>
+<tr><th>Luật</th><th>Nội dung</th><th>Gợi ý cho game</th></tr>
+<tr><td>Quan non</td><td>Ô quan chứa quan nhưng <b>dưới 5 dân</b> thì chưa được ăn. Đủ 5 dân trở lên ("quan già") mới ăn được.</td><td>Bật mặc định, cho tắt trong tuỳ chọn.</td></tr>
+<tr><td>Hết quân phải rải (vay quân)</td><td>Khi đến lượt mà cả 5 ô dân của mình trống, lấy <b>5 dân đã ăn</b> rải mỗi ô 1 quân. Nếu không đủ 5 thì <b>vay đối phương</b> và trả lại bằng các quân ăn được sau đó.</td><td>Đã làm trong prototype (điểm dân có thể âm = đang nợ).</td></tr>
+<tr><td>Kết thúc</td><td>Ván kết thúc khi <b>cả hai quan đã bị ăn</b>. Dân còn trên bàn thuộc về chủ hàng ô.</td><td>Một số vùng kết thúc khi hết quan và còn lại ít quân; có thể thêm giới hạn số lượt.</td></tr>
+<tr><td>Tính điểm</td><td>Quan = 10 (hoặc 5) dân, thắng khi điểm cao hơn. Có nơi chơi nhiều ván, người thua phải "trả" quân sang ván sau (thế chân).</td><td>Cho chọn quan = 10 hoặc 5.</td></tr>
+<tr><td>Biến thể vùng miền</td><td>Số dân mỗi ô (5 hoặc 10), số quan, hướng rải một chiều hay hai chiều, ăn quan mất hết dân trong ô hay chỉ một phần.</td><td>Làm "bộ luật" dạng cấu hình dữ liệu (JSON) để dễ thêm.</td></tr>
+</table>
+<p class="sub">Nguồn tham khảo: <a href="https://en.wikipedia.org/wiki/%C3%94_%C4%83n_quan">Wikipedia – Ô ăn quan</a>, <a href="https://mancala.fandom.com/wiki/%C3%94_%C4%82n_Quan">Mancala Wiki</a>. Các biến thể địa phương có khác biệt nhỏ; tài liệu này lấy luật phổ biến nhất làm chuẩn. Nếu gia đình bạn chơi theo luật riêng, hãy nói để mình chỉnh theo.</p>
+
+<h2>2. Gameplay theo từng theme</h2>
+<p>Nguyên tắc: <b>luật lõi giống nhau</b> để người chơi học một lần, mỗi theme thêm "lớp" câu chuyện và vài cơ chế phụ <i>tùy chọn</i>.</p>
+
+<h3>🌾 Làng quê truyền thống</h3>
+<ul>
+<li><b>Hình ảnh:</b> sân đình, mỗi ô dân là một nhà tranh/ngói của dân làng; ô quan là <b>nhà quan to đẹp</b> (đình hoặc phủ quan, mái cong, cột son). Dân là người thật dạng chibi: nón lá, áo nâu, áo tứ thân. Quan: mũ cánh chuồn, áo thụng đỏ.</li>
+<li><b>Hoạt ảnh:</b> bốc quân là cả nhóm người chạy ra khỏi nhà; rải là từng người bước sang nhà tiếp theo; ăn là người bị "mời về" làng người chơi (đi theo hàng về kho điểm).</li>
+<li><b>Gameplay riêng (tùy chọn):</b> <i>Mùa lễ hội</i>: mỗi 5 lượt có sự kiện (đình làng mở hội: ăn quan được +2 điểm thưởng). <i>Thóc gạo</i>: dân ăn được đổi thành thóc để mở khóa trang trí làng.</li>
+<li><b>Âm thanh:</b> tiếng gà, trống làng, đàn bầu/sáo nền, tiếng "cộc" gỗ khi rải.</li>
+</ul>
+
+<h3>🏛️ Biệt phủ hiện đại</h3>
+<ul>
+<li><b>Hình ảnh:</b> mỗi ô dân là một căn biệt thự trong khu đô thị, có hồ bơi, vườn; ô quan là <b>biệt phủ lớn</b> có cổng vàng và cột La Mã. Dân là nhân viên, vệ sĩ, quản gia mặc vest; quan là chủ tịch/đại gia.</li>
+<li><b>Hoạt ảnh:</b> người bước ra bằng xe golf hoặc đi bộ qua đường lát đá; ăn quan thì "chủ nhà" mới chuyển về phe mình với hiệu ứng lấp lánh vàng.</li>
+<li><b>Gameplay riêng:</b> <i>Tài sản</i>: mỗi ô có "giá trị" (hồ bơi, vườn); ai ăn ô có tài sản nhận thêm điểm thưởng nhỏ. <i>Két sắt</i>: một lần mỗi ván được "khóa" một ô để không bị ăn trong 2 lượt.</li>
+<li><b>Âm thanh:</b> nhạc lounge/jazz nhẹ, tiếng xe, tiếng tiền xu khi ăn.</li>
+</ul>
+
+<h3>🏢 Công sở</h3>
+<ul>
+<li><b>Hình ảnh:</b> mỗi ô dân là một <b>ô làm việc/phòng ban</b> (bàn, máy tính, vách ngăn); ô quan là <b>phòng giám đốc</b> kính, biển vàng. Dân là nhân viên văn phòng, quan là giám đốc.</li>
+<li><b>Hoạt ảnh:</b> nhân viên cầm tài liệu đi sang bàn tiếp theo; ăn quan là "thăng chức / điều chuyển" về phe mình.</li>
+<li><b>Gameplay riêng:</b> <i>Họp giao ban</i>: sau vài lượt có sự kiện ngẫu nhiên (cúp điện làm 1 ô bị khóa, deadline thưởng điểm). <i>Tăng ca</i>: một lần mỗi ván được đi thêm một lượt, đổi lại phải rải 1 quân vào "hộp phạt".</li>
+<li><b>Âm thanh:</b> tiếng gõ phím, điện thoại, nhạc nền văn phòng, "ting" khi ăn.</li>
+</ul>
+
+<h3>Theme đề xuất thêm</h3>
+<table>
+<tr><th>Theme</th><th>Ô dân / ô quan</th><th>Điểm hay</th></tr>
+<tr><td>🏯 Hoàng cung xưa</td><td>Cung điện, ô quan là ngai vàng</td><td>Quân là cung nữ, binh lính, vua; hợp trang phục cổ.</td></tr>
+<tr><td>🚀 Trạm vũ trụ</td><td>Khoang tàu / khoang chỉ huy</td><td>Phi hành gia, robot; tách riêng khỏi bối cảnh Việt.</td></tr>
+<tr><td>🍜 Phố ẩm thực</td><td>Quán ăn / nhà hàng lớn</td><td>Đầu bếp, thực khách; dễ làm ấm áp, vui nhộn.</td></tr>
+<tr><td>🏫 Trường học</td><td>Lớp học / phòng hiệu trưởng</td><td>Hợp chế độ chơi gia đình, trẻ em.</td></tr>
+</table>
+<p><b>Theme "gia đình" (ảnh thật):</b> nếu bạn có ảnh người thân, có thể dùng làm mặt quân (xem mục câu hỏi).</p>
+
+<h2>3. Chế độ chơi</h2>
+<ul>
+<li>Chơi với máy (3 độ khó: ngẫu nhiên, tham lam một nước, tìm kiếm 3–4 nước kiểu minimax).</li>
+<li>Chơi 2 người chung máy (hot-seat).</li>
+<li>Chơi online (giai đoạn sau): phòng 2 người, đồng bộ nước đi qua WebSocket, vì luật xác định nên chỉ cần gửi <code>(ô, hướng)</code>.</li>
+<li>Màn hướng dẫn: bàn nhỏ chỉ ra từng tình huống (ăn, mất lượt, vay quân).</li>
+</ul>
+
+<h2>4. Kiến trúc kỹ thuật (three.js)</h2>
+<pre>src/
+  core/    rules.js      luật thuần (không dính đồ họa), sinh sự kiện: pick / sow / capture / endTurn
+           ai.js         random, greedy, minimax (chạy trong Web Worker)
+           ruleset/      *.json  cấu hình biến thể (số dân, quan = 10 hay 5, quan non, ...)
+  view/    board.js      dựng bàn từ theme, định vị 12 ô
+           pieces.js     người (model GLB + đổi vật liệu), tạo InstancedMesh khi quân nhiều
+           anim.js       hàng đợi hoạt ảnh phát lại các sự kiện từ rules
+           camera.js     OrbitControls giới hạn góc, chế độ chiếu từ trên xuống
+  themes/  village/ villa/ office/   mỗi theme: theme.json + models + âm thanh
+  ui/      menu, điểm, cài đặt (luật, độ khó, ngôn ngữ), hướng dẫn
+  net/     (sau này) phòng chơi online</pre>
+<ul>
+<li><b>Tách luật khỏi hiển thị:</b> <code>rules.js</code> là hàm sinh sự kiện (đã làm đúng cách này trong prototype), view chỉ "phát lại" sự kiện. Nhờ đó AI, online, replay đều dùng chung.</li>
+<li><b>Theme là dữ liệu:</b> <code>theme.json</code> mô tả màu, model nhà dân/nhà quan, model người, skybox, nhạc, và luật phụ bật/tắt. Thêm theme mới không cần sửa code lõi.</li>
+<li><b>Hiệu năng:</b> dùng GLB nén (Draco/meshopt), mỗi loại người dùng chung geometry; khi nhiều quân dùng InstancedMesh; dựng bóng bằng 1 đèn; mục tiêu 60fps trên điện thoại.</li>
+<li><b>Đóng gói:</b> Vite + three.js, chạy trên trình duyệt; về sau có thể bọc PWA hoặc Capacitor cho app điện thoại.</li>
+<li><b>Điều khiển:</b> chạm ô nhà → hiện 2 mũi tên hướng; xoay camera bằng vuốt; có chế độ camera tự theo hành động.</li>
+</ul>
+
+<h2>5. Danh sách asset cần có</h2>
+<table>
+<tr><th>Loại</th><th>Chi tiết</th><th>Gợi ý nguồn</th></tr>
+<tr><td>Model người</td><td>Dân (nhiều kiểu, 4–6 mẫu/theme), quan (1–2 mẫu/theme); bộ xương đơn giản, 3–5 hoạt ảnh: đứng, đi, nhảy, ăn mừng, bị bắt</td><td>Mixamo (miễn phí, tự động gắn xương), Quaternius, Kenney, hoặc thuê/tự dựng trong Blender; ảnh người thật có thể chuyển thành mặt/billboard</td></tr>
+<tr><td>Model ô nhà</td><td>3 theme × (nhà dân + nhà quan), kích thước đồng nhất để thay qua lại</td><td>Kenney, Sketchfab (CC0/CC-BY), tự dựng</td></tr>
+<tr><td>Bàn / nền / skybox</td><td>Sân làng, khu biệt thự, văn phòng; HDRI trời</td><td>Poly Haven (CC0)</td></tr>
+<tr><td>Âm thanh</td><td>Nhạc nền mỗi theme, tiếng rải quân, ăn quan, mất lượt, thắng/thua</td><td>Freesound, Pixabay, Kenney audio</td></tr>
+<tr><td>UI</td><td>Logo, nút, font tiếng Việt, icon theme</td><td>Tự thiết kế; có thể nhờ mình dựng bộ UI</td></tr>
+<tr><td>Ảnh bạn cung cấp</td><td>Ảnh khuôn mặt (xin phép), ảnh nhà làng quê tham khảo, bảng màu mong muốn</td><td>Xem câu hỏi bên dưới</td></tr>
+</table>
+<p>Prototype hiện dùng hình khối đơn giản (hình trụ + cầu thành người, hình hộp + chóp thành nhà) nên <b>chưa cần asset nào</b> để chạy thử.</p>
+
+<h2>6. Lộ trình gợi ý</h2>
+<ol>
+<li><b>Giai đoạn 0 (đã xong):</b> prototype hộp trắng, luật đầy đủ, AI tham lam, 3 theme bằng hình khối.</li>
+<li><b>Giai đoạn 1:</b> thay bằng model GLB thật cho 1 theme (làng quê), thêm hoạt ảnh đi/nhảy, âm thanh, hướng dẫn.</li>
+<li><b>Giai đoạn 2:</b> 2 theme còn lại + luật phụ + 3 độ khó AI.</li>
+<li><b>Giai đoạn 3:</b> online, lưu thành tích, đóng gói PWA.</li>
+</ol>
+
+<h2>7. Câu hỏi cho bạn</h2>
+<ol class="q">
+<li><b>Quân là "người thật" nghĩa là gì?</b> (a) nhân vật 3D hoạt hình/chibi, (b) mô hình người tả thực, (c) dùng ảnh khuôn mặt thật của bạn bè/gia đình gắn lên nhân vật?</li>
+<li>Nền tảng chính: <b>web trên điện thoại</b>, máy tính, hay cả hai? Có cần đăng lên cửa hàng ứng dụng?</li>
+<li>Đối tượng: gia đình/trẻ em, hay bạn bè người lớn? (ảnh hưởng tông màu và độ vui nhộn)</li>
+<li>Luật nhà bạn thường chơi: mỗi ô 5 dân hay 10 dân, quan = 10 hay 5, có luật quan non không?</li>
+<li>Bạn muốn <b>chơi với máy</b>, <b>2 người chung máy</b>, hay <b>online</b> trước?</li>
+<li>Bạn có sẵn ảnh/tư liệu nào không (ảnh nhà làng quê, đình, văn phòng, mặt người)? Nếu có, hãy gửi vào thread này.</li>
+<li>Mức độ ưu tiên đồ họa: nhẹ mượt cho điện thoại cũ, hay đẹp lung linh?</li>
+<li>Theme nào làm trước? Mình đề xuất làng quê.</li>
+<li>Ngôn ngữ: chỉ tiếng Việt, hay thêm tiếng Anh?</li>
+</ol>
+</body></html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Ô ăn quan 3D – Prototype</title>
+<meta name="claude:search" content="Bản chơi thử game Ô ăn quan (mancala Việt Nam) dạng 3D bằng three.js. Người chơi bấm chọn ô rồi chọn hướng rải quân, đấu với máy. Quân là người nhỏ, ô là nhà, có ba theme: làng quê, biệt phủ, công sở.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#222;color:#fff}
+#c{position:fixed;inset:0}
+.bar{position:fixed;left:0;right:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;z-index:5}
+#top{top:0;background:linear-gradient(#000a,#0000)}
+#bot{bottom:0;justify-content:center;background:linear-gradient(#0000,#000a);padding-bottom:14px}
+button{border:0;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer;background:#fff;color:#222}
+button.on{background:#ffd54a;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+#msg{flex:1;min-width:200px;text-align:center;font-size:16px;text-shadow:0 1px 3px #000}
+#score{position:fixed;top:56px;left:12px;font-size:15px;line-height:1.5;background:#0007;padding:8px 12px;border-radius:8px;z-index:5}
+label{font-size:13px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="bar" id="top">
+ <button data-th="village" class="on">🌾 Làng quê</button><button data-th="villa">🏛️ Biệt phủ</button><button data-th="office">🏢 Công sở</button>
+ <span id="msg"></span>
+ <label><input type="checkbox" id="non" checked> Luật "quan non"</label>
+ <button id="new">Ván mới</button>
+</div>
+<div id="score"></div>
+<div class="bar" id="bot"><button id="L" disabled>◀ Rải sang trái</button><button id="R" disabled>Rải sang phải ▶</button></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// ---------- Themes ----------
+const THEMES={
+ village:{sky:0xbfe3f5,ground:0x86b45f,base:0x7a5230,tile:0xe3c78f,tile2:0xd6b677,quanTile:0xc9803f,
+  clothes:[0x6b4a2b,0x3b5a3a,0x8a5a2b,0x9c7a4a,0x4a3a2a],skin:0xe8b98a},
+ villa:{sky:0xcfe8ff,ground:0x9fc7a0,base:0xe9e4d8,tile:0xf4f1ea,tile2:0xdcd6c8,quanTile:0xe0c46a,
+  clothes:[0x1c2a44,0xf2f2f2,0x2b2b2b,0x7a1f3a,0x3b6e8f],skin:0xf0c9a0},
+ office:{sky:0xdde3ea,ground:0x9aa3ad,base:0x4a5560,tile:0xbfc8d2,tile2:0xaab4bf,quanTile:0x6f8fb0,
+  clothes:[0xffffff,0x9ec5e8,0xe8e8e8,0xc8d8ea,0xf0e0d0],skin:0xf0c9a0}
+};
+let themeId='village', TH=THEMES.village;
+// ---------- three setup ----------
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+renderer.setPixelRatio(devicePixelRatio);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,0.1,200);
+camera.position.set(0,12,11);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0,0.3);controls.maxPolarAngle=Math.PI*0.47;controls.minDistance=8;controls.maxDistance=30;controls.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x667766,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.7);sun.position.set(5,12,6);scene.add(sun);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const matC={},geoC={};
+const mat=(c,o)=>{const k=c+JSON.stringify(o||{});return matC[k]||(matC[k]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})))};
+const geo=(k,f)=>geoC[k]||(geoC[k]=f());
+let world,cells3=[];
+const isQ=i=>i===0||i===6;
+function cellPos(i){if(i===0)return[6.4,0];if(i===6)return[-6.4,0];if(i<6)return[(3-i)*2,-1.05];return[(i-9)*2,1.05]}
+function mesh(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o}
+const box=(w,h,d)=>geo('b'+w+h+d,()=>new THREE.BoxGeometry(w,h,d));
+const cyl=(a,b,h,s)=>geo('c'+a+b+h+s,()=>new THREE.CylinderGeometry(a,b,h,s));
+const cone=(r,h,s)=>geo('n'+r+h+s,()=>new THREE.ConeGeometry(r,h,s));
+const sph=r=>geo('s'+r,()=>new THREE.SphereGeometry(r,12,10));
+// ---------- people ----------
+function person(isQ_,seed){
+ const g=new THREE.Group(),s=isQ_?1.55:1,id=themeId;
+ let cloth=TH.clothes[seed%TH.clothes.length];
+ if(isQ_)cloth=id==='village'?0xa81c1c:id==='villa'?0x111111:0x222a35;
+ g.add(mesh(cyl(0.11*s,0.16*s,0.38*s,10),mat(cloth),0,0.19*s,0));
+ g.add(mesh(sph(0.11*s),mat(TH.skin),0,0.5*s,0));
+ if(id==='village'){
+  if(isQ_){g.add(mesh(cyl(0.12*s,0.12*s,0.1*s,10),mat(0x111111),0,0.62*s,0));
+   g.add(mesh(box(0.3*s,0.02*s,0.06*s),mat(0x111111),0.2*s,0.64*s,0));g.add(mesh(box(0.3*s,0.02*s,0.06*s),mat(0x111111),-0.2*s,0.64*s,0));}
+  else g.add(mesh(cone(0.21,0.12,16),mat(0xe8d9a0),0,0.6,0));
+ }else if(id==='villa'){
+  {const h=mesh(sph(0.115*s),mat(0x1a1a1a),0,0.53*s,-0.01*s);h.scale.y=0.55;g.add(h);}
+  if(isQ_)g.add(mesh(box(0.06,0.3,0.03),mat(0xd4af37),0,0.2*s,0.15*s));
+ }else{
+  g.add(mesh(sph(0.115*s),mat(isQ_?0x888888:0x3a2a1a),0,0.53*s,-0.01*s));g.children[g.children.length-1].scale.y=0.55;
+  g.add(mesh(box(0.05*s,0.2*s,0.03),mat(isQ_?0xd4af37:0xc03030),0,0.22*s,0.13*s));
+ }
+ return g;
+}
+// ---------- houses ----------
+function house(i){
+ const g=new THREE.Group(),q=isQ(i),id=themeId;
+ if(id==='village'){
+  if(q){g.add(mesh(box(1.7,1.0,2.8),mat(0xd8b98a),0,0.5,0));const r=mesh(cone(2.1,1.1,4),mat(0xa02a1c),0,1.55,0);r.rotation.y=Math.PI/4;r.scale.set(0.9,1,1.5);g.add(r);
+   for(const z of[-1,1])g.add(mesh(cyl(0.1,0.1,1,8),mat(0x7a1a10),0.9,0.5,z));}
+  else{g.add(mesh(box(1.1,0.45,0.8),mat(0xd8b98a),0,0.22,0));const r=mesh(cone(0.95,0.55,4),mat(0x9a7a3a),0,0.72,0);r.rotation.y=Math.PI/4;g.add(r);}
+ }else if(id==='villa'){
+  if(q){g.add(mesh(box(1.7,1.7,2.8),mat(0xf6f3ec),0,0.85,0));g.add(mesh(box(2.0,0.15,3.1),mat(0x3a3a3a),0,1.8,0));
+   for(const z of[-1.2,-0.4,0.4,1.2])g.add(mesh(cyl(0.09,0.09,1.7,10),mat(0xd4af37),(i===0?-0.9:0.9),0.85,z));}
+  else{g.add(mesh(box(1.2,0.5,0.8),mat(0xf6f3ec),0,0.25,0));g.add(mesh(box(1.3,0.08,0.9),mat(0x3a3a3a),0,0.54,0));g.add(mesh(box(0.8,0.2,0.02),mat(0x6fb6e8),0,0.28,0.41));}
+ }else{
+  if(q){g.add(mesh(box(1.7,1.5,2.8),mat(0x7fb2e0,{transparent:true,opacity:0.6}),0,0.75,0));g.add(mesh(box(0.3,0.3,1.4),mat(0xd4af37),(i===0?-0.9:0.9),1.3,0));}
+  else{g.add(mesh(box(1.2,0.5,0.1),mat(0x8b95a1),0,0.25,0));g.add(mesh(box(0.7,0.08,0.4),mat(0xb08a5a),0,0.3,0.25));g.add(mesh(box(0.3,0.22,0.04),mat(0x222222),0,0.46,0.12));}
+ }
+ return g;
+}
+// ---------- labels ----------
+function makeLabel(){const c=document.createElement('canvas');c.width=128;c.height=64;const t=new THREE.CanvasTexture(c);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(0.9,0.45,1);s.renderOrder=9;s.userData={c,t};return s}
+function setLabel(s,txt){const c=s.userData.c,x=c.getContext('2d');x.clearRect(0,0,128,64);
+ if(txt){x.fillStyle='#000a';x.beginPath();x.roundRect?x.roundRect(14,8,100,48,14):x.rect(14,8,100,48);x.fill();
+ x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,33);}
+ s.userData.t.needsUpdate=true}
+// ---------- world ----------
+function buildWorld(){
+ if(world)scene.remove(world);
+ world=new THREE.Group();scene.add(world);cells3=[];
+ scene.background=new THREE.Color(TH.sky);scene.fog=new THREE.Fog(TH.sky,30,70);
+ world.add(mesh(new THREE.PlaneGeometry(120,120),mat(TH.ground),0,-0.2,0)).rotation.x=-Math.PI/2;
+ world.add(mesh(box(19,0.3,5.2),mat(TH.base),0,-0.05,0));
+ for(let i=0;i<12;i++){
+  const [x,z]=cellPos(i),q=isQ(i),g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+  const tile=mesh(box(q?2.5:1.85,0.12,q?4:1.9),mat(q?TH.quanTile:(i%2?TH.tile:TH.tile2)),0,0.12,0);tile.userData.idx=i;g.add(tile);
+  const h=house(i);if(q)h.position.set(i===0?2.4:-2.4,0,0);else h.position.set(0,0,(i<6?-1:1)*1.75);
+  if(q&&i===6)h.scale.x=-1;g.add(h);
+  const people=new THREE.Group();people.position.y=0.18;g.add(people);
+  const lab=makeLabel();lab.position.set(0,1.5,q?0:(i<6?-0.1:0.1));g.add(lab);
+  cells3.push({g,tile,people,lab,pulse:0,base:tile.material});
+ }
+ refreshAll();
+}
+function refresh(i){
+ const c=cells3[i],S=G.cells[i];
+ while(c.people.children.length)c.people.remove(c.people.children[0]);
+ const n=S.d,sc=n>10?0.75:1;
+ let k=0;
+ for(let q=0;q<S.q;q++){const p=person(true,q);p.position.set(0,0,0);c.people.add(p);k++}
+ for(let j=0;j<n;j++){
+  const p=person(false,j+i);const a=j*2.4,r=(S.q?0.45:0.1)+0.2*Math.sqrt(j+1);
+  p.position.set(Math.cos(a)*r*(isQ(i)?1.1:0.95),0,Math.sin(a)*r*(isQ(i)?1.4:0.95));p.scale.setScalar(sc);p.rotation.y=Math.random()*6;c.people.add(p)}
+ setLabel(c.lab,(S.d||S.q)?(S.q?(S.d+'+'+'Q'):String(S.d)):'');
+ c.pulse=1;
+}
+function refreshAll(){for(let i=0;i<12;i++)refresh(i);updScore()}
+function updScore(){
+ const pt=p=>G.dan[p]+10*G.quan[p];
+ $('score').innerHTML=`<b>Bạn</b>: ${G.dan[0]} dân + ${G.quan[0]} quan = <b>${pt(0)}</b><br><b>Máy</b>: ${G.dan[1]} dân + ${G.quan[1]} quan = <b>${pt(1)}</b>`}
+// ---------- game logic ----------
+let G,selected=null,humanResolve=null;
+const own=p=>p===0?[7,8,9,10,11]:[1,2,3,4,5];
+function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').checked}}
+const capturable=(S,i)=>{const c=S.cells[i];return !(c.q>0&&S.quanNon&&c.d<5)};
+function* moveGen(S,p,start,dir){
+ const nx=i=>(i+dir+12)%12;
+ let hand=S.cells[start].d;S.cells[start].d=0;yield{t:'pick',i:start,n:hand};
+ let pos=start;
+ while(true){
+  while(hand>0){pos=nx(pos);S.cells[pos].d++;hand--;yield{t:'sow',i:pos}}
+  const n1=nx(pos),c1=S.cells[n1];
+  if(!isQ(n1)&&c1.d>0){hand=c1.d;c1.d=0;pos=n1;yield{t:'pick',i:n1,n:hand};continue}
+  if(c1.d===0&&c1.q===0){
+   let cur=n1;
+   while(true){
+    const n2=nx(cur),c2=S.cells[n2];
+    if((c2.d>0||c2.q>0)&&capturable(S,n2)){
+     S.dan[p]+=c2.d;S.quan[p]+=c2.q;const ev={t:'capture',i:n2,d:c2.d,q:c2.q};c2.d=0;c2.q=0;yield ev;
+     cur=nx(n2);const cc=S.cells[cur];if(cc.d||cc.q)break;
+    }else break;
+   }
+  }
+  return;
+ }
+}
+const clone=S=>({cells:S.cells.map(c=>({...c})),dan:[...S.dan],quan:[...S.quan],quanNon:S.quanNon});
+const msg=t=>$('msg').textContent=t;
+function aiPick(){
+ let best=null,bs=-1e9;
+ for(const i of own(1))if(G.cells[i].d>0)for(const dir of[1,-1]){
+  const S=clone(G);for(const _ of moveGen(S,1,i,dir));
+  const sc=(S.dan[1]+10*S.quan[1])-(G.dan[1]+10*G.quan[1])+Math.random()*0.5;
+  if(sc>bs){bs=sc;best=[i,dir]}}
+ return best;
+}
+async function play(p,start,dir){
+ for(const e of moveGen(G,p,start,dir)){
+  if(e.t==='pick'){refresh(e.i);msg(`${p?'Máy':'Bạn'} nhặt ${e.n} quân và rải`);await sleep(400)}
+  else if(e.t==='sow'){refresh(e.i);await sleep(260)}
+  else{refresh(e.i);updScore();msg(`${p?'Máy':'Bạn'} ăn ${e.d} dân${e.q?' + '+e.q+' quan!':''}`);cells3[e.i].tile.material=mat(0xff5555);await sleep(650);cells3[e.i].tile.material=cells3[e.i].base}
+  updScore();
+ }
+}
+function ended(){return G.cells[0].q+G.cells[6].q===0}
+async function loop(){
+ let turn=0;
+ while(true){
+  if(ended()){
+   for(let p=0;p<2;p++)for(const i of own(p)){G.dan[p]+=G.cells[i].d;G.cells[i].d=0}
+   for(const i of[0,6]){G.dan[turn]+=G.cells[i].d;G.cells[i].d=0}
+   refreshAll();const a=G.dan[0]+10*G.quan[0],b=G.dan[1]+10*G.quan[1];
+   msg(a>b?`🎉 Bạn thắng ${a} – ${b}`:a<b?`Máy thắng ${b} – ${a}`:`Hòa ${a} – ${b}`);return}
+  if(own(turn).every(i=>G.cells[i].d===0)){
+   G.dan[turn]-=5;own(turn).forEach(i=>G.cells[i].d=1);refreshAll();
+   msg(`${turn?'Máy':'Bạn'} hết quân: ${G.dan[turn]<0?'vay':'lấy'} 5 dân rải vào 5 ô`);await sleep(1200)}
+  if(turn===0){
+   msg('Lượt bạn: bấm vào một ô nhà phía dưới');
+   const [i,dir]=await new Promise(r=>humanResolve=r);
+   await play(0,i,dir);
+  }else{msg('Máy đang nghĩ...');await sleep(900);const[i,dir]=aiPick();await play(1,i,dir)}
+  turn^=1;
+ }
+}
+// ---------- input ----------
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5||!humanResolve)return;
+ mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
+ const hit=ray.intersectObjects(cells3.map(c=>c.tile))[0];if(!hit)return;
+ const i=hit.object.userData.idx;
+ if(own(0).includes(i)&&G.cells[i].d>0)select(i)});
+function select(i){
+ if(selected!==null)cells3[selected].tile.material=cells3[selected].base;
+ selected=i;cells3[i].tile.material=mat(0xffd54a);$('L').disabled=$('R').disabled=false;msg('Chọn hướng rải')}
+function go(dir){if(selected===null||!humanResolve)return;const i=selected;cells3[i].tile.material=cells3[i].base;selected=null;
+ $('L').disabled=$('R').disabled=true;const r=humanResolve;humanResolve=null;r([i,dir])}
+// bottom row: index increases to the right
+$('L').onclick=()=>go(-1);$('R').onclick=()=>go(1);
+function start(){G=newState();buildWorld();loop()}
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));
+ themeId=b.dataset.th;TH=THEMES[themeId];buildWorld()});
+$('new').onclick=()=>location.reload();
+(function anim(){requestAnimationFrame(anim);
+ for(const c of cells3){if(c.pulse>0.01){c.pulse*=0.88;c.people.scale.setScalar(1+0.12*c.pulse)}}
+ controls.update();renderer.render(scene,camera)})();
+start();
+</script></body></html>
