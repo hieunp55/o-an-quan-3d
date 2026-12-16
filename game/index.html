@@ -146,7 +146,8 @@ function buildWorld(){
  world=new THREE.Group();scene.add(world);
  // nền xa + mặt đất
  const fc=document.createElement('canvas');fc.width=512;fc.height=288;const fx_=fc.getContext('2d');
- fx_.fillStyle='#000';fx_.fillRect(0,0,512,288);fx_.fillStyle='#fff';fx_.filter='blur(14px)';fx_.fillRect(26,22,460,244);
+ fc.width=1024;fc.height=576;fx_.fillStyle='#000';fx_.fillRect(0,0,1024,576);fx_.fillStyle='#fff';fx_.filter='blur(2px)';
+ {const x0=40,x1=987,y0=141,y1=431,r=(y1-y0)/2;fx_.beginPath();fx_.moveTo(x0+r,y0);fx_.lineTo(x1-r,y0);fx_.arc(x1-r,y0+r,r,-Math.PI/2,Math.PI/2);fx_.lineTo(x0+r,y1);fx_.arc(x0+r,y0+r,r,Math.PI/2,Math.PI*1.5);fx_.closePath();fx_.fill()}
  const board=new THREE.Mesh(new THREE.PlaneGeometry(15,15*9/16),new THREE.MeshBasicMaterial({map:TEX.ban_co,alphaMap:new THREE.CanvasTexture(fc),transparent:true}));
  board.rotation.x=-Math.PI/2;board.position.y=-0.01;world.add(board);
  // nhà: hàng trên, hàng dưới, hai đầu
