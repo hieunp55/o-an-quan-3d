@@ -51,7 +51,7 @@ KHỐI PHONG CÁCH: ảnh render 3D hoạt hình chibi dễ thương như đồ 
 | Mã | Mục đích |
 |---|---|
 | `kho_diem.png` | Kho điểm của mỗi người chơi (nơi để quân bị ăn) |
-| `o_dan_top.png` | Ô dân nhìn từ trên (cho hiển thị chọn ô) |
+| `o_dan_top.png` (+ `_chon`, `_an`, `_khoa`, `o_quan_top.png`) | Mặt ô dân và ô quan nhìn từ trên, kèm các trạng thái chọn/bị ăn/khóa |
 | `huong_ten.png` | Mũi tên chọn hướng trái/phải |
 | `cay_da.png`, `luy_tre.png` | Trang trí quanh bàn |
 | `hieu_ung.png` | Hiệu ứng ăn quan, thắng cuộc |
@@ -60,6 +60,20 @@ KHỐI PHONG CÁCH: ảnh render 3D hoạt hình chibi dễ thương như đồ 
 ```
 [KHỐI PHONG CÁCH] Hai vật phẩm đặt cạnh nhau trên nền trắng: một chiếc rổ tre đầy thóc vàng và một cái thúng/nồi đất nung đầy gạo, nhìn 3/4 từ trên xuống. Vật thể độc lập, phong cách đất nặn.
 ```
+### Ô dân nhìn từ trên (`o_dan_top.png`) và ô quan nhìn từ trên (`o_quan_top.png`)
+Dùng làm mặt ô để người chơi chọn và để quân đứng lên. Cần nền trong suốt hoặc trắng để cắt, nhìn **thẳng từ trên xuống 90 độ**, không phối cảnh.
+```
+[KHỐI PHONG CÁCH] Ảnh nhìn thẳng từ trên xuống (top-down, không phối cảnh) của MỘT ô sân vuông 1:1 dùng làm ô cờ: mặt sân lát gạch đỏ xếp so le giống ảnh đính kèm, viền xung quanh bằng đá xám và gạch đỏ xen kẽ, góc có đá vuông nổi, có một chút rêu và cỏ nhỏ ở khe gạch. Phần giữa ô để trống, phẳng, đủ chỗ cho khoảng 10 nhân vật nhỏ đứng. Chiếm gần hết khung, bo tròn góc rất nhẹ, nền trắng trơn bên ngoài viền, không bóng đổ ra ngoài, không nhân vật.
+```
+Làm thêm 3 biến thể cùng bố cục, đặt tên theo trạng thái:
+- `o_dan_top_chon.png`: giống trên nhưng viền phát sáng vàng ấm, hơi nổi lên (ô đang được chọn).
+- `o_dan_top_an.png`: giống trên nhưng viền đỏ son phát sáng nhẹ (ô vừa bị ăn).
+- `o_dan_top_khoa.png`: giống trên nhưng phủ màu xám nhạt, mờ đi (ô trống hoặc không được chọn).
+```
+[KHỐI PHONG CÁCH] Ảnh nhìn thẳng từ trên xuống (không phối cảnh) của MỘT ô quan hình bán nguyệt (nửa hình tròn, cạnh thẳng ở một bên), kích thước khoảng 1 x 2 (cao gấp đôi rộng), lát gạch đỏ xếp theo hình nan quạt tỏa ra từ cạnh thẳng, viền đá xám và gạch đỏ xen kẽ giống ảnh đính kèm, phần giữa có một vòng hoa văn trống đồng vàng nhạt đặt đúng chính giữa, đủ chỗ cho một quan lớn đứng. Nền trắng trơn bên ngoài viền, không nhân vật.
+```
+Ảnh tham chiếu: `ban_co_top.png`, `texture_gach_co.png`. Nếu Gemini vẽ ô bị lệch, bạn có thể cắt từng ô trực tiếp từ `ban_co_top.png`, mình sẽ làm việc đó bằng code nếu cần.
+
 ### Mũi tên hướng (`huong_ten.png`)
 ```
 [KHỐI PHONG CÁCH] Bộ hai mũi tên chỉ hướng trái và phải, mỗi cái là một tấm biển gỗ sơn son hình mũi tên có viền vàng, nổi khối như đồ chơi đất nặn, bên cạnh mỗi cái có một lá tre nhỏ. Hai mũi tên đặt cạnh nhau, nền trắng.
