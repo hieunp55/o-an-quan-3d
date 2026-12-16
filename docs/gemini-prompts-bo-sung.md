@@ -50,7 +50,7 @@ KHỐI PHONG CÁCH: ảnh render 3D hoạt hình chibi dễ thương như đồ 
 ## 2. Ảnh nên có thêm (để game đẹp và rõ)
 | Mã | Mục đích |
 |---|---|
-| `ko_diem.png` | Kho điểm của mỗi người chơi (nơi để quân bị ăn) |
+| `kho_diem.png` | Kho điểm của mỗi người chơi (nơi để quân bị ăn) |
 | `o_dan_top.png` | Ô dân nhìn từ trên (cho hiển thị chọn ô) |
 | `huong_ten.png` | Mũi tên chọn hướng trái/phải |
 | `cay_da.png`, `luy_tre.png` | Trang trí quanh bàn |
