@@ -119,17 +119,17 @@ function layout(){const app=$('app');ROT=innerHeight>innerWidth*1.02;
 // toạ độ màn hình -> toạ độ ứng dụng (khi xoay 90 độ)
 const toApp=(cx,cy)=>ROT?[cy,innerWidth-cx]:[cx,cy];
 function fitCamera(){layout();const w=AW,h=AH;renderer.setSize(w,h,false);camera.aspect=w/h;
- const need=18.4,dH=(8.2/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+ const need=19.6,dH=(8.0/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
  controls.minDistance=d*0.55;controls.maxDistance=d*1.25;
  const dir=new THREE.Vector3().subVectors(camera.position,controls.target);
  if(dir.length()<1)dir.set(0,0.76,0.65);dir.normalize().multiplyScalar(d);camera.position.copy(controls.target).add(dir);camera.updateProjectionMatrix()}
 addEventListener('resize',fitCamera);
 /* ================= assets ================= */
 const loader=new THREE.TextureLoader(),TEX={};
-const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_quan','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
+const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_dan','o_pad','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
 const EXTRA=[];
 function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
-async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),'ban_co.jpg',...EXTRA];
+async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),...EXTRA];
  await Promise.all(all.map(async f=>{TEX[f.replace(/\.\w+$/,'')]=await loadTex(f);$('pc').textContent=Math.round(++n/all.length*100)+'%'}))}
 function sprite(name,h,opt={}){const tx=TEX[name],asp=tx.image.width/tx.image.height;
  const m=new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:0.06,depthWrite:true,color:opt.color||0xffffff,opacity:opt.opacity??1});
@@ -137,7 +137,7 @@ function sprite(name,h,opt={}){const tx=TEX[name],asp=tx.image.width/tx.image.he
 const spriteW=(name,w,opt)=>{const tx=TEX[name];return sprite(name,w/(tx.image.width/tx.image.height),opt)};
 /* ================= layout ================= */
 const isQ=i=>i===0||i===6;
-const QX=6.0;
+const QX=6.3;
 function cellPos(i){if(i===0)return[QX,0];if(i===6)return[-QX,0];if(i<6)return[(3-i)*2,-1.05];return[(i-9)*2,1.05]}
 const DAN=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai'];
 const DAN_H={dan_nam:.62,dan_nu:.62,dan_cu_ong:.62,dan_cu_ba:.6,dan_tre_em:.5,dan_be_gai:.5};
@@ -145,16 +145,16 @@ let arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMesh
 function buildWorld(){
  world=new THREE.Group();scene.add(world);
  // nền xa + mặt đất
- const fc=document.createElement('canvas');fc.width=512;fc.height=288;const fx_=fc.getContext('2d');
- fc.width=1024;fc.height=576;fx_.fillStyle='#000';fx_.fillRect(0,0,1024,576);fx_.fillStyle='#fff';fx_.filter='blur(2px)';
- {const x0=40,x1=987,y0=141,y1=431,r=(y1-y0)/2;fx_.beginPath();fx_.moveTo(x0+r,y0);fx_.lineTo(x1-r,y0);fx_.arc(x1-r,y0+r,r,-Math.PI/2,Math.PI/2);fx_.lineTo(x0+r,y1);fx_.arc(x0+r,y0+r,r,Math.PI/2,Math.PI*1.5);fx_.closePath();fx_.fill()}
- const board=new THREE.Mesh(new THREE.PlaneGeometry(15,15*9/16),new THREE.MeshBasicMaterial({map:TEX.ban_co,alphaMap:new THREE.CanvasTexture(fc),transparent:true}));
- board.rotation.x=-Math.PI/2;board.position.y=-0.01;world.add(board);
+ // bàn cờ dựng từ ô rời: 10 ô dân vuông + 2 sân ô quan chữ nhật (nhà quan đứng ở đầu sân)
+ const tileM=new THREE.MeshBasicMaterial({map:TEX.o_dan,transparent:true,alphaTest:0.04});
+ for(let i=1;i<=11;i++){if(isQ(i))continue;const [x,z]=cellPos(i);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.0,2.0),tileM);m.rotation.x=-Math.PI/2;m.position.set(x,0,z);world.add(m)}
+ const padM=new THREE.MeshBasicMaterial({map:TEX.o_pad,transparent:true,alphaTest:0.04});
+ for(const i of[0,6]){const [x,z]=cellPos(i);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,4.1),padM);m.rotation.x=-Math.PI/2;m.position.set(x,0,z);world.add(m)}
  // nhà: hàng trên, hàng dưới, hai đầu
  for(let i=1;i<=11;i++){if(isQ(i))continue;const [x,z]=cellPos(i),top=i<6,k=top?i:i-6;
   const ngoi=k%2===1;const h=spriteW(ngoi?'nha_dan_ngoi':'nha_dan_tranh',ngoi?1.95:1.7);
   h.position.set(x+(ngoi?0.05:0),0,top?-3.2:3.45);world.add(h)}
- for(const sx of[-1,1]){const h=spriteW('nha_quan',2.1);h.position.set(sx*7.95,0,0.1);world.add(h)}
+ for(const sx of[-1,1]){const h=spriteW('nha_quan',3.3);h.position.set(sx*8.15,0,0.55);world.add(h)}
  // mũi tên chọn hướng ngay trên cảnh
  for(const [k,nm] of [[-1,'mui_ten_trai'],[1,'mui_ten_phai']]){const a=sprite(nm,1.15,{cy:0.5});a.visible=false;a.userData.dir=k;a.renderOrder=30;a.material.depthTest=false;world.add(a);arrows.push(a)}
  // ô chọn
@@ -162,8 +162,8 @@ function buildWorld(){
  selPlane.rotation.x=-Math.PI/2;selPlane.position.y=0.02;world.add(selPlane);
  // lớp phủ: ô bị ăn, ô khóa, ô quan
  flashPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.05),new THREE.MeshBasicMaterial({map:TEX.o_an,transparent:true,depthWrite:false,opacity:0}));flashPlane.rotation.x=-Math.PI/2;flashPlane.position.y=0.025;world.add(flashPlane);
- const qa=TEX.o_quan.image.width/TEX.o_quan.image.height;
- flashQ=new THREE.Mesh(new THREE.PlaneGeometry(4.05*qa,4.05),new THREE.MeshBasicMaterial({map:TEX.o_quan,transparent:true,depthWrite:false,opacity:0,color:0xff6a4a}));flashQ.rotation.x=-Math.PI/2;flashQ.position.y=0.025;world.add(flashQ);
+
+ flashQ=new THREE.Mesh(new THREE.PlaneGeometry(2.5,4.1),new THREE.MeshBasicMaterial({map:TEX.o_pad,transparent:true,alphaTest:0.04,depthWrite:false,opacity:0,color:0xff6a4a}));flashQ.rotation.x=-Math.PI/2;flashQ.position.y=0.025;world.add(flashQ);
  for(const i of own(0)){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.95,1.95),new THREE.MeshBasicMaterial({map:TEX.o_khoa,transparent:true,depthWrite:false,opacity:0}));m.rotation.x=-Math.PI/2;m.position.set(cellPos(i)[0],0.022,cellPos(i)[1]);m.userData.idx=i;world.add(m);khoaPlanes.push(m)}
  // cell groups + pick planes
  for(let i=0;i<12;i++){const [x,z]=cellPos(i),q=isQ(i);
@@ -278,7 +278,7 @@ async function play(p,start,dir,sid){
   else if(e.t==='sow'){const to=[cells3[e.i].x,cells3[e.i].z];await fly(hand,to,DAN[(Math.random()*6)|0]);if(sid!==sessionId)return false;hand=to;refresh(e.i)}
   else{refresh(e.i);updScore();msg(t('eat',who,e.d,e.q));
    const c=cells3[e.i];fx('fx_tien',c.x,c.z,1.6,900,1.0);if(e.q)fx('fx_vong',c.x,c.z,2.4,900,0.6);
-   const fp=isQ(e.i)?flashQ:flashPlane;fp.position.x=isQ(e.i)?(e.i===0?c.x-0.15:c.x+0.15):c.x;fp.position.z=c.z;if(isQ(e.i))fp.scale.x=e.i===0?1:-1;fp.material.opacity=1;await sleep(750);fp.material.opacity=0}
+   const fp=isQ(e.i)?flashQ:flashPlane;fp.position.x=c.x;fp.position.z=c.z;fp.material.opacity=1;await sleep(750);fp.material.opacity=0}
   updScore();
  }
  return true}

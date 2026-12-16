@@ -147,6 +147,17 @@ b.paste(b.crop((box[0] - 260, box[1], box[2] - 260, box[3])), box)
 b.thumbnail((2400, 2400)); b.save(os.path.join(OUT, 'ban_co.jpg'), quality=86)
 print('-> ban_co.jpg', b.size)
 
+
+# --- Ô dân (gạch + viền đá) và sân ô quan chữ nhật (kéo dài ô dân, lật gương phần giữa)
+t = load('o_dan_top.png'); t.thumbnail((512, 512)); t = trim(remove_white(t, 232), 0)
+save(t, 'o_dan.webp')
+w, h = t.size; band = int(h * 0.16)
+top, mid, bot = t.crop((0, 0, w, band)), t.crop((0, band, w, h - band)), t.crop((0, h - band, w, h))
+pad = Image.new('RGBA', (w, band * 2 + mid.height * 2))
+pad.paste(top, (0, 0)); pad.paste(mid, (0, band)); pad.paste(mid.transpose(Image.FLIP_TOP_BOTTOM), (0, band + mid.height))
+pad.paste(bot, (0, band + mid.height * 2))
+save(pad, 'o_pad.webp')
+
 # --- Ô chọn (viền sáng), phông cảnh
 o = load('o_dan_top_chon.png'); o.thumbnail((512, 512)); save(o, 'o_chon.webp')
 for src, dst in [('o_dan_top_an.png', 'o_an.webp'), ('o_dan_top_khoa.png', 'o_khoa.webp')]:
