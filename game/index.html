@@ -33,19 +33,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 .ov{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(#0000,#0007),#0004;backdrop-filter:blur(3px)}
 .ov.hide{display:none}
 .card{width:min(94%,calc(460px*var(--u)*1.25));padding:calc(14px*var(--u)) calc(20px*var(--u));text-align:center;max-height:96%;overflow:auto}
-.card img.logo{width:min(70%,calc(300px*var(--u)*1.2),32vh);margin:-6px auto 0;display:block;filter:drop-shadow(0 4px 8px #0008)}
+.card img.logo{width:min(60%,calc(260px*var(--u)*1.2),22vh);margin:-6px auto 0;display:block;filter:drop-shadow(0 4px 8px #0008)}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:calc(8px*var(--u)) 0;font-weight:600;font-size:calc(15px*var(--u)*1.1);text-align:left}
 .chips{display:flex;gap:calc(6px*var(--u)*1.1);flex-wrap:wrap;justify-content:flex-end}
 .chips button{font:700 calc(14px*var(--u)*1.1) "Be Vietnam Pro",sans-serif;border-radius:calc(10px*var(--u)*1.1);border:2px solid #f3c96966;background:#3a1d0c;color:#fff3d6aa;padding:calc(7px*var(--u)*1.1) calc(12px*var(--u)*1.1);cursor:pointer}
 .chips button.on{background:linear-gradient(#c8372a,#8e1c12);border-color:var(--gold);color:#fff3d6}
 .chips button:disabled{opacity:.45;cursor:default}
+.lbl{font-weight:800;font-size:calc(15px*var(--u)*1.1);text-align:left;margin:calc(6px*var(--u)) 0 calc(4px*var(--u))}
+.chips.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(7px*var(--u));width:100%}
+.chips.cards button{padding:calc(4px*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(2px*var(--u));line-height:1.15}
+.cards img,.cards .ph{width:100%;aspect-ratio:20/9;object-fit:cover;border-radius:calc(7px*var(--u));display:block}
+.cards .ph{background:linear-gradient(135deg,#6a4426,#2a160a);display:flex;align-items:center;justify-content:center;font-size:calc(26px*var(--u))}
+.cards span{font-size:calc(13.5px*var(--u))}.cards i{font-style:normal;font-size:calc(10.5px*var(--u));font-weight:600;opacity:.85}
+.chips.cards button:disabled{opacity:.7}.cards button:disabled i{color:var(--gold)}
+details.more{text-align:left;margin-top:calc(8px*var(--u));border-top:1px solid #f3c96944;padding-top:calc(6px*var(--u))}
+details.more summary{cursor:pointer;font-weight:700;font-size:calc(14px*var(--u)*1.1);color:var(--gold);padding:calc(3px*var(--u)) 0}
 button.b{font:700 calc(15px*var(--u)*1.1) "Be Vietnam Pro",sans-serif;border-radius:10px;border:2px solid var(--gold);background:#3a1d0c;color:var(--paper);padding:calc(7px*var(--u)*1.1) 12px}
 button.b{background:linear-gradient(#c8372a,#8e1c12);cursor:pointer;font-size:calc(18px*var(--u)*1.1);width:100%;margin-top:8px;padding:calc(10px*var(--u)*1.1)}
 button.b.sec{background:linear-gradient(#7a4223,#4d2512);font-size:calc(15px*var(--u)*1.1)}
 button.b:active{transform:scale(.98)}
 .small{font-size:calc(12.5px*var(--u)*1.1);opacity:.85;text-align:left;line-height:1.4;margin:6px 0}
 #app.short #menu .card{width:min(96%,820px);display:grid;grid-template-columns:34% 1fr;column-gap:16px;align-items:center;padding:10px 16px}
-#app.short #menu .card img.logo{grid-column:1;grid-row:1/12;width:100%;max-height:70vh;object-fit:contain;margin:0}
+#app.short #menu .card img.logo{grid-column:1;grid-row:1/12;width:100%;max-height:70vh;object-fit:contain;margin:0;align-self:start}
+#app.short #menu .card{grid-template-columns:24% 1fr}#app.short .lbl{margin:2px 0;font-size:13px}#app.short .cards span{font-size:11px}#app.short .cards i{font-size:9px}#app.short .cards img,#app.short .cards .ph{aspect-ratio:20/6.5}#app.short details.more{margin-top:4px;padding-top:3px}#app.short details.more summary{font-size:12px}
 #app.short #menu .card>*:not(img){grid-column:2}
 #app.short .row{margin:4px 0;font-size:13px}#app.short .chips button{font-size:12px;padding:4px 9px}#app.short .small{font-size:10.5px;margin:2px 0}
 #app.short button.b{font-size:15px;margin-top:4px;padding:7px}
@@ -66,17 +76,20 @@ button.b:active{transform:scale(.98)}
 <button id="menuBtn" class="pill" data-i="menu"></button><button id="sndBtn" class="pill">🔊</button>
 <div class="ov" id="menu"><div class="card pill">
  <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
- <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
- <div class="row"><span data-i="theme"></span><div class="chips" id="theme" data-v="village"><button data-v="village" data-i="t_village"></button><button data-v="mh3" data-i="t_mh3"></button><button data-v="mh1" data-i="t_mh1"></button><button data-v="mh2" data-i="t_mh2"></button></div></div>
+ <div class="lbl" data-i="theme"></div>
+ <div class="chips cards" id="theme" data-v="village"><button data-v="village"><img src="assets/th_village.webp" alt=""><span data-i="t_village"></span><i data-i="tag_3d"></i></button><button data-v="mh3"><img src="assets/th_mh3.webp" alt=""><span data-i="t_mh3"></span><i data-i="tag_rot"></i></button><button data-v="mh1"><img src="assets/th_mh1.webp" alt=""><span data-i="t_mh1"></span><i data-i="tag_fix"></i></button><button data-v="mh2"><img src="assets/th_mh2.webp" alt=""><span data-i="t_mh2"></span><i data-i="tag_fix"></i></button><button data-v="villa" disabled><div class="ph">🏛️</div><span data-i="t_villa"></span><i data-i="soon"></i></button><button data-v="office" disabled><div class="ph">🏢</div><span data-i="t_office"></span><i data-i="soon"></i></button></div>
  <div class="row"><span data-i="mode"></span><div class="chips" id="mode" data-v="1"><button data-v="1" data-i="m1"></button><button data-v="2" data-i="m2"></button></div></div>
- <div class="row" id="rowBg" style="display:none"><span data-i="bg"></span><div class="chips" id="bg" data-v="lang"><button data-v="lang" data-i="bg_lang"></button><button data-v="cho" data-i="bg_cho"></button><button data-v="go" data-i="bg_go"></button><button data-v="chieu" data-i="bg_chieu"></button></div></div>
  <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="1"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
- <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
- <div class="row"><span data-i="first"></span><div class="chips" id="first" data-v="0"><button data-v="0" data-i="f0"></button><button data-v="1" data-i="f1"></button></div></div>
- <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button><button data-v="4" data-i="s4"></button></div></div>
  <button class="b" id="start" data-i="play"></button>
  <button class="b sec" id="resume" data-i="resume" style="display:none"></button>
- <div class="small" id="howto"></div>
+ <details class="more"><summary data-i="sec_set"></summary>
+ <div class="row" id="rowBg"><span data-i="bg"></span><div class="chips" id="bg" data-v="lang"><button data-v="lang" data-i="bg_lang"></button><button data-v="cho" data-i="bg_cho"></button><button data-v="go" data-i="bg_go"></button><button data-v="chieu" data-i="bg_chieu"></button></div></div>
+ <div class="row"><span data-i="first"></span><div class="chips" id="first" data-v="0"><button data-v="0" data-i="f0"></button><button data-v="1" data-i="f1"></button></div></div>
+ <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
+ <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button><button data-v="4" data-i="s4"></button></div></div>
+ <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
+ </details>
+ <details class="more"><summary data-i="sec_how"></summary><div class="small" id="howto"></div></details>
 </div></div>
 <div class="ov hide" id="end"><div class="card pill endcard"><img id="resImg" src="assets/quan.webp" alt=""><div id="res"></div><div id="resSub"></div><button class="b" id="again" data-i="again"></button></div></div>
 </div>
@@ -89,7 +102,7 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Mô hình sân gạch 3D (xoay được)',t_mh1:'Ảnh mô hình đất (không xoay)',t_mh2:'Ảnh mô hình sân gạch (không xoay)',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'ảnh tĩnh',soon:'sắp có',sec_set:'⚙ Tùy chỉnh thêm (ảnh nền, âm thanh, luật, ngôn ngữ)',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
 bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',bg_go:'Bàn gỗ',bg_chieu:'Chiếu tre',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
@@ -99,7 +112,7 @@ pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân$
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:n=>`Lượt ${n}: bấm vào một ô nhà có quân phía bạn`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_mh3:'Clay model 3D (rotatable)',t_mh1:'Clay picture: dirt (fixed)',t_mh2:'Clay picture: brick (fixed)',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'still picture',soon:'coming soon',sec_set:'⚙ More settings (backdrop, sound, rules, language)',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
 bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',bg_go:'Wooden table',bg_chieu:'Bamboo mat',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
