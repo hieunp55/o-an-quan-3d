@@ -215,7 +215,8 @@ const DAN_H={dan_nam:.78,dan_nu:.78,dan_cu_ong:.78,dan_cu_ba:.76,dan_tre_em:.64,
 let decor,decor3,arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
 /* ===== theme: làng quê (3D) hoặc mô hình (ảnh bàn cờ nghiêng + quân đặt lên ảnh) ===== */
 let THEME='village';
-const IMG=()=>THEME==='mh1'||THEME==='mh2';
+const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_ban_cs.webp'};
+const IMG=()=>THEME in IMG_TH;
 const PKF=()=>IMG()?1.3:1;
 const M3={s:2/342,top:[2429,2030,1631,1235,832]};
 const m3x=px=>(px-1632)*M3.s,m3z=py=>(py-637.5)*M3.s;
@@ -244,13 +245,15 @@ function placeCells(L){
 function relayout(){if(IMG()){controls.update();mhLayout()}else placeCells(cells3.map((_,i)=>{const p=cellPosT(i);return{x:p[0],z:p[1],k:1}}))}
 function applyBg(){let v='cho';try{v=localStorage.oaqBg||'cho'}catch(_){}
  setChip('bg',v);for(const k of['cho','go','chieu'])$('app').classList.toggle(k,v===k&&(k!=='cho'||BGOK));$('app').classList.toggle('lang',IMG()&&v==='lang')}
-let BGOK=false;
+let BGOK=false,THEME_SAVED=null;
+// Biệt phủ / Công sở: tự mở khi đã có ảnh bàn cờ, chưa có thì hiện "sắp có"
+for(const [th,f] of [['villa','mh_ban_bp.webp'],['office','mh_ban_cs.webp']]){const im=new Image();im.onload=()=>{const b=document.querySelector(`#theme button[data-v="${th}"]`);b.disabled=false;b.querySelector('.ph').outerHTML=`<img src="${A+f}" alt="">`;b.querySelector('i').dataset.i='tag_fix';b.querySelector('i').textContent=t('tag_fix');if(THEME_SAVED===th&&world)applyTheme(th)};im.src=A+f}
 $('rowBg').style.display='';{const im=new Image();im.onload=()=>{BGOK=true;applyBg()};im.src=A+'nen_cho_huyen.jpg'}
 function applyTheme(th){THEME=th;try{localStorage.oaqTheme=th}catch(_){}
  setChip('theme',th);const img=IMG();$('app').classList.toggle('mh',img);$('app').classList.toggle('mh3',th==='mh3');controls.enableZoom=!img;
  if(!world)return;decor.visible=th==='village';decor3.visible=th==='mh3';
  MHYAW=0;
- if(img){$('board').src=A+(th==='mh2'?'mh_ban2.webp':'mh_ban1.webp');camera.position.copy(controls.target).add(new THREE.Vector3(0,.76,.65))}
+ if(img){$('board').src=A+IMG_TH[th];camera.position.copy(controls.target).add(new THREE.Vector3(0,.76,.65))}
  fitCamera();selSkin(img);applyBg();
  if(G)refreshAll()}
 let selV=null;
@@ -489,7 +492,7 @@ function tryLandscape(){try{const el=document.documentElement;const p=el.request
 (async()=>{
  applyLang();
  try{await loadAll()}catch(e){$('load').textContent='Lỗi tải ảnh: '+e;return}
- fitCamera();G=newState();buildWorld();refreshAll();{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}applyTheme(['village','mh1','mh2','mh3'].includes(th)?th:'mh3')}$('load').remove();
+ fitCamera();G=newState();buildWorld();refreshAll();{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}applyTheme(['village','mh1','mh2','mh3'].includes(th)?th:'mh3');THEME_SAVED=th}$('load').remove();
  renderer.setAnimationLoop(now=>{tick(now);controls.update();renderer.render(scene,camera)});
  window.__ready=true;
 })();

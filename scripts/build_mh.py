@@ -15,6 +15,16 @@ for n in (1, 2):
     im = im.resize((2048, round(2048 * h / w)), Image.LANCZOS)
     save(im, f'mh_ban{n}.webp')
 
+# theme ảnh Biệt phủ / Công sở (cùng bố cục với ban_mo_hinh_2): chỉ tạo khi đã có ảnh
+for k in ('bp', 'cs'):
+    f = os.path.join(here, '..', 'public', 'content', 'art', f'{k}_ban.png')
+    if not os.path.exists(f): continue
+    im = Image.open(f).convert('RGBA'); w, h = im.size; px = im.load()
+    for y in range(h - 160, h):
+        for x in range(w - 160, w): px[x, y] = (255, 255, 255, 0)
+    if (np.asarray(im)[..., 3] < 10).mean() < 0.05: im = remove_white(im, holes='feet')
+    save(im.resize((2048, round(2048 * h / w)), Image.LANCZOS), f'mh_ban_{k}.webp')
+
 # ===== theme "Mô hình xoay 3D": mặt bàn nhìn từ trên xuống + nhà/đền rời =====
 ART = os.path.join(here, '..', 'public', 'content', 'art')
 def art(n): return Image.open(os.path.join(ART, n)).convert('RGBA')
