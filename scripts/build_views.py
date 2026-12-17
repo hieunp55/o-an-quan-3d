@@ -19,6 +19,6 @@ for k, f in enumerate(HOUSES, 1):
 for suf, d in [('_ph', 'p'), ('_tr', 't'), ('_ben_ph', 'bp'), ('_ben_tr', 'bt')]:
     if os.path.exists(os.path.join(ART, 'mh_den_quan' + suf + '.png')):
         t = art('mh_den_quan' + suf + '.png'); save(t.resize((900, round(900 * t.height / t.width)), Image.LANCZOS), f'mh3_den_{d}.webp')
-pat = re.compile(r'^((dan_\w+|quan)_[sb]|mh3_nha\d(p|t|sp|st)|mh3_den_(p|t|bp|bt))\.webp$')
+pat = re.compile(r'^((dan_\w+|quan)_[sb]|mh3_nha\d(p|t|sp|st)|mh3_den_(p|t|bp|bt)|(bp|cs)_(dan_[a-z_]+?|quan)(_[sb])?)\.webp$')
 names = sorted(f[:-5] for f in os.listdir(OUT) if pat.match(f))
 json.dump(names, open(os.path.join(OUT, 'views.json'), 'w')); print('views.json', names)

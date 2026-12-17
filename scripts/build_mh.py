@@ -16,7 +16,7 @@ for n in (1, 2):
     save(im, f'mh_ban{n}.webp')
 
 # theme ảnh Biệt phủ / Công sở (cùng bố cục với ban_mo_hinh_2): chỉ tạo khi đã có ảnh
-for k in ('bp', 'cs'):
+for k in ('bp', 'cs', 'vp'):
     f = os.path.join(here, '..', 'public', 'content', 'art', f'{k}_ban.png')
     if not os.path.exists(f): continue
     im = Image.open(f).convert('RGBA'); w, h = im.size; px = im.load()
