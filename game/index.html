@@ -173,16 +173,17 @@ const MVD=[],FADES=[];let DEN_Z=0.25;const _wp=new THREE.Vector3();
 // dùng hướng camera quanh tâm bàn (không theo từng vật) để góc mặc định giữ đúng bố cục ảnh mẫu
 function updView(s){const m=s.userData.mv;if(!m)return;_wp.copy(camera.position).sub(controls.target);
  const az=Math.atan2(_wp.x,_wp.z);let best=0,bd=9;
- for(let k=0;k<m.views.length;k++){let d=m.f-az-m.views[k][0];d=Math.atan2(Math.sin(d),Math.cos(d));d=Math.abs(d)-(k===m.cur?0.06:0);if(d<bd){bd=d;best=k}}
+ for(let k=0;k<m.views.length;k++){let d=m.f-az-m.views[k][0];d=Math.atan2(Math.sin(d),Math.cos(d));d=Math.abs(d)-(k===m.cur?0.12:0);if(d<bd){bd=d;best=k}}
  if(best===m.cur)return;const first=m.cur<0;m.cur=best;const v=m.views[best],tx=v[2]?tf(v[1]):TEX[v[1]];
  // chuyển mờ dần: ảnh cũ mờ đi, ảnh mới hiện lên
- if(!first&&s.parent&&s.visible){const g=new THREE.Sprite(s.material.clone());g.material.depthWrite=false;g.center.copy(s.center);g.position.copy(s.position);g.scale.copy(s.scale);g.renderOrder=s.renderOrder;s.parent.add(g);
+ if(!first&&s.parent&&s.visible){const g=new THREE.Sprite(s.material.clone());g.material.depthWrite=false;g.center.copy(s.center);g.position.copy(s.position);_wp.copy(camera.position).sub(controls.target).normalize().multiplyScalar(-0.03/(s.parent.scale.x||1));g.position.add(_wp);g.scale.copy(s.scale);g.renderOrder=s.renderOrder;s.parent.add(g);
   for(let k=FADES.length-1;k>=0;k--)if(FADES[k].s===s){const f=FADES[k];if(f.g.parent)f.g.parent.remove(f.g);FADES.splice(k,1)}
   const o=s.userData.o0??(s.userData.o0=s.material.opacity);s.material.opacity=0;FADES.push({g,s,o,t0:performance.now()})}
  s.material.map=tx;s.material.needsUpdate=true;
  const asp=tx.image.width/tx.image.height;s.userData.asp=asp;s.scale.x=s.scale.y*asp}
-function updFades(now){for(let k=FADES.length-1;k>=0;k--){const f=FADES[k],u=Math.min(1,(now-f.t0)/260),e=u*u*(3-2*u);
- f.g.material.opacity=f.o*(1-e);f.s.material.opacity=f.o*e;if(u>=1||!f.g.parent){if(f.g.parent)f.g.parent.remove(f.g);f.g.material.dispose();f.s.material.opacity=f.o;FADES.splice(k,1)}}}
+function updFades(now){for(let k=FADES.length-1;k>=0;k--){const f=FADES[k],u=Math.min(1,(now-f.t0)/300);
+ // ảnh mới hiện lên phía trên ảnh cũ trước, ảnh cũ chỉ mờ đi khi ảnh mới đã gần rõ: không bị nháy trống
+ f.s.material.opacity=f.o*Math.min(1,u/0.55);f.g.material.opacity=f.o*Math.min(1,Math.max(0,(1-u)/0.45));if(u>=1||!f.g.parent){if(f.g.parent)f.g.parent.remove(f.g);f.g.material.dispose();f.s.material.opacity=f.o;FADES.splice(k,1)}}}
 function sprite(name,h,opt={}){const tx=TEX[name],asp=tx.image.width/tx.image.height;
  const m=new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:0.06,depthWrite:true,color:opt.color||0xffffff,opacity:opt.opacity??1});
  const s=new THREE.Sprite(m);s.center.set(0.5,opt.cy??0.04);s.scale.set(h*asp,h,1);s.userData.asp=asp;return s}
@@ -261,7 +262,7 @@ function buildWorld(){
    const Q=Math.PI/4;if(back)mview(h,Math.PI,[[Math.PI,n+'s'],[3*Q,n+'sp'],[-3*Q,TEX[n+'st']?n+'st':n+'sp',!TEX[n+'st']]]);
    else mview(h,0,[[0,n],[-Q,n+'p'],[Q,TEX[n+'t']?n+'t':n+'p',!TEX[n+'t']]]);if(h.userData.mv)MVD.push(h);decor3.add(h)}
   const Q=Math.PI/4,DV=[[0,'mh3_den'],[-Q,'mh3_den_p'],[Q,TEX.mh3_den_t?'mh3_den_t':'mh3_den_p',!TEX.mh3_den_t],[-2*Q,'mh3_den_bp'],[2*Q,TEX.mh3_den_bt?'mh3_den_bt':'mh3_den_bp',!TEX.mh3_den_bt]];
-  if(TEX.mh3_den_p)for(const sx of[-1,1]){const h=mview(spriteW('mh3_den',2.7),-sx*Q,DV);h.position.set(sx*9.55,0,DEN_Z);MVD.push(h);decor3.add(h)}
+  if(TEX.mh3_den_p)for(const sx of[-1,1]){const h=mview(spriteW('mh3_den',2.7),-sx*(TEX.mh3_den_bp?2:1)*Q,DV);h.position.set(sx*9.55,0,DEN_Z);MVD.push(h);decor3.add(h)}
   else for(const sx of[-1,1]){const tx=TEX.mh3_den,w=2.7,hh=w*tx.image.height/tx.image.width,g=new THREE.PlaneGeometry(w,hh);g.translate(0,hh/2-0.04*hh,0);
    const h=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:0.06,side:THREE.DoubleSide}));
    h.rotation.x=-Math.atan2(0.76,0.65);h.position.set(sx*9.55,0,1.35);decor3.add(h)}}
