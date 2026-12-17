@@ -13,6 +13,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 #app.mh3{background:linear-gradient(#0000,#0002),#4f6e2c url(assets/nen_lang.jpg) center/cover no-repeat}
 #app.mh{background:url(assets/mh_nen.jpg) center/cover no-repeat,radial-gradient(ellipse at 50% 48%,#f6ebd2 0%,#dcc79f 62%,#b99a68 100%)}
 #board{transform-origin:50% 54%;position:absolute;display:none;pointer-events:none;max-width:none;filter:drop-shadow(0 10px 12px #4a2e1255)}#app.mh #board{display:block}
+#app.go{background:url(assets/mh3_nen.jpg) center/cover no-repeat,#c9a46a}
+#app.chieu{background:url(assets/mh3_nen_chieu.jpg) center/cover no-repeat,#6b4a2a}
 #app.cho{background:linear-gradient(#0000,#0002),#7a5a3a url(assets/nen_cho_huyen.jpg) center/cover no-repeat}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pill{background:linear-gradient(#7a4223,#4d2512);border:calc(2px*var(--u)) solid var(--gold);border-radius:calc(14px*var(--u));box-shadow:0 3px 8px #0006;color:var(--paper)}
@@ -60,9 +62,9 @@ button.b:active{transform:scale(.98)}
 <div class="ov" id="menu"><div class="card pill">
  <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
  <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
- <div class="row"><span data-i="theme"></span><div class="chips" id="theme" data-v="village"><button data-v="village" data-i="t_village"></button><button data-v="mh3" data-i="t_mh3"></button></div></div>
+ <div class="row"><span data-i="theme"></span><div class="chips" id="theme" data-v="village"><button data-v="village" data-i="t_village"></button><button data-v="mh3" data-i="t_mh3"></button><button data-v="mh1" data-i="t_mh1"></button><button data-v="mh2" data-i="t_mh2"></button></div></div>
  <div class="row"><span data-i="mode"></span><div class="chips" id="mode" data-v="1"><button data-v="1" data-i="m1"></button><button data-v="2" data-i="m2"></button></div></div>
- <div class="row" id="rowBg" style="display:none"><span data-i="bg"></span><div class="chips" id="bg" data-v="lang"><button data-v="lang" data-i="bg_lang"></button><button data-v="cho" data-i="bg_cho"></button></div></div>
+ <div class="row" id="rowBg" style="display:none"><span data-i="bg"></span><div class="chips" id="bg" data-v="lang"><button data-v="lang" data-i="bg_lang"></button><button data-v="cho" data-i="bg_cho"></button><button data-v="go" data-i="bg_go"></button><button data-v="chieu" data-i="bg_chieu"></button></div></div>
  <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="1"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
  <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
  <div class="row"><span data-i="first"></span><div class="chips" id="first" data-v="0"><button data-v="0" data-i="f0"></button><button data-v="1" data-i="f1"></button></div></div>
@@ -82,9 +84,9 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Mô hình sân gạch 3D (xoay được)',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Mô hình sân gạch 3D (xoay được)',t_mh1:'Ảnh mô hình đất (không xoay)',t_mh2:'Ảnh mô hình sân gạch (không xoay)',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
-bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',
+bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',bg_go:'Bàn gỗ',bg_chieu:'Chiếu tre',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
 howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc.',
 hint:'📱 Xoay ngang điện thoại để chơi thoải mái hơn',yourTurn:'Lượt bạn: bấm vào một ô nhà có quân phía dưới',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
@@ -92,9 +94,9 @@ pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân$
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:n=>`Lượt ${n}: bấm vào một ô nhà có quân phía bạn`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_mh3:'Clay model 3D (rotatable)',t_mh1:'Clay model: dirt',t_mh2:'Clay model: brick',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_mh3:'Clay model 3D (rotatable)',t_mh1:'Clay picture: dirt (fixed)',t_mh2:'Clay picture: brick (fixed)',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
-bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',
+bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',bg_go:'Wooden table',bg_chieu:'Bamboo mat',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
 howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken.',
 hint:'📱 Turn your phone sideways for a roomier board',yourTurn:'Your turn: tap one of your houses with pieces',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
@@ -201,9 +203,9 @@ function placeCells(L){
  for(const m of khoaPlanes){const l=L[m.userData.idx];m.position.set(l.x,0.022,l.z);m.scale.set(l.k,l.k,1)}}
 function relayout(){if(IMG()){controls.update();mhLayout()}else placeCells(cells3.map((_,i)=>{const p=cellPosT(i);return{x:p[0],z:p[1],k:1}}))}
 function applyBg(){let v='cho';try{v=localStorage.oaqBg||'cho'}catch(_){}
- setChip('bg',v);$('app').classList.toggle('cho',v==='cho'&&!IMG()&&BGOK)}
+ setChip('bg',v);const on=!IMG();for(const k of['cho','go','chieu'])$('app').classList.toggle(k,on&&v===k&&(k!=='cho'||BGOK))}
 let BGOK=false;
-{const im=new Image();im.onload=()=>{BGOK=true;$('rowBg').style.display='';applyBg()};im.src=A+'nen_cho_huyen.jpg'}
+$('rowBg').style.display='';{const im=new Image();im.onload=()=>{BGOK=true;applyBg()};im.src=A+'nen_cho_huyen.jpg'}
 function applyTheme(th){THEME=th;try{localStorage.oaqTheme=th}catch(_){}
  setChip('theme',th);const img=IMG();$('app').classList.toggle('mh',img);$('app').classList.toggle('mh3',th==='mh3');controls.enableZoom=!img;
  if(!world)return;decor.visible=th==='village';decor3.visible=th==='mh3';
@@ -235,7 +237,9 @@ function buildWorld(){
  {const gp=new THREE.Mesh(new THREE.PlaneGeometry(3264*M3.s,1275*M3.s),new THREE.MeshBasicMaterial({map:TEX.mh3_ban,transparent:true,alphaTest:0.02}));gp.rotation.x=-Math.PI/2;gp.position.set(0,-0.004,0);decor3.add(gp);
   const HO=[[7,6,5,1,4],[4,2,3,6,7]]; // đúng thứ tự nhà trong ảnh mô hình sân gạch (trên: ngói, tranh, nhà sàn, nhà vàng, nhà rêu; dưới: ngói, tranh, tranh hiên, nhà vàng, nhà rêu)
   for(let r=0;r<2;r++)for(let j=0;j<5;j++){const h=spriteW('mh3_nha'+(r&&TEX['mh3_nha'+HO[r][j]+'s']?HO[r][j]+'s':HO[r][j]),r?1.35:1.65);h.position.set(m3x(M3.top[r?4-j:j]),0,r?2.42:-2.2);decor3.add(h)}
-  for(const sx of[-1,1]){const h=spriteW('mh3_den',2.7);h.position.set(sx*9.55,0,1.35);decor3.add(h)}}
+  for(const sx of[-1,1]){const tx=TEX.mh3_den,w=2.7,hh=w*tx.image.height/tx.image.width,g=new THREE.PlaneGeometry(w,hh);g.translate(0,hh/2-0.04*hh,0);
+   const h=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:0.06,side:THREE.DoubleSide}));
+   h.rotation.x=-Math.atan2(0.76,0.65);h.position.set(sx*9.55,0,1.35);decor3.add(h)}}
  // mũi tên chọn hướng ngay trên cảnh
  for(const k of [-1,1]){const a=makeArrow(k);world.add(a);arrows.push(a)}
  // ô chọn
@@ -438,7 +442,7 @@ function tryLandscape(){try{const el=document.documentElement;const p=el.request
 (async()=>{
  applyLang();
  try{await loadAll()}catch(e){$('load').textContent='Lỗi tải ảnh: '+e;return}
- fitCamera();G=newState();buildWorld();refreshAll();{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}if(th==='mh1'||th==='mh2')th='mh3';applyTheme(['village','mh3'].includes(th)?th:'mh3')}$('load').remove();
+ fitCamera();G=newState();buildWorld();refreshAll();{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}applyTheme(['village','mh1','mh2','mh3'].includes(th)?th:'mh3')}$('load').remove();
  renderer.setAnimationLoop(now=>{tick(now);controls.update();renderer.render(scene,camera)});
  window.__ready=true;
 })();
