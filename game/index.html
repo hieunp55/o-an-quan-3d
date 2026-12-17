@@ -16,6 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 #app.go{background:url(assets/mh3_nen.jpg) center/cover no-repeat,#c9a46a}
 #app.chieu{background:url(assets/mh3_nen_chieu.jpg) center/cover no-repeat,#6b4a2a}
 #app.cho{background:linear-gradient(#0000,#0002),#7a5a3a url(assets/nen_cho_huyen.jpg) center/cover no-repeat}
+#app.lang{background:linear-gradient(#0000,#0002),#4f6e2c url(assets/nen_lang.jpg) center/cover no-repeat}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pill{background:linear-gradient(#7a4223,#4d2512);border:calc(2px*var(--u)) solid var(--gold);border-radius:calc(14px*var(--u));box-shadow:0 3px 8px #0006;color:var(--paper)}
 #msg{position:absolute;top:calc(8px*var(--u));left:50%;transform:translateX(-50%);padding:calc(7px*var(--u)) calc(16px*var(--u));font-weight:700;font-size:calc(17px*var(--u));text-align:center;max-width:var(--msgw,60%);z-index:5;line-height:1.25}
@@ -225,7 +226,7 @@ function placeCells(L){
  for(const m of khoaPlanes){const l=L[m.userData.idx];m.position.set(l.x,0.022,l.z);m.scale.set(l.k,l.k,1)}}
 function relayout(){if(IMG()){controls.update();mhLayout()}else placeCells(cells3.map((_,i)=>{const p=cellPosT(i);return{x:p[0],z:p[1],k:1}}))}
 function applyBg(){let v='cho';try{v=localStorage.oaqBg||'cho'}catch(_){}
- setChip('bg',v);const on=!IMG();for(const k of['cho','go','chieu'])$('app').classList.toggle(k,on&&v===k&&(k!=='cho'||BGOK))}
+ setChip('bg',v);for(const k of['cho','go','chieu'])$('app').classList.toggle(k,v===k&&(k!=='cho'||BGOK));$('app').classList.toggle('lang',IMG()&&v==='lang')}
 let BGOK=false;
 $('rowBg').style.display='';{const im=new Image();im.onload=()=>{BGOK=true;applyBg()};im.src=A+'nen_cho_huyen.jpg'}
 function applyTheme(th){THEME=th;try{localStorage.oaqTheme=th}catch(_){}
