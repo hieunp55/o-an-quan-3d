@@ -189,7 +189,7 @@ function fitCamera(){layout();const w=AW,h=AH;renderer.setSize(w,h,false);camera
 addEventListener('resize',fitCamera);
 /* ================= assets ================= */
 const loader=new THREE.TextureLoader(),TEX={};
-const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan_roi','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_dan','o_pad','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
+const NAMES=['mui_hd_phai','mui_hd_trai','dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan_roi','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_dan','o_pad','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
 const EXTRA=['mh3_ban.webp','mh3_den.webp',...[1,2,3,4,5,6,7].map(n=>`mh3_nha${n}.webp`),...[1,2,3,4,5,6,7].map(n=>`mh3_nha${n}s.webp`)];
 function flipTex(tx){const c=tx.clone();c.wrapS=THREE.RepeatWrapping;c.repeat.x=-1;c.offset.x=1;c.needsUpdate=true;return c}
 function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
@@ -382,7 +382,7 @@ function tick(now){
  updFades(now);if(!IMG()){for(const c of cells3)for(const p of c.people)updView(p);if(decor3.visible)for(const h of MVD)updView(h)}
  for(const m of khoaPlanes){const want=(G&&G.lock&&G.lock.includes(m.userData.idx))?0.9:(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
  for(const a of arrows)if(a.visible){
-  {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW),right=Math.cos(th)>=0,tx=right?TEX.mui_ten_phai:TEX.mui_ten_trai;
+  {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW),right=Math.cos(th)>=0,hd=THEME in MBG,tx=right?(hd?TEX.mui_hd_phai:TEX.mui_ten_phai):(hd?TEX.mui_hd_trai:TEX.mui_ten_trai);
    a.material.map=tx;a.material.rotation=right?th:th-Math.PI;a.userData.asp=tx.image.width/tx.image.height}
   const k=1+0.08*Math.sin(now/180);const ak=a.userData.k||1;a.scale.set(1.15*a.userData.asp*k*ak,1.15*k*ak,1);a.position.x=a.userData.bx+a.userData.dir*0.12*ak*Math.sin(now/180)}
  for(let k=fxList.length-1;k>=0;k--){const f=fxList[k],u=(now-f.t0)/f.dur;
