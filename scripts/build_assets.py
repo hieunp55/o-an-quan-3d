@@ -118,6 +118,9 @@ for n, h in chars.items():
     print(n, 'views', len(views))
     front = trim(views[0])
     save(fit_h(front, h), n + '.webp')
+    # mặt bên (quay sang phải người xem) và mặt sau: game đổi ảnh theo góc xoay
+    for suf, v in zip(('_s', '_b'), views[1:3]):
+        save(fit_h(trim(v), h), n + suf + '.webp')
 
 # --- Nhà, cây, vật phẩm
 for n, h in [('nha_dan_ngoi', 420), ('nha_dan_tranh', 420), ('cay_da', 420), ('luy_tre', 360), ('kho_diem', 260)]:

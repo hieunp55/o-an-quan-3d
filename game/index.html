@@ -161,7 +161,21 @@ const EXTRA=['mh3_ban.webp','mh3_den.webp',...[1,2,3,4,5,6,7].map(n=>`mh3_nha${n
 function flipTex(tx){const c=tx.clone();c.wrapS=THREE.RepeatWrapping;c.repeat.x=-1;c.offset.x=1;c.needsUpdate=true;return c}
 function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
 async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),...EXTRA];
- await Promise.all(all.map(async f=>{TEX[f.replace(/\.\w+$/,'')]=await loadTex(f);$('pc').textContent=Math.round(++n/all.length*100)+'%'}))}
+ await Promise.all(all.map(async f=>{TEX[f.replace(/\.\w+$/,'')]=await loadTex(f);$('pc').textContent=Math.round(++n/all.length*100)+'%'}));
+ let vs=[];try{vs=await (await fetch(A+'views.json')).json()}catch(_){}
+ await Promise.all(vs.map(async v=>{try{TEX[v]=await loadTex(v+'.webp')}catch(_){}}))}
+/* ===== nhiều góc nhìn: vật đứng yên trên bàn, xoay bàn thì đổi sang ảnh góc tương ứng =====
+   views: [[góc, tên ảnh, lật gương]]; góc = hướng vật - hướng camera (0: thấy mặt trước, +: vật quay sang phải người xem) */
+const tf=n=>TEX[n+'_f']||(TEX[n+'_f']=flipTex(TEX[n]));
+function mview(s,f,views){views=views.filter(v=>TEX[v[1]]);if(views.length<2)return s;s.userData.mv={f,views,cur:-1};return s}
+const VIEW_PEOPLE=n=>[[0,n],[Math.PI/2,n+'_s'],[-Math.PI/2,n+'_s',1],[Math.PI,n+'_b']];
+const MVD=[];const _wp=new THREE.Vector3();
+// dùng hướng camera quanh tâm bàn (không theo từng vật) để góc mặc định giữ đúng bố cục ảnh mẫu
+function updView(s){const m=s.userData.mv;if(!m)return;_wp.copy(camera.position).sub(controls.target);
+ const az=Math.atan2(_wp.x,_wp.z);let best=0,bd=9;
+ for(let k=0;k<m.views.length;k++){let d=m.f-az-m.views[k][0];d=Math.atan2(Math.sin(d),Math.cos(d));d=Math.abs(d)-(k===m.cur?0.06:0);if(d<bd){bd=d;best=k}}
+ if(best===m.cur)return;m.cur=best;const v=m.views[best],tx=v[2]?tf(v[1]):TEX[v[1]];s.material.map=tx;s.material.needsUpdate=true;
+ const asp=tx.image.width/tx.image.height;s.userData.asp=asp;s.scale.x=s.scale.y*asp}
 function sprite(name,h,opt={}){const tx=TEX[name],asp=tx.image.width/tx.image.height;
  const m=new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:0.06,depthWrite:true,color:opt.color||0xffffff,opacity:opt.opacity??1});
  const s=new THREE.Sprite(m);s.center.set(0.5,opt.cy??0.04);s.scale.set(h*asp,h,1);s.userData.asp=asp;return s}
@@ -236,8 +250,12 @@ function buildWorld(){
  // theme mô hình xoay 3D: mặt bàn nhìn từ trên xuống + nhà/đền dựng đứng
  {const gp=new THREE.Mesh(new THREE.PlaneGeometry(3264*M3.s,1275*M3.s),new THREE.MeshBasicMaterial({map:TEX.mh3_ban,transparent:true,alphaTest:0.02}));gp.rotation.x=-Math.PI/2;gp.position.set(0,-0.004,0);decor3.add(gp);
   const HO=[[7,6,5,1,4],[4,2,3,6,7]]; // đúng thứ tự nhà trong ảnh mô hình sân gạch (trên: ngói, tranh, nhà sàn, nhà vàng, nhà rêu; dưới: ngói, tranh, tranh hiên, nhà vàng, nhà rêu)
-  for(let r=0;r<2;r++)for(let j=0;j<5;j++){const h=spriteW('mh3_nha'+(r&&TEX['mh3_nha'+HO[r][j]+'s']?HO[r][j]+'s':HO[r][j]),r?1.35:1.65);h.position.set(m3x(M3.top[r?4-j:j]),0,r?2.42:-2.2);decor3.add(h)}
-  for(const sx of[-1,1]){const tx=TEX.mh3_den,w=2.7,hh=w*tx.image.height/tx.image.width,g=new THREE.PlaneGeometry(w,hh);g.translate(0,hh/2-0.04*hh,0);
+  for(let r=0;r<2;r++)for(let j=0;j<5;j++){const n='mh3_nha'+HO[r][j],back=r&&TEX[n+'s'],h=spriteW(back?n+'s':n,r?1.35:1.65);h.position.set(m3x(M3.top[r?4-j:j]),0,r?2.42:-2.2);
+   const Q=Math.PI/4;if(back)mview(h,Math.PI,[[Math.PI,n+'s'],[3*Q,n+'sp'],[-3*Q,TEX[n+'st']?n+'st':n+'sp',!TEX[n+'st']]]);
+   else mview(h,0,[[0,n],[-Q,n+'p'],[Q,TEX[n+'t']?n+'t':n+'p',!TEX[n+'t']]]);if(h.userData.mv)MVD.push(h);decor3.add(h)}
+  const Q=Math.PI/4,DV=[[0,'mh3_den'],[-Q,'mh3_den_p'],[Q,TEX.mh3_den_t?'mh3_den_t':'mh3_den_p',!TEX.mh3_den_t],[-2*Q,'mh3_den_bp'],[2*Q,TEX.mh3_den_bt?'mh3_den_bt':'mh3_den_bp',!TEX.mh3_den_bt]];
+  if(TEX.mh3_den_p)for(const sx of[-1,1]){const h=mview(spriteW('mh3_den',2.7),0,DV);h.position.set(sx*9.55,0,1.35);MVD.push(h);decor3.add(h)}
+  else for(const sx of[-1,1]){const tx=TEX.mh3_den,w=2.7,hh=w*tx.image.height/tx.image.width,g=new THREE.PlaneGeometry(w,hh);g.translate(0,hh/2-0.04*hh,0);
    const h=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:0.06,side:THREE.DoubleSide}));
    h.rotation.x=-Math.atan2(0.76,0.65);h.position.set(sx*9.55,0,1.35);decor3.add(h)}}
  // mũi tên chọn hướng ngay trên cảnh
@@ -268,6 +286,8 @@ function setLabel(s,txt){const c=s.userData.c,x=c.getContext('2d');x.clearRect(0
  s.userData.tx.needsUpdate=true}
 /* ================= hiển thị quân ================= */
 let rng=12345;const rnd=()=>(rng=(rng*1664525+1013904223)%4294967296)/4294967296;
+function faceOf(n){const h=Math.sin(n*12.9898+7.233)*43758.5453,r=h-Math.floor(h),r2=(h*7.13)-Math.floor(h*7.13);
+ return r<0.62?(r2-0.5)*0.9:r<0.9?(r2<0.5?1:-1)*Math.PI/2:Math.PI}
 function refresh(i){
  const c=cells3[i],S=G.cells[i],q=isQ(i),K=c.k;c.k0=K;c.g.scale.setScalar(1);const PK=PKF()*K,mh=IMG(),m3=THEME==='mh3',flat=mh||m3;
  c.people.forEach(p=>c.g.remove(p));c.people=[];
@@ -279,8 +299,8 @@ function refresh(i){
    const gx=(cc-(Math.min(cols,n-r*cols)-1)/2)*(1.7/Math.max(cols,2)),gz=(r-(rows-1)/2)*(1.15/Math.max(rows,2));place.push([gx,gz])}}
  const seedBase=i*97;
  for(let j=0;j<n;j++){const name=DAN[(seedBase+j*5)%DAN.length],s=sprite(name,DAN_H[name]*sc*PK);
-  s.position.set((place[j][0]+(rnd()-.5)*0.08)*K,0.02,(place[j][1]+(q?0:0.18))*K+(c.oz||0));c.g.add(s);c.people.push(s)}
- for(let k=0;k<S.q;k++){const s=sprite('quan',1.4*PK);s.position.set((q?inw+(flat?0:(i===0?0.1:-0.1)):0)*K,0.02,(q?-0.55+k*0.5:0)*K);c.g.add(s);c.people.push(s)}
+  s.position.set((place[j][0]+(rnd()-.5)*0.08)*K,0.02,(place[j][1]+(q?0:0.18))*K+(c.oz||0));c.g.add(mview(s,faceOf(seedBase+j),VIEW_PEOPLE(name)));c.people.push(s)}
+ for(let k=0;k<S.q;k++){const s=mview(sprite('quan',1.4*PK),faceOf(i*13+k*7+3)*0.6,VIEW_PEOPLE('quan'));s.position.set((q?inw+(flat?0:(i===0?0.1:-0.1)):0)*K,0.02,(q?-0.55+k*0.5:0)*K);c.g.add(s);c.people.push(s)}
  setLabel(c.lab,(S.d||S.q)?(S.q?`${S.d}+♛`:String(S.d)):'');
  c.pop=1;
 }
@@ -298,6 +318,7 @@ function fly(from,to,name,k=1){return new Promise(res=>{const h=DAN_H[name]*k;co
  flyList.push({s,from,to,t0:performance.now(),dur:230,k,done:()=>{world.remove(s);res()}})})}
 const _v0=new THREE.Vector3(),_v1=new THREE.Vector3();
 function tick(now){
+ if(!IMG()){for(const c of cells3)for(const p of c.people)updView(p);if(decor3.visible)for(const h of MVD)updView(h)}
  for(const m of khoaPlanes){const want=(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
  for(const a of arrows)if(a.visible){
   {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW),right=Math.cos(th)>=0,tx=right?TEX.mui_ten_phai:TEX.mui_ten_trai;
