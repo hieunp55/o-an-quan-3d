@@ -75,6 +75,26 @@
       },
       step: 0.3,
       music: (c, d, t, k) => { if (k % 4 === 0) drum(c, d, t, 70, 0.18, 0.32); if (k % 4 === 2) { drum(c, d, t, 140, 0.1, 0.16); noise(c, d, t, { dec: 0.05, peak: 0.08, f: 3500 }); } if (k % 8 === 6) bell(c, d, t, note(523, (Math.random() * 5) | 0), 0.07, 0.8); if (k % 16 === 0) gong(c, d, t, 98, 0.07); }
+    },
+    4: { name: 'Quan họ',
+      sfx: {
+        click: (c, d, t) => pluck(c, d, t, 587, 0.12),
+        pick: (c, d, t) => pluck(c, d, t, note(220, 0), 0.22),
+        sow: (c, d, t, i) => pluck(c, d, t, note(293.66, (i || 0) % 10), 0.18),
+        cap: (c, d, t, q) => { const L = [[4, 0], [5, 0.28], [7, 0.56]]; L.forEach(([k, o]) => tone(c, d, t + o, note(293.66, k), { att: 0.05, dec: 0.55, peak: 0.24, vib: 5 })); tone(c, d, t + 0.84, note(293.66, 9), { att: 0.08, dec: 1.1, peak: 0.24, to: note(293.66, 8), vib: 6 }); if (q) pluck(c, d, t + 0.1, 146.8, 0.3); },
+        win: (c, d, t) => [4, 5, 7, 9, 7, 5, 4, 2].forEach((k, j) => tone(c, d, t + j * 0.26, note(293.66, k), { att: 0.05, dec: 0.5, peak: 0.22, vib: 5 })),
+        lose: (c, d, t) => [5, 4, 2, 0].forEach((k, j) => tone(c, d, t + j * 0.35, note(293.66, k), { att: 0.06, dec: 0.7, peak: 0.22, vib: 5 }))
+      },
+      step: 0.62,
+      music: (c, d, t, k) => {
+        /* câu hát kiểu quan họ: thang ngũ cung Rê, nhịp chậm, luyến láy (giai điệu tự soạn, không phải một bài cụ thể) */
+        const M = [4, -1, 5, 7, 9, -1, 7, 5, 4, 5, 4, 2, 0, -1, 2, 4, 5, 7, 5, 4, 2, 4, 2, 0, -2, -1, -1, -1];
+        const k2 = k % M.length, n = M[k2];
+        if (n >= -2 && n !== -1) { const f = note(293.66, n); tone(c, d, t, f, { att: 0.09, dec: 0.95, peak: 0.12, vib: 6, to: k2 % 4 === 3 ? f * 0.94 : 0 }); tone(c, d, t, f * 2, { att: 0.09, dec: 0.5, peak: 0.025, vib: 6 }); }
+        if (k2 % 4 === 0) pluck(c, d, t, note(146.83, k2 % 8 === 0 ? 0 : 2), 0.09);
+        if (k2 % 2 === 1 && Math.random() < 0.6) pluck(c, d, t + 0.05, note(293.66, [0, 2, 4][(Math.random() * 3) | 0]), 0.045);
+        if (k2 % 7 === 0) noise(c, d, t, { dec: 0.03, peak: 0.05, f: 2500 });
+      }
     }
   };
 
