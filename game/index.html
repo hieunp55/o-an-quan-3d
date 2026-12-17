@@ -207,8 +207,8 @@ const cellPosT=i=>THEME==='mh3'?cellPos3(i):cellPos(i);
 const MHC={top:[[932,305],[805,305],[680,305],[555,305],[428,305]],bot:[[387,452],[530,452],[678,452],[828,452],[975,452]],q:{0:[1102,383],6:[262,383]},hwD:50,hwQ:62};
 const ray2=new THREE.Raycaster(),m2=new THREE.Vector2();
 function groundAt(px,py){m2.set(px/AW*2-1,-(py/AH)*2+1);ray2.setFromCamera(m2,camera);const o=ray2.ray.origin,d=ray2.ray.direction,t=-o.y/d.y;return[o.x+d.x*t,o.z+d.z*t]}
-function mhRect(){const asp=2048/1152;let W=AW*1.04;if(W/asp>AH*1.4)W=AH*1.4*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*0.515-0.54*H,W,H}}
-let MHYAW=0,rafP=0;
+function mhRect(){const asp=2048/1152;let W=AW*1.04;if(W/asp>AH*1.4)W=AH*1.4*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*MH_Y-0.54*H,W,H}}
+let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
 function mhMat(R){const ox=R.W*0.5,oy=R.H*0.54,P=new DOMMatrix();P.m34=-1/(R.W*1.5);
  return new DOMMatrix().translate(ox,oy).multiply(P).rotateAxisAngle(0,1,0,MHYAW*180/Math.PI).translate(-ox,-oy)}
 function mhLayout(){camera.updateMatrixWorld();const R=mhRect(),bd=$('board');
