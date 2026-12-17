@@ -59,3 +59,13 @@ im = Image.open(os.path.join(ART, 'nen_cho_huyen.png')).convert('RGB')
 w, h = im.size
 box = (w - 150, h - 150, w - 10, h - 10); im.paste(im.crop((box[0] - 160, box[1], box[2] - 160, box[3])), box[:2])
 im.thumbnail((2048, 2048)); im.save(os.path.join(OUT, 'nen_cho_huyen.jpg'), quality=84); print('-> nen_cho_huyen.jpg')
+
+# nền hiện đại (Biệt phủ, Công sở, Văn phòng) — chỉ làm khi đã có ảnh
+for f in ['nen_biet_thu', 'nen_pho', 'nen_van_phong']:
+    src = os.path.join(ART, f + '.png')
+    if not os.path.exists(src):
+        continue
+    im = Image.open(src).convert('RGB')
+    w, h = im.size
+    box = (w - 150, h - 150, w - 10, h - 10); im.paste(im.crop((box[0] - 160, box[1], box[2] - 160, box[3])), box[:2])
+    im.thumbnail((2048, 2048)); im.save(os.path.join(OUT, f + '.jpg'), quality=84); print('->', f + '.jpg')
