@@ -80,7 +80,7 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Mô hình xoay 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Mô hình sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
 howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc.',
@@ -89,7 +89,7 @@ pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân$
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:n=>`Lượt ${n}: bấm vào một ô nhà có quân phía bạn`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_mh3:'Clay model 3D',t_mh1:'Clay model: dirt',t_mh2:'Clay model: brick',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_mh3:'Clay model 3D (brick)',t_mh1:'Clay model: dirt',t_mh2:'Clay model: brick',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
 howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken.',
@@ -142,7 +142,7 @@ function layout(){const app=$('app');ROT=innerHeight>innerWidth*1.02;
 // toạ độ màn hình -> toạ độ ứng dụng (khi xoay 90 độ)
 const toApp=(cx,cy)=>ROT?[cy,innerWidth-cx]:[cx,cy];
 function fitCamera(){layout();const w=AW,h=AH;renderer.setSize(w,h,false);camera.aspect=w/h;
- const need=THEME==='mh3'?20.4:18.2,dH=((THEME==='mh3'?9.4:7.4)/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+ const need=THEME==='mh3'?23.4:18.2,dH=((THEME==='mh3'?9.4:7.4)/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
  controls.minDistance=d*0.55;controls.maxDistance=d*1.25;
  const dir=new THREE.Vector3().subVectors(camera.position,controls.target);
  if(dir.length()<1)dir.set(0,0.76,0.65);dir.normalize().multiplyScalar(d);camera.position.copy(controls.target).add(dir);camera.updateProjectionMatrix();if(typeof world!=='undefined'&&world&&cells3.length)relayout()}
@@ -172,7 +172,7 @@ const IMG=()=>THEME==='mh1'||THEME==='mh2';
 const PKF=()=>IMG()?1.3:1;
 const M3={s:2/342,top:[2429,2030,1631,1235,832]};
 const m3x=px=>(px-1632)*M3.s,m3z=py=>(py-637.5)*M3.s;
-function cellPos3(i){if(i===0)return[m3x(2882),m3z(642)+0.6];if(i===6)return[m3x(374),m3z(642)+0.6];return i<6?[m3x(M3.top[i-1]),m3z(374)]:[m3x(M3.top[11-i]),m3z(900)]}
+function cellPos3(i){if(i===0)return[m3x(2882),m3z(642)];if(i===6)return[m3x(374),m3z(642)];return i<6?[m3x(M3.top[i-1]),m3z(374)]:[m3x(M3.top[11-i]),m3z(900)]}
 const cellPosT=i=>THEME==='mh3'?cellPos3(i):cellPos(i);
 const MHC={top:[[932,305],[805,305],[680,305],[555,305],[428,305]],bot:[[387,452],[530,452],[678,452],[828,452],[975,452]],q:{0:[1102,383],6:[262,383]},hwD:50,hwQ:62};
 const ray2=new THREE.Raycaster(),m2=new THREE.Vector2();
@@ -224,9 +224,9 @@ function buildWorld(){
  for(const sx of[-1,1]){const h=spriteW('nha_quan_roi',2.9);if(sx>0)h.material.map=TEX.nha_quan_roi_f;h.position.set(sx*(QX+0.8),0,1.1);decor.add(h)}
  // theme mô hình xoay 3D: mặt bàn nhìn từ trên xuống + nhà/đền dựng đứng
  {const gp=new THREE.Mesh(new THREE.PlaneGeometry(3264*M3.s,1275*M3.s),new THREE.MeshBasicMaterial({map:TEX.mh3_ban,transparent:true,alphaTest:0.02}));gp.rotation.x=-Math.PI/2;gp.position.set(0,-0.004,0);decor3.add(gp);
-  const HO=[[1,4,5,6,2],[7,3,4,5,2]];
+  const HO=[[7,6,5,1,4],[4,2,3,6,7]]; // đúng thứ tự nhà trong ảnh mô hình sân gạch (trên: ngói, tranh, nhà sàn, nhà vàng, nhà rêu; dưới: ngói, tranh, tranh hiên, nhà vàng, nhà rêu)
   for(let r=0;r<2;r++)for(let j=0;j<5;j++){const h=spriteW('mh3_nha'+(r&&TEX['mh3_nha'+HO[r][j]+'s']?HO[r][j]+'s':HO[r][j]),r?1.35:1.65);h.position.set(m3x(M3.top[r?4-j:j]),0,r?2.42:-2.2);decor3.add(h)}
-  for(const sx of[-1,1]){const h=spriteW('mh3_den',2.55);h.position.set(sx*7.33,0,-1.45);decor3.add(h)}}
+  for(const sx of[-1,1]){const h=spriteW('mh3_den',2.7);h.position.set(sx*9.55,0,1.35);decor3.add(h)}}
  // mũi tên chọn hướng ngay trên cảnh
  for(const k of [-1,1]){const a=makeArrow(k);world.add(a);arrows.push(a)}
  // ô chọn
@@ -259,7 +259,7 @@ function refresh(i){
  const c=cells3[i],S=G.cells[i],q=isQ(i),K=c.k;c.k0=K;c.g.scale.setScalar(1);const PK=PKF()*K,mh=IMG(),m3=THEME==='mh3',flat=mh||m3;
  c.people.forEach(p=>c.g.remove(p));c.people=[];
  const n=S.d,sc=n>16?0.6:n>9?0.76:1;
- const half=q?[0.8,mh?1.3:m3?1.0:1.8]:[0.78,0.78],inw=q?(flat?0:(i===0?-0.42:0.42)):0;
+ const half=q?[0.8,mh?1.3:m3?1.35:1.8]:[0.78,0.78],inw=q?(flat?0:(i===0?-0.42:0.42)):0;
  const place=[];
  if(q){for(let j=0;j<n;j++){const a=j*2.399,r=0.3+0.22*Math.sqrt(j+1);place.push([inw+Math.cos(a)*Math.min(r,half[0])*0.95,Math.sin(a)*Math.min(r*1.6,half[1])*0.95])}}
  else{const cols=Math.max(1,Math.ceil(Math.sqrt(n)));for(let j=0;j<n;j++){const r=Math.floor(j/cols),cc=j%cols,rows=Math.ceil(n/cols);
