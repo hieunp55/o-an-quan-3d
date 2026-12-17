@@ -1,62 +1,140 @@
-# Ảnh nhiều góc nhìn cho đền quan và nhà (theme "Mô hình sân gạch 3D")
+# Prompt vẽ góc nhìn chéo: chép dán, không cần sửa
 
-**Mục đích:** khi xoay bàn cờ, nhà và đền phải đứng yên trên bàn. Người xem đi vòng quanh sẽ thấy góc khác của ngôi nhà. Game tự chọn ảnh hợp với góc đang xem.
+**Cách dùng.** Mỗi ảnh là một lần nhờ Gemini:
+1. Gửi kèm **ảnh tham chiếu** ghi ở mục đó.
+2. Dán nguyên prompt.
+3. Lưu ảnh đúng **tên file** ghi ở mục đó, bỏ vào `public/content/art/`.
 
-Người (dân, quan) **không cần vẽ thêm**. Ảnh nhân vật đã có đủ 3 mặt (trước, bên, sau), game đã dùng cả 3.
+Người (dân, quan) không cần vẽ, vì ảnh đã có đủ 3 mặt.
 
-## Quy ước chung (giống các ảnh trước)
-- Kích thước 1024 x 1024 px, riêng đền quan 1400 x 1400. Nền trong suốt hoặc trắng tinh.
-- Vật thể chiếm khoảng 85% chiều rộng, đáy nền gạch sát mép dưới, không có bóng đổ dài.
-- **Góc máy cao như ảnh gốc** (nhìn xuống khoảng 35 độ). Chỉ đổi hướng nhìn ngang.
-- Luôn gửi kèm ảnh gốc làm tham chiếu, để giữ đúng mái, màu, chất liệu và tỉ lệ.
-- "Bên phải" và "bên trái" tính theo **người xem**. Ví dụ `_ph`: người xem bước sang phải 45 độ, nên thấy mặt tiền cùng bức tường hồi phía bên phải ảnh.
+Nên làm theo thứ tự dưới đây. Chỉ cần ảnh số 1 là đền đã đổi góc khi xoay. Ảnh còn thiếu thì game giữ ảnh cũ.
 
-## 1. Đền quan (quan trọng nhất)
-Ảnh tham chiếu: `mh_den_quan.png`.
+Phía ngược lại game tự lật gương, nên không cần vẽ.
 
-| File | Góc nhìn |
-|---|---|
-| `mh_den_quan_ph.png` | chéo 45 độ, người xem đứng lệch sang phải |
-| `mh_den_quan_tr.png` | chéo 45 độ, người xem đứng lệch sang trái |
-| `mh_den_quan_ben_ph.png` | nhìn ngang hồi bên phải (90 độ), không bắt buộc |
-| `mh_den_quan_ben_tr.png` | nhìn ngang hồi bên trái (90 độ), không bắt buộc |
+## 1. Đền quan, chéo phải 45 độ
+- Ảnh tham chiếu: `mh_den_quan.png`
+- Tên file: **`mh_den_quan_ph.png`**
 
-Nếu chỉ vẽ được một phía thì vẽ `_ph`. Game sẽ lật gương để có phía `_tr`.
-
-Prompt cho `mh_den_quan_ph.png`:
 ```
-Use the attached image as exact reference: the same Vietnamese mandarin temple (red-orange glazed tile roof with curled dragon ridge ends, red lacquered wooden columns, carved wooden doors, round "longevity" windows on cream walls, grey stone base with central steps). Same art style, same materials, same colours, same proportions, same height of camera (looking down about 35 degrees).
-Rotate the viewpoint 45 degrees to the RIGHT around the building: we now see the front facade in perspective on the left and the right gable side wall on the right, both clearly. The roof corners, ridge ornaments, columns and stone base must turn correctly in 3D, like a real miniature model photographed from a new angle.
-Transparent or pure white background, no ground, no shadow beyond the stone base, building centred, 85% of image width, base touching the bottom edge. 1400x1400.
-```
-Prompt cho `mh_den_quan_tr.png`: dùng prompt trên, đổi `45 degrees to the RIGHT` thành `45 degrees to the LEFT`, và đổi câu sau thành `front facade on the right and the left gable side wall on the left`.
-
-Prompt cho `mh_den_quan_ben_ph.png` (không bắt buộc):
-```
-Same reference temple, same style, same camera height (looking down about 35 degrees). View from the exact RIGHT SIDE (90 degrees): we see only the right gable wall with its roof hip and curled roof corner, the end of the stone base and the side of the steps; the front facade is seen edge-on on the left. Transparent or pure white background, centred, base at the bottom edge. 1400x1400.
+Use the attached image as exact reference: the same Vietnamese mandarin temple: red-orange glazed tile roof with curled dragon ridge ornaments at the ends and upturned corners, red lacquered wooden columns, carved dark wooden doors, round carved "longevity" windows set in cream walls at both ends, a grey stone block base with a central flight of stone steps. Draw the SAME building, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front facade in perspective on the left half and the right gable end of the building (with its roof hip, upturned roof corner and round window wall) on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1400x1400.
 ```
 
-## 2. Nhà dân, hàng trên (thấy mặt tiền)
-Có 7 nhà: `mh_nha_tranh_1`, `mh_nha_tranh_2`, `mh_nha_tranh_3`, `mh_nha_ngoi_do`, `mh_nha_san`, `mh_nha_vang`, `mh_nha_reu`.
-Mỗi nhà vẽ thêm `<tên>_ph.png`. Nếu muốn ánh sáng hai bên khác nhau thì vẽ thêm `<tên>_tr.png`; nếu không có, game lật gương ảnh `_ph`.
+## 2. Đền quan, chéo trái 45 độ
+- Ảnh tham chiếu: `mh_den_quan.png`
+- Tên file: **`mh_den_quan_tr.png`**
 
-Prompt:
 ```
-Use the attached image of the house as exact reference (same house, same roof, same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees). Rotate the viewpoint 45 degrees to the RIGHT around the house: we see the front with its door in perspective on the left and the right side wall on the right. The roof, eaves, posts and base slab must turn correctly in 3D like a real miniature model. Transparent or pure white background, no shadow beyond the base, centred, 85% of width, base at the bottom edge. 1024x1024.
-```
-
-## 3. Nhà dân, hàng dưới (thấy mặt sau)
-Hàng dưới quay cửa vào sân giữa, nên người xem thấy mặt sau. Mỗi nhà vẽ thêm `<tên>_sau_ph.png`; `_sau_tr.png` không bắt buộc. Tham chiếu là ảnh `<tên>_sau.png`.
-
-Prompt:
-```
-Use the attached image (the BACK of the house) as exact reference: same house, same back wall with no front door, same roof, colours and proportions, same camera height looking down about 35 degrees. Rotate the viewpoint 45 degrees to the RIGHT around the house: we see the back wall in perspective on the left and the side wall on the right. Transparent or pure white background, no shadow beyond the base, centred, 85% of width, base at the bottom edge. 1024x1024.
+Use the attached image as exact reference: the same Vietnamese mandarin temple: red-orange glazed tile roof with curled dragon ridge ornaments at the ends and upturned corners, red lacquered wooden columns, carved dark wooden doors, round carved "longevity" windows set in cream walls at both ends, a grey stone block base with a central flight of stone steps. Draw the SAME building, rotating the viewpoint 45 degrees to the LEFT around it, so we now see the front facade in perspective on the right half and the left gable end of the building (with its roof hip, upturned roof corner and round window wall) on the left half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1400x1400.
 ```
 
-## Thứ tự nên vẽ
-1. `mh_den_quan_ph.png`: chỉ cần ảnh này là đền đã đổi góc khi xoay.
-2. `_ph` của 7 nhà hàng trên.
-3. `_sau_ph` của 7 nhà hàng dưới.
-4. Các ảnh `_tr` và `_ben_*` nếu muốn đẹp hơn.
+## 3. Nhà tranh 1, mặt trước, chéo phải 45 độ (hàng nhà trên)
+- Ảnh tham chiếu: `mh_nha_tranh_1.png`
+- Tên file: **`mh_nha_tranh_1_ph.png`**
 
-Bỏ ảnh vào `public/content/art/` rồi báo mình. Ảnh nào chưa có thì game giữ ảnh cũ, không bị lỗi.
+```
+Use the attached image as exact reference: a small rustic Vietnamese cottage: thick golden thatched straw roof with bamboo ridge poles and patches of green moss, cream clay walls with reddish mud stains at the bottom, one plain wooden plank door and one small barred wooden window on the front, standing on a raised earth base with rounded edges. Draw the SAME house, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front side with its door in perspective on the left half and the right side wall of the house on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 4. Nhà tranh 2, mặt trước, chéo phải 45 độ (hàng nhà trên)
+- Ảnh tham chiếu: `mh_nha_tranh_2.png`
+- Tên file: **`mh_nha_tranh_2_ph.png`**
+
+```
+Use the attached image as exact reference: a small rustic Vietnamese cottage: thick layered golden thatched straw roof with bamboo ridge poles and a little moss, light earth-coloured clay walls with reddish stains, a single wooden plank door in the middle of the front, standing on a flat reddish earth base. Draw the SAME house, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front side with its door in perspective on the left half and the right side wall of the house on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 5. Nhà tranh hiên, mặt trước, chéo phải 45 độ (hàng nhà trên)
+- Ảnh tham chiếu: `mh_nha_tranh_3.png`
+- Tên file: **`mh_nha_tranh_3_ph.png`**
+
+```
+Use the attached image as exact reference: a Vietnamese thatched house with a front veranda: golden thatched straw roof extending over a porch held by thin wooden posts, cream clay walls, a wooden door in the middle and two wooden shuttered windows, two brown clay jars on the porch, on a flat reddish earth base. Draw the SAME house, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front side with its door in perspective on the left half and the right side wall of the house on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 6. Nhà ngói đỏ, mặt trước, chéo phải 45 độ (hàng nhà trên)
+- Ảnh tham chiếu: `mh_nha_ngoi_do.png`
+- Tên file: **`mh_nha_ngoi_do_ph.png`**
+
+```
+Use the attached image as exact reference: a traditional northern Vietnamese house: red-orange clay tile roof with cream plastered gable ends, a front veranda with wooden columns, a carved wooden double door and two wooden shuttered windows, two clay jars, two stone steps, on a grey stone base slab. Draw the SAME house, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front side with its door in perspective on the left half and the right side wall of the house on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 7. Nhà sàn, mặt trước, chéo phải 45 độ (hàng nhà trên)
+- Ảnh tham chiếu: `mh_nha_san.png`
+- Tên file: **`mh_nha_san_ph.png`**
+
+```
+Use the attached image as exact reference: a Vietnamese stilt house: golden thatched straw roof with wide eaves, a wooden platform raised on dark red wooden stilts, woven bamboo walls with wooden frames, an open front doorway, a wooden railing balcony and a wooden ladder staircase at the front. Draw the SAME house, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front side with its door in perspective on the left half and the right side wall of the house on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 8. Nhà hai tầng vàng, mặt trước, chéo phải 45 độ (hàng nhà trên)
+- Ảnh tham chiếu: `mh_nha_vang.png`
+- Tên file: **`mh_nha_vang_ph.png`**
+
+```
+Use the attached image as exact reference: a two-storey French-colonial style Vietnamese house: red clay tile roof, ochre yellow plastered walls with weathered patches, green wooden louvered shutters, a small white balustrade balcony on the upper floor above a wooden front door, on a grey stone base. Draw the SAME house, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front side with its door in perspective on the left half and the right side wall of the house on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 9. Nhà rêu, mặt trước, chéo phải 45 độ (hàng nhà trên)
+- Ảnh tham chiếu: `mh_nha_reu.png`
+- Tên file: **`mh_nha_reu_ph.png`**
+
+```
+Use the attached image as exact reference: an old Vietnamese house: weathered red tile roof heavily covered with green moss and small plants, cream plastered walls with cracks and exposed old bricks, a dark wooden double door and one wooden shuttered window, on a low grey stone base. Draw the SAME house, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the front side with its door in perspective on the left half and the right side wall of the house on the right half. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 10. Nhà tranh 1, mặt sau, chéo phải 45 độ (hàng nhà dưới)
+- Ảnh tham chiếu: `mh_nha_tranh_1_sau.png`
+- Tên file: **`mh_nha_tranh_1_sau_ph.png`**
+
+```
+Use the attached image as exact reference: the BACK of a small rustic Vietnamese cottage, showing a plain cream clay back wall with reddish mud stains and one small barred wooden window, no door, with the same roof. Draw the SAME house from behind, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the back wall in perspective on the left half and the side wall of the house on the right half. The front door must stay hidden. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 11. Nhà tranh 2, mặt sau, chéo phải 45 độ (hàng nhà dưới)
+- Ảnh tham chiếu: `mh_nha_tranh_2_sau.png`
+- Tên file: **`mh_nha_tranh_2_sau_ph.png`**
+
+```
+Use the attached image as exact reference: the BACK of a small rustic Vietnamese cottage, showing a plain light clay back wall with reddish stains, no door and no window, with the same roof. Draw the SAME house from behind, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the back wall in perspective on the left half and the side wall of the house on the right half. The front door must stay hidden. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 12. Nhà tranh hiên, mặt sau, chéo phải 45 độ (hàng nhà dưới)
+- Ảnh tham chiếu: `mh_nha_tranh_3_sau.png`
+- Tên file: **`mh_nha_tranh_3_sau_ph.png`**
+
+```
+Use the attached image as exact reference: the BACK of a Vietnamese thatched house with a front veranda, showing a plain cream clay back wall with two small wooden shuttered windows, no porch, no posts, no door, with the same roof. Draw the SAME house from behind, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the back wall in perspective on the left half and the side wall of the house on the right half. The front door must stay hidden. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 13. Nhà ngói đỏ, mặt sau, chéo phải 45 độ (hàng nhà dưới)
+- Ảnh tham chiếu: `mh_nha_ngoi_do_sau.png`
+- Tên file: **`mh_nha_ngoi_do_sau_ph.png`**
+
+```
+Use the attached image as exact reference: the BACK of a traditional northern Vietnamese house, showing a plain cream plastered back wall with two small barred wooden windows, red tile roof, no veranda, no door, no steps, with the same roof. Draw the SAME house from behind, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the back wall in perspective on the left half and the side wall of the house on the right half. The front door must stay hidden. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 14. Nhà sàn, mặt sau, chéo phải 45 độ (hàng nhà dưới)
+- Ảnh tham chiếu: `mh_nha_san_sau.png`
+- Tên file: **`mh_nha_san_sau_ph.png`**
+
+```
+Use the attached image as exact reference: the BACK of a Vietnamese stilt house, showing woven bamboo back wall with two small wooden windows on the raised floor, wooden stilts below, no staircase, no balcony, with the same roof. Draw the SAME house from behind, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the back wall in perspective on the left half and the side wall of the house on the right half. The front door must stay hidden. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 15. Nhà hai tầng vàng, mặt sau, chéo phải 45 độ (hàng nhà dưới)
+- Ảnh tham chiếu: `mh_nha_vang_sau.png`
+- Tên file: **`mh_nha_vang_sau_ph.png`**
+
+```
+Use the attached image as exact reference: the BACK of a two-storey French-colonial style Vietnamese house, showing a plain ochre yellow back wall with four green louvered windows (two up, two down), no balcony and no door, with the same roof. Draw the SAME house from behind, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the back wall in perspective on the left half and the side wall of the house on the right half. The front door must stay hidden. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
+
+## 16. Nhà rêu, mặt sau, chéo phải 45 độ (hàng nhà dưới)
+- Ảnh tham chiếu: `mh_nha_reu_sau.png`
+- Tên file: **`mh_nha_reu_sau_ph.png`**
+
+```
+Use the attached image as exact reference: the BACK of an old Vietnamese house, showing a cracked cream plastered back wall with exposed old bricks and two small wooden shuttered windows, no door, with the same roof. Draw the SAME house from behind, rotating the viewpoint 45 degrees to the RIGHT around it, so we now see the back wall in perspective on the left half and the side wall of the house on the right half. The front door must stay hidden. Keep every detail identical, only the viewing direction changes. Same art style (detailed hand-painted miniature diorama, soft warm daylight from the upper left), same materials, same colours, same proportions, same size, same camera height looking down about 35 degrees. The roof, eaves, walls, posts and base must turn correctly in 3D, like a real miniature model photographed from a new angle. Transparent or pure white background, no ground, no shadow beyond the base, centred, about 85% of the image width, base touching the bottom edge. Square 1024x1024.
+```
