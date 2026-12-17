@@ -270,9 +270,12 @@ function fx(name,x,z,size,dur=800,rise=0.8){const s=spriteW(name,size,{cy:0.5,op
  fxList.push({s,t0:performance.now(),dur,rise,size,y0:0.5})}
 function fly(from,to,name,k=1){return new Promise(res=>{const h=DAN_H[name]*k;const s=sprite(name,h);world.add(s);
  flyList.push({s,from,to,t0:performance.now(),dur:230,k,done:()=>{world.remove(s);res()}})})}
+const _v0=new THREE.Vector3(),_v1=new THREE.Vector3();
 function tick(now){
  for(const m of khoaPlanes){const want=(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
- for(const a of arrows)if(a.visible){const k=1+0.08*Math.sin(now/180);const ak=a.userData.k||1;a.scale.set(1.15*a.userData.asp*k*ak,1.15*k*ak,1);a.position.x=a.userData.bx+a.userData.dir*0.12*ak*Math.sin(now/180)}
+ for(const a of arrows)if(a.visible){
+  {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW);a.material.rotation=a.userData.dir<0?th-Math.PI:th}
+  const k=1+0.08*Math.sin(now/180);const ak=a.userData.k||1;a.scale.set(1.15*a.userData.asp*k*ak,1.15*k*ak,1);a.position.x=a.userData.bx+a.userData.dir*0.12*ak*Math.sin(now/180)}
  for(let k=fxList.length-1;k>=0;k--){const f=fxList[k],u=(now-f.t0)/f.dur;
   if(u>=1){world.remove(f.s);fxList.splice(k,1);continue}
   f.s.position.y=f.y0+f.rise*u;const sc=f.size*(0.6+0.8*Math.min(1,u*2));const a=f.s.userData.asp;f.s.scale.set(sc,sc/a,1);f.s.material.opacity=u<0.6?1:(1-u)/0.4}
@@ -385,7 +388,7 @@ renderer.domElement.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);
  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!humanResolve)return;
  const ad=arrowAt(e.clientX,e.clientY);if(ad!==null){go(ad);return}
  const i=pickAt(e.clientX,e.clientY);if(canPick(i))select(i)});
-function showArrows(i){const c=cells3[i];for(const a of arrows){a.visible=true;a.userData.k=c.k*(THEME==='village'?1:0.95);a.userData.bx=c.x+a.userData.dir*(THEME==='village'?1.55:1.45)*c.k;a.userData.bz=c.z;a.position.set(a.userData.bx,0.55*a.userData.k,a.userData.bz)}}
+function showArrows(i){const c=cells3[i];for(const a of arrows){a.visible=true;a.userData.k=c.k*(THEME==='village'?1:0.95);a.userData.cx=c.x;a.userData.cz=c.z;a.userData.bx=c.x+a.userData.dir*(THEME==='village'?1.55:1.45)*c.k;a.userData.bz=c.z;a.position.set(a.userData.bx,0.55*a.userData.k,a.userData.bz)}}
 function hideArrows(){for(const a of arrows)a.visible=false}
 function arrowAt(cx,cy){if(!arrows[0].visible)return null;[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
  const h=ray.intersectObjects(arrows)[0];return h?h.object.userData.dir:null}
