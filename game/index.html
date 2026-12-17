@@ -65,6 +65,14 @@ button.b:active{transform:scale(.98)}
 #res{font-size:20px;margin:4px 0}
 #sndBtn{position:absolute;top:calc(10px*var(--u));right:calc(112px*var(--u)*1.1);top:calc(8px*var(--u));z-index:6;padding:calc(6px*var(--u)) calc(10px*var(--u));font-size:calc(15px*var(--u))}
 #hint{position:absolute;left:50%;bottom:calc(14px*var(--u)*1.2);transform:translateX(-50%);z-index:8;padding:calc(8px*var(--u)) calc(16px*var(--u));font-weight:700;font-size:calc(15px*var(--u));pointer-events:none;transition:opacity .6s;opacity:0;white-space:nowrap}
+.skb{position:absolute;z-index:5;display:flex;gap:calc(6px*var(--u));left:calc(228px*var(--u))}
+#sk0{bottom:calc(12px*var(--u))}#sk1{top:calc(10px*var(--u));flex-direction:column;gap:calc(4px*var(--u))}#sk1 button{flex-direction:row;gap:calc(5px*var(--u));padding:calc(3px*var(--u)) calc(8px*var(--u))}#sk1 button b{font-size:calc(18px*var(--u))}
+.skb button{font:700 calc(12.5px*var(--u)) "Be Vietnam Pro",sans-serif;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:calc(74px*var(--u));padding:calc(5px*var(--u)) calc(8px*var(--u));border-radius:calc(12px*var(--u));border:calc(2px*var(--u)) solid var(--gold);background:linear-gradient(#2f5d8a,#173452);color:#fff3d6;box-shadow:0 3px 8px #0006;cursor:pointer;line-height:1.1}
+.skb button b{font-size:calc(22px*var(--u))}
+.skb button:disabled{cursor:default;filter:saturate(.5) brightness(.85)}
+.skb button.used{opacity:.3;filter:grayscale(1)}
+.skb button.on{background:linear-gradient(#c8372a,#8e1c12);box-shadow:0 0 12px #ffd54a}
+.skb.ro button{min-width:auto;padding:calc(3px*var(--u)) calc(6px*var(--u))}.skb.ro button span{display:none}.skb.ro button b{font-size:calc(17px*var(--u))}
 #load{position:fixed;inset:0;z-index:30;background:#3a1d0c;display:flex;align-items:center;justify-content:center;font-weight:700}
 #res{font-size:calc(26px*var(--u)*1.1);font-weight:800;margin:10px 0}
 </style></head><body>
@@ -72,6 +80,7 @@ button.b:active{transform:scale(.98)}
 <div id="app"><img id="board" alt=""><canvas id="c"></canvas>
 <div id="msg" class="pill"></div><div id="hint" class="pill"></div>
 <div class="panel" id="p1"></div><div class="panel" id="p0"></div>
+<div class="skb" id="sk1" style="display:none"></div><div class="skb" id="sk0" style="display:none"></div>
 
 <button id="menuBtn" class="pill" data-i="menu"></button><button id="sndBtn" class="pill">🔊</button>
 <div class="ov" id="menu"><div class="card pill">
@@ -86,6 +95,7 @@ button.b:active{transform:scale(.98)}
  <div class="row" id="rowBg"><span data-i="bg"></span><div class="chips" id="bg" data-v="lang"><button data-v="lang" data-i="bg_lang"></button><button data-v="cho" data-i="bg_cho"></button><button data-v="go" data-i="bg_go"></button><button data-v="chieu" data-i="bg_chieu"></button></div></div>
  <div class="row"><span data-i="first"></span><div class="chips" id="first" data-v="0"><button data-v="0" data-i="f0"></button><button data-v="1" data-i="f1"></button></div></div>
  <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
+ <div class="row"><span data-i="skill"></span><div class="chips" id="skill" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
  <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button><button data-v="4" data-i="s4"></button></div></div>
  <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
  </details>
@@ -102,21 +112,21 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'ảnh tĩnh',soon:'sắp có',sec_set:'⚙ Tùy chỉnh thêm (ảnh nền, âm thanh, luật, ngôn ngữ)',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',skill:'Thẻ kỹ năng (Công sở, Văn phòng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'ảnh tĩnh',soon:'sắp có',sec_set:'⚙ Tùy chỉnh thêm (ảnh nền, âm thanh, luật, ngôn ngữ)',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
 bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',bg_go:'Bàn gỗ',bg_chieu:'Chiếu tre',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
-howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc.',
+howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc. <b>Công sở / Văn phòng:</b> mỗi bên có 3 thẻ, mỗi thẻ dùng 1 lần: Tăng ca (đi thêm lượt), Nghỉ phép (khoá 1 nhà đối thủ ở lượt tới của họ), Điều chuyển (chuyển 1 người sang nhà bên cạnh).',
 hint:'📱 Xoay ngang điện thoại để chơi thoải mái hơn',yourTurn:'Lượt bạn: bấm vào một ô nhà có quân phía dưới',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
 pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân${q?` + ${q} quan!`:''}`,
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:n=>`Lượt ${n}: bấm vào một ô nhà có quân phía bạn`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'still picture',soon:'coming soon',sec_set:'⚙ More settings (backdrop, sound, rules, language)',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',skill:'Skill cards (Office themes)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'still picture',soon:'coming soon',sec_set:'⚙ More settings (backdrop, sound, rules, language)',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
 bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',bg_go:'Wooden table',bg_chieu:'Bamboo mat',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
-howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken.',
+howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken. <b>Office themes:</b> each side has 3 one-use skill cards: Overtime (extra turn), Day off (lock an opponent house for their next turn), Transfer (move 1 person to the next house).',
 hint:'📱 Turn your phone sideways for a roomier board',yourTurn:'Your turn: tap one of your houses with pieces',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
 pick:(w,n)=>w==='You'?`You pick up ${n} and sow`:`${w} picks up ${n} and sows`,eat:(w,d,q)=>`${w==='You'?'You capture':w+' captures'} ${d}${q?` + ${q} mandarin!`:''}`,
 empty:(w,debt)=>`${w==='You'?'You are':w+' is'} out of pieces: ${w==='You'?(debt?'borrow':'take'):(debt?'borrows':'takes')} 5 to refill`,
@@ -339,7 +349,7 @@ function refresh(i){
  const DS=danSet();for(let j=0;j<n;j++){const name=DS[(seedBase+j*5)%DS.length],s=sprite(name,dH(name)*sc*PK);
   s.position.set((place[j][0]+(rnd()-.5)*0.08)*K,0.02,(place[j][1]+(q?0:0.18))*K+(c.oz||0));c.g.add(mview(s,faceOf(seedBase+j),VIEW_PEOPLE(name)));c.people.push(s)}
  for(let k=0;k<S.q;k++){const qn=quanName(),s=mview(sprite(qn,1.4*PK),faceOf(i*13+k*7+3)*0.6,VIEW_PEOPLE(qn));s.position.set((q?inw+(flat?0:(i===0?0.1:-0.1)):0)*K,0.02,(q?-0.55+k*0.5:0)*K);c.g.add(s);c.people.push(s)}
- setLabel(c.lab,(S.d||S.q)?(S.q?`${S.d}+♛`:String(S.d)):'');
+ setLabel(c.lab,((G.lock&&G.lock.includes(i))?'🏖':'')+((S.d||S.q)?(S.q?`${S.d}+♛`:String(S.d)):''));
  c.pop=1;
 }
 function refreshAll(){for(let i=0;i<12;i++)refresh(i);updScore()}
@@ -348,7 +358,7 @@ function updScore(){
  const pt=p=>G.dan[p]+10*G.quan[p];
  const html=(p,name)=>`<b class="n">${name}</b><div class="pt">${pt(p)}<span>${t('pts')}</span></div><div class="cnt"><span title="${t('dan')}"><img src="assets/dan_nam.webp" alt="">${G.dan[p]}</span><span class="q" title="${t('quan')}"><img src="assets/quan.webp" alt="">${G.quan[p]}</span></div>`;
  $('p0').innerHTML=html(0,pname(0));$('p1').innerHTML=html(1,pname(1));
- $('p0').classList.toggle('act',turnNow===0);$('p1').classList.toggle('act',turnNow===1)}
+ $('p0').classList.toggle('act',turnNow===0);$('p1').classList.toggle('act',turnNow===1);updSkills()}
 /* ================= hiệu ứng ================= */
 function fx(name,x,z,size,dur=800,rise=0.8){const s=spriteW(name,size,{cy:0.5,opacity:1});s.position.set(x,0.5,z);world.add(s);
  fxList.push({s,t0:performance.now(),dur,rise,size,y0:0.5})}
@@ -357,7 +367,7 @@ function fly(from,to,name,k=1){return new Promise(res=>{const h=dH(name)*k;const
 const _v0=new THREE.Vector3(),_v1=new THREE.Vector3();
 function tick(now){
  updFades(now);if(!IMG()){for(const c of cells3)for(const p of c.people)updView(p);if(decor3.visible)for(const h of MVD)updView(h)}
- for(const m of khoaPlanes){const want=(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
+ for(const m of khoaPlanes){const want=(G&&G.lock&&G.lock.includes(m.userData.idx))?0.9:(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
  for(const a of arrows)if(a.visible){
   {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW),right=Math.cos(th)>=0,tx=right?TEX.mui_ten_phai:TEX.mui_ten_trai;
    a.material.map=tx;a.material.rotation=right?th:th-Math.PI;a.userData.asp=tx.image.width/tx.image.height}
@@ -373,7 +383,7 @@ function tick(now){
 /* ================= luật ================= */
 let G=null,humanResolve=null,selected=null,turnNow=0,sessionId=0;
 const own=p=>p===0?[7,8,9,10,11]:[1,2,3,4,5];
-function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').dataset.v==='1'}}
+function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').dataset.v==='1',sk:$('skill').dataset.v==='1'&&['office','office2'].includes(THEME),cards:[{tc:1,np:1,dc:1},{tc:1,np:1,dc:1}],lock:[-1,-1],extra:[0,0]}}
 const capturable=(S,i)=>{const c=S.cells[i];return !(c.q>0&&S.quanNon&&c.d<5)};
 function* moveGen(S,p,start,dir){
  const nx=i=>(i+dir+12)%12;
@@ -396,11 +406,11 @@ function* moveGen(S,p,start,dir){
   return;
  }
 }
-const clone=S=>({cells:S.cells.map(c=>({...c})),dan:[...S.dan],quan:[...S.quan],quanNon:S.quanNon});
+const clone=S=>({cells:S.cells.map(c=>({...c})),dan:[...S.dan],quan:[...S.quan],quanNon:S.quanNon,lock:S.lock?[...S.lock]:[-1,-1]});
 const ended=S=>S.cells[0].q+S.cells[6].q===0;
 const pts=(S,p)=>S.dan[p]+10*S.quan[p];
 function refill(S,p){if(own(p).every(i=>S.cells[i].d===0)){S.dan[p]-=5;own(p).forEach(i=>S.cells[i].d=1);return true}return false}
-function movesOf(S,p){const m=[];for(const i of own(p))if(S.cells[i].d>0)for(const d of[1,-1])m.push([i,d]);return m}
+function movesOf(S,p){const m=[];for(const i of own(p))if(S.cells[i].d>0)for(const d of[1,-1])m.push([i,d]);const L=S.lock?S.lock[p]:-1;if(L>=0){const m2=m.filter(x=>x[0]!==L);if(m2.length)return m2}return m}
 function search(S,p,depth){
  const S0=clone(S);refill(S0,p);let best=-1e9;
  for(const [i,d] of movesOf(S0,p)){const S2=clone(S0);for(const _ of moveGen(S2,p,i,d));
@@ -416,6 +426,34 @@ function aiPick(){const mv=movesOf(G,1);
   if(v>bs){bs=v;best=[i,d]}}
  return best}
 let DIFF=1;
+/* ================= thẻ kỹ năng công sở ================= */
+const SKI={tc:'⏰',np:'🏖',dc:'🔁'};let cardMode=null,skBusy=false;
+function updSkills(){for(const p of[0,1]){const bar=$('sk'+p);if(!bar)continue;const on=!!(G&&G.sk);bar.style.display=on?'':'none';if(!on)continue;
+ const human=MODE===2||p===0;bar.classList.toggle('ro',!human);
+ if(!bar.children.length){bar.innerHTML=['tc','np','dc'].map(k=>`<button data-k="${k}"><b>${SKI[k]}</b><span></span></button>`).join('');
+  bar.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)useCard(p,b.dataset.k)}}
+ for(const b of bar.children){const k=b.dataset.k,used=!G.cards[p][k];b.querySelector('span').textContent=t('sk_'+k);b.title=t('sk_'+k)+': '+t('sk_'+k+'_d');
+  b.classList.toggle('used',used);b.classList.toggle('on',cardMode===k&&turnNow===p);
+  b.disabled=used||!human||!humanResolve||turnNow!==p||skBusy}}}
+function useCard(p,k){if(!G.sk||!humanResolve||turnNow!==p||skBusy||!G.cards[p][k])return;OAQSnd.unlock();OAQSnd.sfx('click');
+ if(selected!==null){selected=null;selPlane.material.opacity=0;hideArrows()}
+ if(cardMode===k){cardMode=null;msg(t('sk_cancel'));updSkills();return}
+ if(k==='tc'){G.cards[p].tc=0;G.extra[p]=1;cardMode=null;msg(t('sk_tc_on',pname(p)));const c=cells3[own(p)[2]];fx('fx_laplanh',c.x,c.z,2*c.k*PKF(),900,0.8)}
+ else{cardMode=k;msg(t(k==='np'?'sk_np_pick':'sk_dc_pick'))}
+ updSkills()}
+async function doTransfer(p,i,n){skBusy=true;updSkills();G.cards[p].dc=0;G.cells[i].d--;refresh(i);OAQSnd.sfx('pick');
+ await fly(cpos(i),cpos(n),danSet()[(Math.random()*6)|0],cells3[n].k*PKF());G.cells[n].d++;refresh(n);OAQSnd.sfx('sow',n);msg(t('sk_dc_on',pname(p)));skBusy=false;updSkills()}
+function setLock(p,i){G.cards[p].np=0;G.lock[1-p]=i;refresh(i);msg(t('sk_np_on',pname(p)));OAQSnd.sfx('cap',0);const c=cells3[i];fx('fx_bui',c.x,c.z,1.8*c.k*PKF(),800,0.5);updSkills()}
+function gainOf(S,p,i,d){const S2=clone(S);for(const _ of moveGen(S2,p,i,d));return pts(S2,p)-pts(S,p)}
+function bestGain(S,p){let b=-1e9;for(const [i,d] of movesOf(S,p))b=Math.max(b,gainOf(S,p,i,d));return b===-1e9?0:b}
+async function aiPre(sid){const cs=G.cards[1];if(DIFF===0&&Math.random()<0.7)return;
+ if(cs.dc){const base=bestGain(G,1);let best=null;
+  for(const i of own(1))if(G.cells[i].d>0)for(const d of[1,-1]){const n=(i+d+12)%12;if(isQ(n))continue;const S2=clone(G);S2.cells[i].d--;S2.cells[n].d++;const g=bestGain(S2,1);if(g>=base+3&&(!best||g>best.g))best={i,n,g}}
+  if(best){await doTransfer(1,best.i,best.n);await sleep(700);if(sid!==sessionId)return}}
+ if(cs.tc&&!G.extra[1]){const g=bestGain(G,1),left=G.cells.reduce((a,c)=>a+c.d,0);if(g>=6||(left<16&&g>=2)){cs.tc=0;G.extra[1]=1;msg(t('sk_tc_on',pname(1)));await sleep(900)}}}
+function aiPost(){const cs=G.cards[1];if(!cs.np||ended(G)||(DIFF===0&&Math.random()<0.7))return;
+ const S=clone(G);S.lock=[-1,-1];refill(S,0);const per=own(0).filter(i=>S.cells[i].d>0).map(i=>({i,g:Math.max(gainOf(S,0,i,1),gainOf(S,0,i,-1))})).sort((a,b)=>b.g-a.g);
+ if(per.length>1&&per[0].g>=5&&per[0].g-per[1].g>=3)setLock(1,per[0].i)}
 /* ================= vòng chơi ================= */
 let hand=[0,0];
 const cpos=i=>[cells3[i].x,cells3[i].z+(cells3[i].oz||0)];
@@ -441,9 +479,12 @@ async function loop(sid,turn){
    refreshAll();finish();return}
   if(refill(G,turn)){refreshAll();msg(t('empty',pname(turn),G.dan[turn]<0));await sleep(1300)}
   if(turn===0||MODE===2){msg(MODE===2?t('turn2',pname(turn)):t('yourTurn'));
-   const mv=await new Promise(r=>humanResolve=r);if(sid!==sessionId)return;
+   const mv=await new Promise(r=>{humanResolve=r;updSkills()});if(sid!==sessionId)return;cardMode=null;updSkills();
    if(!await play(turn,mv[0],mv[1],sid))return;
-  }else{msg(t('cpuThink'));await sleep(800);if(sid!==sessionId)return;const [i,d]=aiPick();if(!await play(1,i,d,sid))return}
+  }else{msg(t('cpuThink'));await sleep(800);if(sid!==sessionId)return;if(G.sk){await aiPre(sid);if(sid!==sessionId)return}const [i,d]=aiPick();if(!await play(1,i,d,sid))return}
+  if(G.lock[turn]>=0){const L=G.lock[turn];G.lock[turn]=-1;refresh(L)}
+  if(G.extra[turn]&&!ended(G)){G.extra[turn]=0;refreshAll();msg(t('sk_tc_go',pname(turn)));await sleep(1000);continue}
+  G.extra[turn]=0;if(G.sk&&turn===1&&MODE!==2){aiPost();if(G.lock[0]>=0)await sleep(1000)}
   turn^=1}
 }
 function finish(){
@@ -458,7 +499,8 @@ function finish(){
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
 function pickAt(cx,cy){[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
  const h=ray.intersectObjects(pickMeshes)[0];return h?h.object.userData.idx:null}
-const canPick=i=>i!==null&&humanResolve&&own(turnNow).includes(i)&&G.cells[i].d>0;
+const canPick=i=>i!==null&&humanResolve&&!skBusy&&own(turnNow).includes(i)&&G.cells[i].d>0&&(cardMode==='dc'||movesOf(G,turnNow).some(m=>m[0]===i));
+const canTarget=i=>cardMode==='np'?(i!==null&&humanResolve&&own(1-turnNow).includes(i)&&G.cells[i].d>0):canPick(i);
 const ptrs=new Map();const sph=new THREE.Spherical(),off=new THREE.Vector3();
 function rotateBy(dx,dy){if(IMG()){const y=Math.max(-0.36,Math.min(0.36,MHYAW+dx*0.004));if(y!==MHYAW){MHYAW=y;if(!rafP){rafP=1;requestAnimationFrame(()=>{rafP=0;mhLayout()})}}return}off.copy(camera.position).sub(controls.target);sph.setFromVector3(off);
  sph.theta=Math.max(-0.9,Math.min(0.9,sph.theta-dx*0.006));sph.phi=Math.max(0.5,Math.min(1.15,sph.phi-dy*0.006));
@@ -469,23 +511,27 @@ renderer.domElement.addEventListener('pointermove',e=>{const l=ptrs.get(e.pointe
  if(ptrs.size===1){const a=toApp(e.clientX,e.clientY),b=toApp(l[0],l[1]);if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)rotateBy(a[0]-b[0],a[1]-b[1])}
  ptrs.set(e.pointerId,[e.clientX,e.clientY])});
 renderer.domElement.addEventListener('pointermove',e=>{if(!humanResolve||selected!==null)return;const i=pickAt(e.clientX,e.clientY);
- renderer.domElement.style.cursor=canPick(i)?'pointer':'default';
- if(canPick(i)){const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=0.55}else selPlane.material.opacity=0});
+ renderer.domElement.style.cursor=canTarget(i)?'pointer':'default';
+ if(canTarget(i)){const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=0.55}else selPlane.material.opacity=0});
 renderer.domElement.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);
  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!humanResolve)return;
  const ad=arrowAt(e.clientX,e.clientY);if(ad!==null){go(ad);return}
- const i=pickAt(e.clientX,e.clientY);if(canPick(i))select(i)});
+ const i=pickAt(e.clientX,e.clientY);
+ if(cardMode==='np'){if(canTarget(i)){selPlane.material.opacity=0;setLock(turnNow,i);cardMode=null;msg(MODE===2?t('turn2',pname(turnNow)):t('yourTurn'))}return}
+ if(canPick(i))select(i)});
 function showArrows(i){const c=cells3[i];for(const a of arrows){a.visible=true;a.userData.k=c.k*(IMG()?0.95:1);a.userData.cx=c.x;a.userData.cz=c.z;a.userData.bx=c.x+a.userData.dir*(IMG()?1.45:1.55)*c.k;a.userData.bz=c.z;a.position.set(a.userData.bx,0.55*a.userData.k,a.userData.bz)}}
 function hideArrows(){for(const a of arrows)a.visible=false}
 function arrowAt(cx,cy){if(!arrows[0].visible)return null;[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
  const h=ray.intersectObjects(arrows,true)[0];return h?h.object.userData.dir:null}
-function select(i){OAQSnd.unlock();OAQSnd.sfx('click');selected=i;const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=1;showArrows(i);msg(t('pickDir'))}
-function go(dir){if(selected===null||!humanResolve)return;const i=selected;selected=null;selPlane.material.opacity=0;if(turnNow===1)dir=-dir;
+function select(i){OAQSnd.unlock();OAQSnd.sfx('click');selected=i;const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=1;showArrows(i);if(cardMode!=='dc')msg(t('pickDir'))}
+function go(dir){if(selected===null||!humanResolve||skBusy)return;const i=selected;if(turnNow===1)dir=-dir;
+ if(cardMode==='dc'){const n=(i+dir+12)%12;if(isQ(n)){msg(t('sk_dc_bad'));return}selected=null;selPlane.material.opacity=0;hideArrows();cardMode=null;doTransfer(turnNow,i,n);return}
+ selected=null;selPlane.material.opacity=0;
  hideArrows();const r=humanResolve;humanResolve=null;r([i,dir])}
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 /* ================= menu ================= */
 function startGame(){
- sessionId++;humanResolve=null;selected=null;hideArrows();tryLandscape();showHint();selPlane.material.opacity=0;
+ sessionId++;humanResolve=null;selected=null;cardMode=null;skBusy=false;hideArrows();tryLandscape();showHint();selPlane.material.opacity=0;
  fxList.forEach(f=>world.remove(f.s));fxList=[];
  applyMode();DIFF=+$('diff').dataset.v;OAQSnd.unlock();OAQSnd.startMusic();G=newState();rng=12345;refreshAll();
  $('menu').classList.add('hide');$('end').classList.add('hide');$('resume').style.display='';
