@@ -43,3 +43,9 @@ for k, f in enumerate(['mh_nha_tranh_1', 'mh_nha_tranh_2', 'mh_nha_tranh_3', 'mh
     im = trim(im, 2)
     im = im.resize((round(640 * im.width / im.height), 640), Image.LANCZOS) if im.height >= im.width else im.resize((640, round(640 * im.height / im.width)), Image.LANCZOS)
     save(im, f'mh3_nha{k}s.webp')
+
+# nền làng chợ huyện
+im = Image.open(os.path.join(ART, 'nen_cho_huyen.png')).convert('RGB')
+w, h = im.size
+box = (w - 150, h - 150, w - 10, h - 10); im.paste(im.crop((box[0] - 160, box[1], box[2] - 160, box[3])), box[:2])
+im.thumbnail((2048, 2048)); im.save(os.path.join(OUT, 'nen_cho_huyen.jpg'), quality=84); print('-> nen_cho_huyen.jpg')

@@ -200,7 +200,7 @@ function placeCells(L){
   c.lab.position.set(l.x,0.12,l.z+(q?1.6:0.82)*l.k);c.lab.scale.set(0.8*l.k,0.4*l.k,1)}
  for(const m of khoaPlanes){const l=L[m.userData.idx];m.position.set(l.x,0.022,l.z);m.scale.set(l.k,l.k,1)}}
 function relayout(){if(IMG()){controls.update();mhLayout()}else placeCells(cells3.map((_,i)=>{const p=cellPosT(i);return{x:p[0],z:p[1],k:1}}))}
-function applyBg(){let v='lang';try{v=localStorage.oaqBg||'lang'}catch(_){}
+function applyBg(){let v='cho';try{v=localStorage.oaqBg||'cho'}catch(_){}
  setChip('bg',v);$('app').classList.toggle('cho',v==='cho'&&!IMG()&&BGOK)}
 let BGOK=false;
 {const im=new Image();im.onload=()=>{BGOK=true;$('rowBg').style.display='';applyBg()};im.src=A+'nen_cho_huyen.jpg'}
