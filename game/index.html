@@ -169,13 +169,20 @@ async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),...EXTRA]
 const tf=n=>TEX[n+'_f']||(TEX[n+'_f']=flipTex(TEX[n]));
 function mview(s,f,views){views=views.filter(v=>TEX[v[1]]);if(views.length<2)return s;s.userData.mv={f,views,cur:-1};return s}
 const VIEW_PEOPLE=n=>[[0,n],[Math.PI/2,n+'_s'],[-Math.PI/2,n+'_s',1],[Math.PI,n+'_b']];
-const MVD=[];const _wp=new THREE.Vector3();
+const MVD=[],FADES=[];let DEN_Z=0.25;const _wp=new THREE.Vector3();
 // dùng hướng camera quanh tâm bàn (không theo từng vật) để góc mặc định giữ đúng bố cục ảnh mẫu
 function updView(s){const m=s.userData.mv;if(!m)return;_wp.copy(camera.position).sub(controls.target);
  const az=Math.atan2(_wp.x,_wp.z);let best=0,bd=9;
  for(let k=0;k<m.views.length;k++){let d=m.f-az-m.views[k][0];d=Math.atan2(Math.sin(d),Math.cos(d));d=Math.abs(d)-(k===m.cur?0.06:0);if(d<bd){bd=d;best=k}}
- if(best===m.cur)return;m.cur=best;const v=m.views[best],tx=v[2]?tf(v[1]):TEX[v[1]];s.material.map=tx;s.material.needsUpdate=true;
+ if(best===m.cur)return;const first=m.cur<0;m.cur=best;const v=m.views[best],tx=v[2]?tf(v[1]):TEX[v[1]];
+ // chuyển mờ dần: ảnh cũ mờ đi, ảnh mới hiện lên
+ if(!first&&s.parent&&s.visible){const g=new THREE.Sprite(s.material.clone());g.material.depthWrite=false;g.center.copy(s.center);g.position.copy(s.position);g.scale.copy(s.scale);g.renderOrder=s.renderOrder;s.parent.add(g);
+  for(let k=FADES.length-1;k>=0;k--)if(FADES[k].s===s){const f=FADES[k];if(f.g.parent)f.g.parent.remove(f.g);FADES.splice(k,1)}
+  const o=s.userData.o0??(s.userData.o0=s.material.opacity);s.material.opacity=0;FADES.push({g,s,o,t0:performance.now()})}
+ s.material.map=tx;s.material.needsUpdate=true;
  const asp=tx.image.width/tx.image.height;s.userData.asp=asp;s.scale.x=s.scale.y*asp}
+function updFades(now){for(let k=FADES.length-1;k>=0;k--){const f=FADES[k],u=Math.min(1,(now-f.t0)/260),e=u*u*(3-2*u);
+ f.g.material.opacity=f.o*(1-e);f.s.material.opacity=f.o*e;if(u>=1||!f.g.parent){if(f.g.parent)f.g.parent.remove(f.g);f.g.material.dispose();f.s.material.opacity=f.o;FADES.splice(k,1)}}}
 function sprite(name,h,opt={}){const tx=TEX[name],asp=tx.image.width/tx.image.height;
  const m=new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:0.06,depthWrite:true,color:opt.color||0xffffff,opacity:opt.opacity??1});
  const s=new THREE.Sprite(m);s.center.set(0.5,opt.cy??0.04);s.scale.set(h*asp,h,1);s.userData.asp=asp;return s}
@@ -254,7 +261,7 @@ function buildWorld(){
    const Q=Math.PI/4;if(back)mview(h,Math.PI,[[Math.PI,n+'s'],[3*Q,n+'sp'],[-3*Q,TEX[n+'st']?n+'st':n+'sp',!TEX[n+'st']]]);
    else mview(h,0,[[0,n],[-Q,n+'p'],[Q,TEX[n+'t']?n+'t':n+'p',!TEX[n+'t']]]);if(h.userData.mv)MVD.push(h);decor3.add(h)}
   const Q=Math.PI/4,DV=[[0,'mh3_den'],[-Q,'mh3_den_p'],[Q,TEX.mh3_den_t?'mh3_den_t':'mh3_den_p',!TEX.mh3_den_t],[-2*Q,'mh3_den_bp'],[2*Q,TEX.mh3_den_bt?'mh3_den_bt':'mh3_den_bp',!TEX.mh3_den_bt]];
-  if(TEX.mh3_den_p)for(const sx of[-1,1]){const h=mview(spriteW('mh3_den',2.7),0,DV);h.position.set(sx*9.55,0,1.35);MVD.push(h);decor3.add(h)}
+  if(TEX.mh3_den_p)for(const sx of[-1,1]){const h=mview(spriteW('mh3_den',2.7),-sx*Q,DV);h.position.set(sx*9.55,0,DEN_Z);MVD.push(h);decor3.add(h)}
   else for(const sx of[-1,1]){const tx=TEX.mh3_den,w=2.7,hh=w*tx.image.height/tx.image.width,g=new THREE.PlaneGeometry(w,hh);g.translate(0,hh/2-0.04*hh,0);
    const h=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:0.06,side:THREE.DoubleSide}));
    h.rotation.x=-Math.atan2(0.76,0.65);h.position.set(sx*9.55,0,1.35);decor3.add(h)}}
@@ -318,7 +325,7 @@ function fly(from,to,name,k=1){return new Promise(res=>{const h=DAN_H[name]*k;co
  flyList.push({s,from,to,t0:performance.now(),dur:230,k,done:()=>{world.remove(s);res()}})})}
 const _v0=new THREE.Vector3(),_v1=new THREE.Vector3();
 function tick(now){
- if(!IMG()){for(const c of cells3)for(const p of c.people)updView(p);if(decor3.visible)for(const h of MVD)updView(h)}
+ updFades(now);if(!IMG()){for(const c of cells3)for(const p of c.people)updView(p);if(decor3.visible)for(const h of MVD)updView(h)}
  for(const m of khoaPlanes){const want=(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
  for(const a of arrows)if(a.visible){
   {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW),right=Math.cos(th)>=0,tx=right?TEX.mui_ten_phai:TEX.mui_ten_trai;
