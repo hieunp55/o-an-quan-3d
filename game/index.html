@@ -150,7 +150,7 @@ addEventListener('resize',fitCamera);
 /* ================= assets ================= */
 const loader=new THREE.TextureLoader(),TEX={};
 const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan_roi','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_dan','o_pad','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
-const EXTRA=['mh3_ban.webp','mh3_den.webp',...[1,2,3,4,5,6,7].map(n=>`mh3_nha${n}.webp`)];
+const EXTRA=['mh3_ban.webp','mh3_den.webp',...[1,2,3,4,5,6,7].map(n=>`mh3_nha${n}.webp`),...[1,2,3,4,5,6,7].map(n=>`mh3_nha${n}s.webp`)];
 function flipTex(tx){const c=tx.clone();c.wrapS=THREE.RepeatWrapping;c.repeat.x=-1;c.offset.x=1;c.needsUpdate=true;return c}
 function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
 async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),...EXTRA];

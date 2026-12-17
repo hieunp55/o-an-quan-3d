@@ -34,3 +34,12 @@ for src, dst in [('mh_nen_ban_go.png', 'mh3_nen.jpg'), ('mh_nen_chieu_tre.png', 
     box = (w - 150, h - 150, w - 10, h - 10); patch = im.crop((box[0] - 160, box[1], box[2] - 160, box[3]))
     im.paste(patch, box[:2])
     im.thumbnail((2048, 2048)); im.save(os.path.join(OUT, dst), quality=84); print('->', dst)
+
+# mặt sau của nhà (hàng dưới quay mặt vào đường giữa)
+for k, f in enumerate(['mh_nha_tranh_1', 'mh_nha_tranh_2', 'mh_nha_tranh_3', 'mh_nha_ngoi_do', 'mh_nha_san', 'mh_nha_vang', 'mh_nha_reu'], 1):
+    im = art(f + '_sau.png')
+    if (np.asarray(im)[..., 3] < 10).mean() < 0.05:
+        im = remove_white(im, holes='feet')
+    im = trim(im, 2)
+    im = im.resize((round(640 * im.width / im.height), 640), Image.LANCZOS) if im.height >= im.width else im.resize((640, round(640 * im.height / im.width)), Image.LANCZOS)
+    save(im, f'mh3_nha{k}s.webp')
