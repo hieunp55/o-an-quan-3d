@@ -119,15 +119,16 @@ function layout(){const app=$('app');ROT=innerHeight>innerWidth*1.02;
 // toạ độ màn hình -> toạ độ ứng dụng (khi xoay 90 độ)
 const toApp=(cx,cy)=>ROT?[cy,innerWidth-cx]:[cx,cy];
 function fitCamera(){layout();const w=AW,h=AH;renderer.setSize(w,h,false);camera.aspect=w/h;
- const need=20.8,dH=(8.0/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+ const need=18.6,dH=(8.0/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
  controls.minDistance=d*0.55;controls.maxDistance=d*1.25;
  const dir=new THREE.Vector3().subVectors(camera.position,controls.target);
  if(dir.length()<1)dir.set(0,0.76,0.65);dir.normalize().multiplyScalar(d);camera.position.copy(controls.target).add(dir);camera.updateProjectionMatrix()}
 addEventListener('resize',fitCamera);
 /* ================= assets ================= */
 const loader=new THREE.TextureLoader(),TEX={};
-const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_dan','o_pad','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
+const NAMES=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai','quan','nha_dan_ngoi','nha_dan_tranh','nha_quan_roi','cay_da','luy_tre','kho_diem','o_chon','o_an','o_khoa','o_dan','o_pad','fx_vong','fx_tien','fx_phaohoa','fx_laplanh','fx_bui','mui_ten_trai','mui_ten_phai'];
 const EXTRA=[];
+function flipTex(tx){const c=tx.clone();c.wrapS=THREE.RepeatWrapping;c.repeat.x=-1;c.offset.x=1;c.needsUpdate=true;return c}
 function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
 async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),...EXTRA];
  await Promise.all(all.map(async f=>{TEX[f.replace(/\.\w+$/,'')]=await loadTex(f);$('pc').textContent=Math.round(++n/all.length*100)+'%'}))}
@@ -148,13 +149,14 @@ function buildWorld(){
  // bàn cờ dựng từ ô rời: 10 ô dân vuông + 2 sân ô quan chữ nhật (nhà quan đứng ở đầu sân)
  const tileM=new THREE.MeshBasicMaterial({map:TEX.o_dan,transparent:true,alphaTest:0.04});
  for(let i=1;i<=11;i++){if(isQ(i))continue;const [x,z]=cellPos(i);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.0,2.0),tileM);m.rotation.x=-Math.PI/2;m.position.set(x,0,z);world.add(m)}
- const padM=new THREE.MeshBasicMaterial({map:TEX.o_pad,transparent:true,alphaTest:0.04});
- for(const i of[0,6]){const [x,z]=cellPos(i);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,4.1),padM);m.rotation.x=-Math.PI/2;m.position.set(x,0,z);world.add(m)}
+ TEX.o_pad_f=flipTex(TEX.o_pad);
+ for(const i of[0,6]){const [x,z]=cellPos(i);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,4.1),new THREE.MeshBasicMaterial({map:i===6?TEX.o_pad:TEX.o_pad_f,transparent:true,alphaTest:0.04}));m.rotation.x=-Math.PI/2;m.position.set(x,0,z);world.add(m)}
  // nhà: hàng trên, hàng dưới, hai đầu
  for(let i=1;i<=11;i++){if(isQ(i))continue;const [x,z]=cellPos(i),top=i<6,k=top?i:i-6;
   const ngoi=k%2===1;const h=spriteW(ngoi?'nha_dan_ngoi':'nha_dan_tranh',ngoi?1.95:1.7);
   h.position.set(x+(ngoi?0.05:0),0,top?-3.0:3.3);world.add(h)}
- for(const sx of[-1,1]){const h=spriteW('nha_quan',2.6);h.position.set(sx*7.95,0,0.5);world.add(h)}
+ TEX.nha_quan_roi_f=flipTex(TEX.nha_quan_roi);
+ for(const sx of[-1,1]){const h=spriteW('nha_quan_roi',2.9);if(sx>0)h.material.map=TEX.nha_quan_roi_f;h.position.set(sx*(QX+0.8),0,1.1);world.add(h)}
  // mũi tên chọn hướng ngay trên cảnh
  for(const [k,nm] of [[-1,'mui_ten_trai'],[1,'mui_ten_phai']]){const a=sprite(nm,1.15,{cy:0.5});a.visible=false;a.userData.dir=k;a.renderOrder=30;a.material.depthTest=false;world.add(a);arrows.push(a)}
  // ô chọn
@@ -187,15 +189,15 @@ function refresh(i){
  const c=cells3[i],S=G.cells[i],q=isQ(i);
  c.people.forEach(p=>c.g.remove(p));c.people=[];
  const n=S.d,sc=n>16?0.62:n>9?0.78:1;
- const half=q?[1.0,1.8]:[0.78,0.78];
+ const half=q?[0.8,1.8]:[0.78,0.78],inw=q?(i===0?-0.42:0.42):0;
  const place=[];
- if(q){for(let j=0;j<n;j++){const a=j*2.399,r=0.3+0.22*Math.sqrt(j+1);place.push([Math.cos(a)*Math.min(r,half[0])*0.95,Math.sin(a)*Math.min(r*1.6,half[1])*0.95])}}
+ if(q){for(let j=0;j<n;j++){const a=j*2.399,r=0.3+0.22*Math.sqrt(j+1);place.push([inw+Math.cos(a)*Math.min(r,half[0])*0.95,Math.sin(a)*Math.min(r*1.6,half[1])*0.95])}}
  else{const cols=Math.max(1,Math.ceil(Math.sqrt(n)));for(let j=0;j<n;j++){const r=Math.floor(j/cols),cc=j%cols,rows=Math.ceil(n/cols);
    const gx=(cc-(Math.min(cols,n-r*cols)-1)/2)*(1.55/Math.max(cols,2)),gz=(r-(rows-1)/2)*(1.3/Math.max(rows,2));place.push([gx,gz])}}
  const seedBase=i*97;
  for(let j=0;j<n;j++){const name=DAN[(seedBase+j*5)%DAN.length],s=sprite(name,DAN_H[name]*sc);
   s.position.set(place[j][0]+(rnd()-.5)*0.08,0.02,place[j][1]+(q?0:0.18));c.g.add(s);c.people.push(s)}
- for(let k=0;k<S.q;k++){const s=sprite('quan',1.05);s.position.set(q?(i===0?0.15:-0.15):0,0.02,q?-0.55+k*0.5:0);c.g.add(s);c.people.push(s)}
+ for(let k=0;k<S.q;k++){const s=sprite('quan',1.05);s.position.set(q?inw+(i===0?0.1:-0.1):0,0.02,q?-0.55+k*0.5:0);c.g.add(s);c.people.push(s)}
  setLabel(c.lab,(S.d||S.q)?(S.q?`${S.d}+♛`:String(S.d)):'');
  c.pop=1;
 }

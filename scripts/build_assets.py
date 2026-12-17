@@ -120,7 +120,7 @@ for n, h in chars.items():
     save(fit_h(front, h), n + '.webp')
 
 # --- Nhà, cây, vật phẩm
-for n, h in [('nha_dan_ngoi', 420), ('nha_dan_tranh', 420), ('nha_quan', 620), ('cay_da', 420), ('luy_tre', 360), ('kho_diem', 260)]:
+for n, h in [('nha_dan_ngoi', 420), ('nha_dan_tranh', 420), ('cay_da', 420), ('luy_tre', 360), ('kho_diem', 260)]:
     im = load(n + '.png'); im.thumbnail((1400, 1400))
     save(fit_h(trim(remove_white(im)), h), n + '.webp')
 
@@ -151,12 +151,19 @@ print('-> ban_co.jpg', b.size)
 # --- Ô dân (gạch + viền đá) và sân ô quan chữ nhật (kéo dài ô dân, lật gương phần giữa)
 t = load('o_dan_top.png'); t.thumbnail((512, 512)); t = trim(remove_white(t, 232), 0)
 save(t, 'o_dan.webp')
-w, h = t.size; band = int(h * 0.16)
-top, mid, bot = t.crop((0, 0, w, band)), t.crop((0, band, w, h - band)), t.crop((0, h - band, w, h))
-pad = Image.new('RGBA', (w, band * 2 + mid.height * 2))
-pad.paste(top, (0, 0)); pad.paste(mid, (0, band)); pad.paste(mid.transpose(Image.FLIP_TOP_BOTTOM), (0, band + mid.height))
-pad.paste(bot, (0, band + mid.height * 2))
-save(pad, 'o_pad.webp')
+
+
+
+# --- Nhà quan đứng riêng: xóa thêm mảng trắng nhạt còn sót ở chân bệ
+im = load('nha_quan_roi.png'); im.thumbnail((1400, 1400)); im = remove_white(im)
+arr = np.asarray(im).astype(int); mn, mx = arr[..., :3].min(axis=2), arr[..., :3].max(axis=2)
+arr[..., 3] = np.where((mn >= 214) & ((mx - mn) < 24), 0, arr[..., 3]); im = Image.fromarray(arr.astype('uint8'), 'RGBA')
+im.putalpha(im.getchannel('A').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)))
+save(fit_h(trim(im), 620), 'nha_quan_roi.webp')
+
+# --- Sân ô quan thiết kế riêng (thay bản ghép từ ô dân) + nhà quan đứng riêng
+q = load('o_quan_san.png'); q.thumbnail((900, 1500)); q = trim(remove_white(q, 232), 0)
+q = fit_h(q, 720); save(q, 'o_pad.webp')
 
 # --- Ô chọn (viền sáng), phông cảnh
 o = load('o_dan_top_chon.png'); o.thumbnail((512, 512)); save(o, 'o_chon.webp')
