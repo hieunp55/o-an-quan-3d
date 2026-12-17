@@ -1,7 +1,7 @@
 # Prompt vẽ góc nhìn chéo: chép dán, không cần sửa
 
 **Cách dùng.** Mỗi ảnh là một lần nhờ Gemini:
-1. Gửi kèm **ảnh tham chiếu** ghi ở mục đó.
+1. Gửi kèm **ảnh tham chiếu** ghi ở mục đó. Bấm vào link, rồi bấm nút tải xuống (Download raw) để lấy ảnh.
 2. Dán nguyên prompt.
 3. Lưu ảnh đúng **tên file** ghi ở mục đó, bỏ vào `public/content/art/`.
 
@@ -12,7 +12,7 @@ Nên làm theo thứ tự dưới đây. Chỉ cần ảnh số 1 là đền đ�
 Phía ngược lại game tự lật gương, nên không cần vẽ.
 
 ## 1. Đền quan, chéo phải 45 độ
-- Ảnh tham chiếu: `mh_den_quan.png`
+- Ảnh tham chiếu: [mh_den_quan.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_den_quan.png)
 - Tên file: **`mh_den_quan_ph.png`**
 
 ```
@@ -20,7 +20,7 @@ Use the attached image as exact reference: the same Vietnamese mandarin temple: 
 ```
 
 ## 2. Đền quan, chéo trái 45 độ
-- Ảnh tham chiếu: `mh_den_quan.png`
+- Ảnh tham chiếu: [mh_den_quan.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_den_quan.png)
 - Tên file: **`mh_den_quan_tr.png`**
 
 ```
@@ -28,7 +28,7 @@ Use the attached image as exact reference: the same Vietnamese mandarin temple: 
 ```
 
 ## 3. Nhà tranh 1, mặt trước, chéo phải 45 độ (hàng nhà trên)
-- Ảnh tham chiếu: `mh_nha_tranh_1.png`
+- Ảnh tham chiếu: [mh_nha_tranh_1.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_tranh_1.png)
 - Tên file: **`mh_nha_tranh_1_ph.png`**
 
 ```
@@ -36,7 +36,7 @@ Use the attached image as exact reference: a small rustic Vietnamese cottage: th
 ```
 
 ## 4. Nhà tranh 2, mặt trước, chéo phải 45 độ (hàng nhà trên)
-- Ảnh tham chiếu: `mh_nha_tranh_2.png`
+- Ảnh tham chiếu: [mh_nha_tranh_2.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_tranh_2.png)
 - Tên file: **`mh_nha_tranh_2_ph.png`**
 
 ```
@@ -44,7 +44,7 @@ Use the attached image as exact reference: a small rustic Vietnamese cottage: th
 ```
 
 ## 5. Nhà tranh hiên, mặt trước, chéo phải 45 độ (hàng nhà trên)
-- Ảnh tham chiếu: `mh_nha_tranh_3.png`
+- Ảnh tham chiếu: [mh_nha_tranh_3.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_tranh_3.png)
 - Tên file: **`mh_nha_tranh_3_ph.png`**
 
 ```
@@ -52,7 +52,7 @@ Use the attached image as exact reference: a Vietnamese thatched house with a fr
 ```
 
 ## 6. Nhà ngói đỏ, mặt trước, chéo phải 45 độ (hàng nhà trên)
-- Ảnh tham chiếu: `mh_nha_ngoi_do.png`
+- Ảnh tham chiếu: [mh_nha_ngoi_do.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_ngoi_do.png)
 - Tên file: **`mh_nha_ngoi_do_ph.png`**
 
 ```
@@ -60,7 +60,7 @@ Use the attached image as exact reference: a traditional northern Vietnamese hou
 ```
 
 ## 7. Nhà sàn, mặt trước, chéo phải 45 độ (hàng nhà trên)
-- Ảnh tham chiếu: `mh_nha_san.png`
+- Ảnh tham chiếu: [mh_nha_san.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_san.png)
 - Tên file: **`mh_nha_san_ph.png`**
 
 ```
@@ -68,7 +68,7 @@ Use the attached image as exact reference: a Vietnamese stilt house: golden that
 ```
 
 ## 8. Nhà hai tầng vàng, mặt trước, chéo phải 45 độ (hàng nhà trên)
-- Ảnh tham chiếu: `mh_nha_vang.png`
+- Ảnh tham chiếu: [mh_nha_vang.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_vang.png)
 - Tên file: **`mh_nha_vang_ph.png`**
 
 ```
@@ -76,7 +76,7 @@ Use the attached image as exact reference: a two-storey French-colonial style Vi
 ```
 
 ## 9. Nhà rêu, mặt trước, chéo phải 45 độ (hàng nhà trên)
-- Ảnh tham chiếu: `mh_nha_reu.png`
+- Ảnh tham chiếu: [mh_nha_reu.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_reu.png)
 - Tên file: **`mh_nha_reu_ph.png`**
 
 ```
@@ -84,7 +84,7 @@ Use the attached image as exact reference: an old Vietnamese house: weathered re
 ```
 
 ## 10. Nhà tranh 1, mặt sau, chéo phải 45 độ (hàng nhà dưới)
-- Ảnh tham chiếu: `mh_nha_tranh_1_sau.png`
+- Ảnh tham chiếu: [mh_nha_tranh_1_sau.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_tranh_1_sau.png)
 - Tên file: **`mh_nha_tranh_1_sau_ph.png`**
 
 ```
@@ -92,7 +92,7 @@ Use the attached image as exact reference: the BACK of a small rustic Vietnamese
 ```
 
 ## 11. Nhà tranh 2, mặt sau, chéo phải 45 độ (hàng nhà dưới)
-- Ảnh tham chiếu: `mh_nha_tranh_2_sau.png`
+- Ảnh tham chiếu: [mh_nha_tranh_2_sau.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_tranh_2_sau.png)
 - Tên file: **`mh_nha_tranh_2_sau_ph.png`**
 
 ```
@@ -100,7 +100,7 @@ Use the attached image as exact reference: the BACK of a small rustic Vietnamese
 ```
 
 ## 12. Nhà tranh hiên, mặt sau, chéo phải 45 độ (hàng nhà dưới)
-- Ảnh tham chiếu: `mh_nha_tranh_3_sau.png`
+- Ảnh tham chiếu: [mh_nha_tranh_3_sau.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_tranh_3_sau.png)
 - Tên file: **`mh_nha_tranh_3_sau_ph.png`**
 
 ```
@@ -108,7 +108,7 @@ Use the attached image as exact reference: the BACK of a Vietnamese thatched hou
 ```
 
 ## 13. Nhà ngói đỏ, mặt sau, chéo phải 45 độ (hàng nhà dưới)
-- Ảnh tham chiếu: `mh_nha_ngoi_do_sau.png`
+- Ảnh tham chiếu: [mh_nha_ngoi_do_sau.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_ngoi_do_sau.png)
 - Tên file: **`mh_nha_ngoi_do_sau_ph.png`**
 
 ```
@@ -116,7 +116,7 @@ Use the attached image as exact reference: the BACK of a traditional northern Vi
 ```
 
 ## 14. Nhà sàn, mặt sau, chéo phải 45 độ (hàng nhà dưới)
-- Ảnh tham chiếu: `mh_nha_san_sau.png`
+- Ảnh tham chiếu: [mh_nha_san_sau.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_san_sau.png)
 - Tên file: **`mh_nha_san_sau_ph.png`**
 
 ```
@@ -124,7 +124,7 @@ Use the attached image as exact reference: the BACK of a Vietnamese stilt house,
 ```
 
 ## 15. Nhà hai tầng vàng, mặt sau, chéo phải 45 độ (hàng nhà dưới)
-- Ảnh tham chiếu: `mh_nha_vang_sau.png`
+- Ảnh tham chiếu: [mh_nha_vang_sau.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_vang_sau.png)
 - Tên file: **`mh_nha_vang_sau_ph.png`**
 
 ```
@@ -132,7 +132,7 @@ Use the attached image as exact reference: the BACK of a two-storey French-colon
 ```
 
 ## 16. Nhà rêu, mặt sau, chéo phải 45 độ (hàng nhà dưới)
-- Ảnh tham chiếu: `mh_nha_reu_sau.png`
+- Ảnh tham chiếu: [mh_nha_reu_sau.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/mh_nha_reu_sau.png)
 - Tên file: **`mh_nha_reu_sau_ph.png`**
 
 ```
