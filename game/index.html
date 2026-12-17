@@ -42,6 +42,7 @@ button.b:active{transform:scale(.98)}
 #resImg{height:calc(130px*var(--u)*1.1);max-height:34vh;filter:drop-shadow(0 4px 6px #0008);margin-bottom:4px}
 #resSub{font-weight:600;font-size:calc(15px*var(--u)*1.1);opacity:.9}
 #res{font-size:20px;margin:4px 0}
+#sndBtn{position:absolute;top:calc(10px*var(--u));right:calc(112px*var(--u)*1.1);top:calc(8px*var(--u));z-index:6;padding:calc(6px*var(--u)) calc(10px*var(--u));font-size:calc(15px*var(--u))}
 #hint{position:absolute;left:50%;bottom:calc(14px*var(--u)*1.2);transform:translateX(-50%);z-index:8;padding:calc(8px*var(--u)) calc(16px*var(--u));font-weight:700;font-size:calc(15px*var(--u));pointer-events:none;transition:opacity .6s;opacity:0;white-space:nowrap}
 #load{position:fixed;inset:0;z-index:30;background:#3a1d0c;display:flex;align-items:center;justify-content:center;font-weight:700}
 #res{font-size:calc(26px*var(--u)*1.1);font-weight:800;margin:10px 0}
@@ -51,21 +52,24 @@ button.b:active{transform:scale(.98)}
 <div id="msg" class="pill"></div><div id="hint" class="pill"></div>
 <div class="panel" id="p1"></div><div class="panel" id="p0"></div>
 
-<button id="menuBtn" class="pill" data-i="menu"></button>
+<button id="menuBtn" class="pill" data-i="menu"></button><button id="sndBtn" class="pill">🔊</button>
 <div class="ov" id="menu"><div class="card pill">
  <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
  <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
  <div class="row"><span data-i="theme"></span><div class="chips" id="theme" data-v="village"><button data-v="village" data-i="t_village"></button><button data-v="villa" data-i="t_villa" disabled></button><button data-v="office" data-i="t_office" disabled></button></div></div>
- <div class="row"><span data-i="diff"></span><div class="chips" id="diff" data-v="1"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
+ <div class="row"><span data-i="mode"></span><div class="chips" id="mode" data-v="1"><button data-v="1" data-i="m1"></button><button data-v="2" data-i="m2"></button></div></div>
+ <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="1"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
  <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
  <div class="row"><span data-i="first"></span><div class="chips" id="first" data-v="0"><button data-v="0" data-i="f0"></button><button data-v="1" data-i="f1"></button></div></div>
- <div class="small" id="howto"></div>
+ <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button></div></div>
  <button class="b" id="start" data-i="play"></button>
  <button class="b sec" id="resume" data-i="resume" style="display:none"></button>
+ <div class="small" id="howto"></div>
 </div></div>
 <div class="ov hide" id="end"><div class="card pill endcard"><img id="resImg" src="assets/quan.webp" alt=""><div id="res"></div><div id="resSub"></div><button class="b" id="again" data-i="again"></button></div></div>
 </div>
 
+<script src="sound.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -74,29 +78,43 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
 vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',p1:'Người 1',p2:'Người 2',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
 howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc.',
 hint:'📱 Xoay ngang điện thoại để chơi thoải mái hơn',yourTurn:'Lượt bạn: bấm vào một ô nhà có quân phía dưới',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
 pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân${q?` + ${q} quan!`:''}`,
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
-win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
+win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:n=>`Lượt ${n}: bấm vào một ô nhà có quân phía bạn`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
 en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',p1:'Player 1',p2:'Player 2',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
 howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken.',
 hint:'📱 Turn your phone sideways for a roomier board',yourTurn:'Your turn: tap one of your houses with pieces',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
 pick:(w,n)=>w==='You'?`You pick up ${n} and sow`:`${w} picks up ${n} and sows`,eat:(w,d,q)=>`${w==='You'?'You capture':w+' captures'} ${d}${q?` + ${q} mandarin!`:''}`,
 empty:(w,debt)=>`${w==='You'?'You are':w+' is'} out of pieces: ${w==='You'?(debt?'borrow':'take'):(debt?'borrows':'takes')} 5 to refill`,
-win:(a,b)=>`🎉 You win ${a} – ${b}`,lose:(a,b)=>`Computer wins ${b} – ${a}`,draw:a=>`Draw ${a} – ${a}`,
+win:(a,b)=>`🎉 You win ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} wins ${a} – ${b}`,turn2:n=>`${n}'s turn: tap one of your houses with pieces`,sub2:(a,b)=>`Player 1: ${a} pts, Player 2: ${b} pts`,lose:(a,b)=>`Computer wins ${b} – ${a}`,draw:a=>`Draw ${a} – ${a}`,
 sub:(a,b)=>`You ${a} pts, computer ${b} pts`,pts:'pts'}};
 let lang=(localStorage.oaqLang)||'vi';try{if(!localStorage.oaqLang&&!/^vi/.test(navigator.language))lang='en'}catch(e){}
 const t=(k,...a)=>{const v=(I18[lang][k]??I18.vi[k]);return typeof v==='function'?v(...a):v};
 function setChip(id,v){const c=$(id);c.dataset.v=v;[...c.children].forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)))}
-function applyLang(){document.documentElement.lang=lang;setChip('lang',lang);
+function applyLang(){document.documentElement.lang=lang;setChip('lang',lang);if(typeof applyMode==='function'&&typeof MODE!=='undefined')applyMode();
  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});$('howto').innerHTML=t('howto');updScore();
  if(typeof G!=='undefined'&&G&&!busyMsg)msg(humanResolve?t('yourTurn'):'')}
 document.querySelectorAll('.chips').forEach(c=>{setChip(c.id,c.dataset.v);c.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setChip(c.id,b.dataset.v);
- if(c.id==='lang'){lang=b.dataset.v;try{localStorage.oaqLang=lang}catch(_){}applyLang()}}});
+ if(c.id==='lang'){lang=b.dataset.v;try{localStorage.oaqLang=lang}catch(_){}applyLang()}
+ if(c.id==='snd'){try{localStorage.oaqSnd=b.dataset.v}catch(_){}OAQSnd.setPack(+b.dataset.v,true);updSnd()}
+ if(c.id==='mode')applyMode();
+ if(c.id!=='snd')OAQSnd.sfx('click')}});
+const pname=p=>MODE===2?t(p?'p2':'p1'):t(p?'cpu':'you');
+let MODE=1;
+function applyMode(){MODE=+$('mode').dataset.v;$('rowDiff').style.display=MODE===2?'none':'';
+ const f=$('first');f.children[0].dataset.i=MODE===2?'p1':'f0';f.children[1].dataset.i=MODE===2?'p2':'f1';
+ f.children[0].textContent=t(f.children[0].dataset.i);f.children[1].textContent=t(f.children[1].dataset.i)}
+function updSnd(){$('sndBtn').textContent=OAQSnd.state.pack?'🔊':'🔇'}
+$('sndBtn').onclick=()=>{OAQSnd.toggle();setChip('snd',OAQSnd.state.pack);updSnd()};
+{let v=1;try{const x=localStorage.oaqSnd;if(x!==null&&x!==undefined)v=+x}catch(_){}
+ setChip('snd',v);OAQSnd.state.pack=v;if(v)OAQSnd.state.last=v;updSnd()}
 let busyMsg=false;
 const msg=s=>{$('msg').textContent=s;$('msg').style.display=s?'':'none'};
 /* ================= three setup ================= */
@@ -167,7 +185,7 @@ function buildWorld(){
  flashPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.05),new THREE.MeshBasicMaterial({map:TEX.o_an,transparent:true,depthWrite:false,opacity:0}));flashPlane.rotation.x=-Math.PI/2;flashPlane.position.y=0.025;world.add(flashPlane);
 
  flashQ=new THREE.Mesh(new THREE.PlaneGeometry(2.5,4.1),new THREE.MeshBasicMaterial({map:TEX.o_pad,transparent:true,alphaTest:0.04,depthWrite:false,opacity:0,color:0xff6a4a}));flashQ.rotation.x=-Math.PI/2;flashQ.position.y=0.025;world.add(flashQ);
- for(const i of own(0)){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.95,1.95),new THREE.MeshBasicMaterial({map:TEX.o_khoa,transparent:true,depthWrite:false,opacity:0}));m.rotation.x=-Math.PI/2;m.position.set(cellPos(i)[0],0.022,cellPos(i)[1]);m.userData.idx=i;world.add(m);khoaPlanes.push(m)}
+ for(const i of [...own(0),...own(1)]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.95,1.95),new THREE.MeshBasicMaterial({map:TEX.o_khoa,transparent:true,depthWrite:false,opacity:0}));m.rotation.x=-Math.PI/2;m.position.set(cellPos(i)[0],0.022,cellPos(i)[1]);m.userData.idx=i;world.add(m);khoaPlanes.push(m)}
  // cell groups + pick planes
  for(let i=0;i<12;i++){const [x,z]=cellPos(i),q=isQ(i);
   const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
@@ -207,7 +225,7 @@ function updScore(){
  if(typeof G==='undefined'||!G)return;
  const pt=p=>G.dan[p]+10*G.quan[p];
  const html=(p,name)=>`<b class="n">${name}</b><div class="pt">${pt(p)}</div><small><img src="assets/kho_diem.webp" alt="">${G.dan[p]} · ♛${G.quan[p]}</small>`;
- $('p0').innerHTML=html(0,t('you'));$('p1').innerHTML=html(1,t('cpu'));
+ $('p0').innerHTML=html(0,pname(0));$('p1').innerHTML=html(1,pname(1));
  $('p0').classList.toggle('act',turnNow===0);$('p1').classList.toggle('act',turnNow===1)}
 /* ================= hiệu ứng ================= */
 function fx(name,x,z,size,dur=800,rise=0.8){const s=spriteW(name,size,{cy:0.5,opacity:1});s.position.set(x,0.5,z);world.add(s);
@@ -215,7 +233,7 @@ function fx(name,x,z,size,dur=800,rise=0.8){const s=spriteW(name,size,{cy:0.5,op
 function fly(from,to,name){return new Promise(res=>{const h=DAN_H[name];const s=sprite(name,h);world.add(s);
  flyList.push({s,from,to,t0:performance.now(),dur:230,done:()=>{world.remove(s);res()}})})}
 function tick(now){
- for(const m of khoaPlanes){const want=(humanResolve&&selected===null&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
+ for(const m of khoaPlanes){const want=(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
  for(const a of arrows)if(a.visible){const k=1+0.08*Math.sin(now/180);a.scale.set(1.15*a.userData.asp*k,1.15*k,1);a.position.x=a.userData.bx+a.userData.dir*0.12*Math.sin(now/180)}
  for(let k=fxList.length-1;k>=0;k--){const f=fxList[k],u=(now-f.t0)/f.dur;
   if(u>=1){world.remove(f.s);fxList.splice(k,1);continue}
@@ -274,12 +292,12 @@ let DIFF=1;
 /* ================= vòng chơi ================= */
 let hand=[0,0];
 async function play(p,start,dir,sid){
- const who=p?t('cpu'):t('you');
+ const who=pname(p);
  for(const e of moveGen(G,p,start,dir)){
   if(sid!==sessionId)return false;
-  if(e.t==='pick'){hand=[cells3[e.i].x,cells3[e.i].z];refresh(e.i);msg(t('pick',who,e.n));await sleep(380)}
-  else if(e.t==='sow'){const to=[cells3[e.i].x,cells3[e.i].z];await fly(hand,to,DAN[(Math.random()*6)|0]);if(sid!==sessionId)return false;hand=to;refresh(e.i)}
-  else{refresh(e.i);updScore();msg(t('eat',who,e.d,e.q));
+  if(e.t==='pick'){OAQSnd.sfx('pick');hand=[cells3[e.i].x,cells3[e.i].z];refresh(e.i);msg(t('pick',who,e.n));await sleep(380)}
+  else if(e.t==='sow'){const to=[cells3[e.i].x,cells3[e.i].z];await fly(hand,to,DAN[(Math.random()*6)|0]);if(sid!==sessionId)return false;hand=to;refresh(e.i);OAQSnd.sfx('sow',e.i)}
+  else{refresh(e.i);updScore();OAQSnd.sfx('cap',e.q?1:0);msg(t('eat',who,e.d,e.q));
    const c=cells3[e.i];fx('fx_tien',c.x,c.z,1.6,900,1.0);if(e.q)fx('fx_vong',c.x,c.z,2.4,900,0.6);
    const fp=isQ(e.i)?flashQ:flashPlane;fp.position.x=c.x;fp.position.z=c.z;fp.material.opacity=1;await sleep(750);fp.material.opacity=0}
   updScore();
@@ -293,24 +311,26 @@ async function loop(sid,turn){
    for(let p=0;p<2;p++)for(const i of own(p)){G.dan[p]+=G.cells[i].d;G.cells[i].d=0}
    for(const i of[0,6]){G.dan[turn]+=G.cells[i].d;G.cells[i].d=0}
    refreshAll();finish();return}
-  if(refill(G,turn)){refreshAll();msg(t('empty',turn?t('cpu'):t('you'),G.dan[turn]<0));await sleep(1300)}
-  if(turn===0){msg(t('yourTurn'));
+  if(refill(G,turn)){refreshAll();msg(t('empty',pname(turn),G.dan[turn]<0));await sleep(1300)}
+  if(turn===0||MODE===2){msg(MODE===2?t('turn2',pname(turn)):t('yourTurn'));
    const mv=await new Promise(r=>humanResolve=r);if(sid!==sessionId)return;
-   if(!await play(0,mv[0],mv[1],sid))return;
+   if(!await play(turn,mv[0],mv[1],sid))return;
   }else{msg(t('cpuThink'));await sleep(800);if(sid!==sessionId)return;const [i,d]=aiPick();if(!await play(1,i,d,sid))return}
   turn^=1}
 }
 function finish(){
  const a=pts(G,0),b=pts(G,1);msg('');updScore();
- $('resImg').src=a>b?'assets/quan.webp':a<b?'assets/dan_cu_ong.webp':'assets/dan_nam.webp';
- $('res').textContent=a>b?t('win',a,b):a<b?t('lose',a,b):t('draw',a);$('resSub').textContent=t('sub',a,b);
+ $('resImg').src=(a>b||(MODE===2&&a!==b))?'assets/quan.webp':a<b?'assets/dan_cu_ong.webp':'assets/dan_nam.webp';
+ if(MODE===2){$('res').textContent=a===b?t('draw',a):t('win2',pname(a>b?0:1),Math.max(a,b),Math.min(a,b));$('resSub').textContent=t('sub2',a,b)}
+ else{$('res').textContent=a>b?t('win',a,b):a<b?t('lose',a,b):t('draw',a);$('resSub').textContent=t('sub',a,b)}
+ OAQSnd.sfx(MODE===2||a>=b?'win':'lose');
  if(a>=b)for(let k=0;k<8;k++)setTimeout(()=>fx('fx_phaohoa',(Math.random()-.5)*12,(Math.random()-.5)*4,3,1400,2.2),k*260);
  setTimeout(()=>$('end').classList.remove('hide'),1500)}
 /* ================= nhập liệu ================= */
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
 function pickAt(cx,cy){[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
  const h=ray.intersectObjects(pickMeshes)[0];return h?h.object.userData.idx:null}
-const canPick=i=>i!==null&&humanResolve&&own(0).includes(i)&&G.cells[i].d>0;
+const canPick=i=>i!==null&&humanResolve&&own(turnNow).includes(i)&&G.cells[i].d>0;
 const ptrs=new Map();const sph=new THREE.Spherical(),off=new THREE.Vector3();
 function rotateBy(dx,dy){off.copy(camera.position).sub(controls.target);sph.setFromVector3(off);
  sph.theta=Math.max(-0.9,Math.min(0.9,sph.theta-dx*0.006));sph.phi=Math.max(0.5,Math.min(1.15,sph.phi-dy*0.006));
@@ -331,15 +351,15 @@ function showArrows(i){const c=cells3[i];for(const a of arrows){a.visible=true;a
 function hideArrows(){for(const a of arrows)a.visible=false}
 function arrowAt(cx,cy){if(!arrows[0].visible)return null;[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
  const h=ray.intersectObjects(arrows)[0];return h?h.object.userData.dir:null}
-function select(i){selected=i;const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.material.opacity=1;showArrows(i);msg(t('pickDir'))}
-function go(dir){if(selected===null||!humanResolve)return;const i=selected;selected=null;selPlane.material.opacity=0;
+function select(i){OAQSnd.unlock();OAQSnd.sfx('click');selected=i;const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.material.opacity=1;showArrows(i);msg(t('pickDir'))}
+function go(dir){if(selected===null||!humanResolve)return;const i=selected;selected=null;selPlane.material.opacity=0;if(turnNow===1)dir=-dir;
  hideArrows();const r=humanResolve;humanResolve=null;r([i,dir])}
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 /* ================= menu ================= */
 function startGame(){
  sessionId++;humanResolve=null;selected=null;hideArrows();tryLandscape();showHint();selPlane.material.opacity=0;
  fxList.forEach(f=>world.remove(f.s));fxList=[];
- DIFF=+$('diff').dataset.v;G=newState();rng=12345;refreshAll();
+ applyMode();DIFF=+$('diff').dataset.v;OAQSnd.unlock();OAQSnd.startMusic();G=newState();rng=12345;refreshAll();
  $('menu').classList.add('hide');$('end').classList.add('hide');$('resume').style.display='';
  loop(sessionId,+$('first').dataset.v)}
 $('start').onclick=startGame;$('again').onclick=startGame;
