@@ -225,8 +225,8 @@ function buildWorld(){
  // theme mô hình xoay 3D: mặt bàn nhìn từ trên xuống + nhà/đền dựng đứng
  {const gp=new THREE.Mesh(new THREE.PlaneGeometry(3264*M3.s,1275*M3.s),new THREE.MeshBasicMaterial({map:TEX.mh3_ban,transparent:true,alphaTest:0.02}));gp.rotation.x=-Math.PI/2;gp.position.set(0,-0.004,0);decor3.add(gp);
   const HO=[[1,4,5,6,2],[7,3,4,5,2]];
-  for(let r=0;r<2;r++)for(let j=0;j<5;j++){const h=spriteW('mh3_nha'+HO[r][j],r?1.35:1.65);const x=m3x(M3.top[r?4-j:j]);h.position.set(x,0,r?2.42:-2.2);decor3.add(h)}
-  for(const sx of[-1,1]){const h=spriteW('mh3_den',3.1);h.position.set(sx*7.33,0,-1.25);decor3.add(h)}}
+  for(let r=0;r<2;r++)for(let j=0;j<5;j++){const h=spriteW('mh3_nha'+(r&&TEX['mh3_nha'+HO[r][j]+'s']?HO[r][j]+'s':HO[r][j]),r?1.35:1.65);h.position.set(m3x(M3.top[r?4-j:j]),0,r?2.42:-2.2);decor3.add(h)}
+  for(const sx of[-1,1]){const h=spriteW('mh3_den',2.55);h.position.set(sx*7.33,0,-1.45);decor3.add(h)}}
  // mũi tên chọn hướng ngay trên cảnh
  for(const k of [-1,1]){const a=makeArrow(k);world.add(a);arrows.push(a)}
  // ô chọn
