@@ -42,12 +42,13 @@ button.b:active{transform:scale(.98)}
 #resImg{height:calc(130px*var(--u)*1.1);max-height:34vh;filter:drop-shadow(0 4px 6px #0008);margin-bottom:4px}
 #resSub{font-weight:600;font-size:calc(15px*var(--u)*1.1);opacity:.9}
 #res{font-size:20px;margin:4px 0}
+#hint{position:absolute;left:50%;bottom:calc(14px*var(--u)*1.2);transform:translateX(-50%);z-index:8;padding:calc(8px*var(--u)) calc(16px*var(--u));font-weight:700;font-size:calc(15px*var(--u));pointer-events:none;transition:opacity .6s;opacity:0;white-space:nowrap}
 #load{position:fixed;inset:0;z-index:30;background:#3a1d0c;display:flex;align-items:center;justify-content:center;font-weight:700}
 #res{font-size:calc(26px*var(--u)*1.1);font-weight:800;margin:10px 0}
 </style></head><body>
 <div id="load">Đang tải làng quê… <span id="pc"></span></div>
 <div id="app"><canvas id="c"></canvas>
-<div id="msg" class="pill"></div>
+<div id="msg" class="pill"></div><div id="hint" class="pill"></div>
 <div class="panel" id="p1"></div><div class="panel" id="p0"></div>
 
 <button id="menuBtn" class="pill" data-i="menu"></button>
@@ -75,7 +76,7 @@ const I18={
 vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_villa:'Biệt phủ (sắp có)',t_office:'Công sở (sắp có)',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
 howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc.',
-yourTurn:'Lượt bạn: bấm vào một ô nhà có quân phía dưới',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
+hint:'📱 Xoay ngang điện thoại để chơi thoải mái hơn',yourTurn:'Lượt bạn: bấm vào một ô nhà có quân phía dưới',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
 pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân${q?` + ${q} quan!`:''}`,
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
@@ -83,7 +84,7 @@ sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
 en:{menu:'☰ Menu',lang:'Language',theme:'Setting',t_village:'Village',t_villa:'Villa (soon)',t_office:'Office (soon)',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
 howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken.',
-yourTurn:'Your turn: tap one of your houses with pieces',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
+hint:'📱 Turn your phone sideways for a roomier board',yourTurn:'Your turn: tap one of your houses with pieces',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
 pick:(w,n)=>w==='You'?`You pick up ${n} and sow`:`${w} picks up ${n} and sows`,eat:(w,d,q)=>`${w==='You'?'You capture':w+' captures'} ${d}${q?` + ${q} mandarin!`:''}`,
 empty:(w,debt)=>`${w==='You'?'You are':w+' is'} out of pieces: ${w==='You'?(debt?'borrow':'take'):(debt?'borrows':'takes')} 5 to refill`,
 win:(a,b)=>`🎉 You win ${a} – ${b}`,lose:(a,b)=>`Computer wins ${b} – ${a}`,draw:a=>`Draw ${a} – ${a}`,
@@ -141,7 +142,7 @@ const isQ=i=>i===0||i===6;
 const QX=6.3;
 function cellPos(i){if(i===0)return[QX,0];if(i===6)return[-QX,0];if(i<6)return[(3-i)*2,-1.05];return[(i-9)*2,1.05]}
 const DAN=['dan_nam','dan_nu','dan_cu_ong','dan_cu_ba','dan_tre_em','dan_be_gai'];
-const DAN_H={dan_nam:.62,dan_nu:.62,dan_cu_ong:.62,dan_cu_ba:.6,dan_tre_em:.5,dan_be_gai:.5};
+const DAN_H={dan_nam:.78,dan_nu:.78,dan_cu_ong:.78,dan_cu_ba:.76,dan_tre_em:.64,dan_be_gai:.64};
 let arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
 function buildWorld(){
  world=new THREE.Group();scene.add(world);
@@ -188,16 +189,16 @@ let rng=12345;const rnd=()=>(rng=(rng*1664525+1013904223)%4294967296)/4294967296
 function refresh(i){
  const c=cells3[i],S=G.cells[i],q=isQ(i);
  c.people.forEach(p=>c.g.remove(p));c.people=[];
- const n=S.d,sc=n>16?0.62:n>9?0.78:1;
+ const n=S.d,sc=n>16?0.6:n>9?0.76:1;
  const half=q?[0.8,1.8]:[0.78,0.78],inw=q?(i===0?-0.42:0.42):0;
  const place=[];
  if(q){for(let j=0;j<n;j++){const a=j*2.399,r=0.3+0.22*Math.sqrt(j+1);place.push([inw+Math.cos(a)*Math.min(r,half[0])*0.95,Math.sin(a)*Math.min(r*1.6,half[1])*0.95])}}
  else{const cols=Math.max(1,Math.ceil(Math.sqrt(n)));for(let j=0;j<n;j++){const r=Math.floor(j/cols),cc=j%cols,rows=Math.ceil(n/cols);
-   const gx=(cc-(Math.min(cols,n-r*cols)-1)/2)*(1.55/Math.max(cols,2)),gz=(r-(rows-1)/2)*(1.3/Math.max(rows,2));place.push([gx,gz])}}
+   const gx=(cc-(Math.min(cols,n-r*cols)-1)/2)*(1.7/Math.max(cols,2)),gz=(r-(rows-1)/2)*(1.15/Math.max(rows,2));place.push([gx,gz])}}
  const seedBase=i*97;
  for(let j=0;j<n;j++){const name=DAN[(seedBase+j*5)%DAN.length],s=sprite(name,DAN_H[name]*sc);
   s.position.set(place[j][0]+(rnd()-.5)*0.08,0.02,place[j][1]+(q?0:0.18));c.g.add(s);c.people.push(s)}
- for(let k=0;k<S.q;k++){const s=sprite('quan',1.05);s.position.set(q?inw+(i===0?0.1:-0.1):0,0.02,q?-0.55+k*0.5:0);c.g.add(s);c.people.push(s)}
+ for(let k=0;k<S.q;k++){const s=sprite('quan',1.4);s.position.set(q?inw+(i===0?0.1:-0.1):0,0.02,q?-0.55+k*0.5:0);c.g.add(s);c.people.push(s)}
  setLabel(c.lab,(S.d||S.q)?(S.q?`${S.d}+♛`:String(S.d)):'');
  c.pop=1;
 }
@@ -336,7 +337,7 @@ function go(dir){if(selected===null||!humanResolve)return;const i=selected;selec
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 /* ================= menu ================= */
 function startGame(){
- sessionId++;humanResolve=null;selected=null;hideArrows();tryLandscape();selPlane.material.opacity=0;
+ sessionId++;humanResolve=null;selected=null;hideArrows();tryLandscape();showHint();selPlane.material.opacity=0;
  fxList.forEach(f=>world.remove(f.s));fxList=[];
  DIFF=+$('diff').dataset.v;G=newState();rng=12345;refreshAll();
  $('menu').classList.add('hide');$('end').classList.add('hide');$('resume').style.display='';
@@ -344,6 +345,7 @@ function startGame(){
 $('start').onclick=startGame;$('again').onclick=startGame;
 $('resume').onclick=()=>$('menu').classList.add('hide');
 $('menuBtn').onclick=()=>$('menu').classList.remove('hide');
+function showHint(){if(!ROT)return;const h=$('hint');h.textContent=t('hint');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,5000)}
 function tryLandscape(){try{const el=document.documentElement;const p=el.requestFullscreen?el.requestFullscreen():null;
  const lock=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});
  if(p&&p.then)p.then(lock).catch(()=>{});else lock()}catch(e){}}

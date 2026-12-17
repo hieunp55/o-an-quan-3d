@@ -157,7 +157,17 @@ save(t, 'o_dan.webp')
 # --- Nhà quan đứng riêng: xóa thêm mảng trắng nhạt còn sót ở chân bệ
 im = load('nha_quan_roi.png'); im.thumbnail((1400, 1400)); im = remove_white(im)
 arr = np.asarray(im).astype(int); mn, mx = arr[..., :3].min(axis=2), arr[..., :3].max(axis=2)
-arr[..., 3] = np.where((mn >= 214) & ((mx - mn) < 24), 0, arr[..., 3]); im = Image.fromarray(arr.astype('uint8'), 'RGBA')
+arr[..., 3] = np.where((mn >= 214) & ((mx - mn) < 24), 0, arr[..., 3])
+low = np.arange(arr.shape[0])[:, None] > arr.shape[0] * 0.72   # dải chân bệ: bỏ cả vệt bóng trắng nhạt hơn
+warm = (arr[..., 0] - arr[..., 2]) >= 5   # bóng đổ xám ấm; đá bệ ngả xanh (B > R) nên được giữ lại
+cand = low & warm & (mn >= 140) & ((mx - mn) < 30)
+reach = Image.fromarray(((arr[..., 3] < 20) * 255).astype('uint8'), 'L')   # chỉ ăn lan từ vùng đã trong suốt, giữ nguyên khe vữa trong bệ đá
+candm = Image.fromarray((cand * 255).astype('uint8'), 'L')
+for _ in range(120):
+    nxt = Image.fromarray(np.maximum(np.asarray(reach), np.minimum(np.asarray(reach.filter(ImageFilter.MaxFilter(3))), np.asarray(candm))), 'L')
+    if (np.asarray(nxt) == np.asarray(reach)).all(): break
+    reach = nxt
+arr[..., 3] = np.where(np.asarray(reach) > 127, 0, arr[..., 3]); im = Image.fromarray(arr.astype('uint8'), 'RGBA')
 im.putalpha(im.getchannel('A').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)))
 save(fit_h(trim(im), 620), 'nha_quan_roi.webp')
 
