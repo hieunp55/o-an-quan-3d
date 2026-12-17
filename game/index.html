@@ -268,13 +268,14 @@ function relayout(){if(IMG()){controls.update();mhLayout()}else placeCells(cells
 // nền hiện đại: mỗi bối cảnh hiện đại nhớ nền riêng, mặc định là nền hợp với nó (nếu đã có ảnh)
 const MBG={villa:'bt',office:'pho',office2:'vpn'},BGL={bt:false,pho:false,vpn:false};
 const bgKey=()=>MBG[THEME]?'oaqBg_'+THEME:'oaqBg';
-function applyBg(){let v=null;try{v=localStorage[bgKey()]}catch(_){}
- if(!v||(v in BGL&&!BGL[v]))v=(MBG[THEME]&&BGL[MBG[THEME]])?MBG[THEME]:'cho';
+// mỗi bối cảnh gắn cố định một nền (người dùng 17/12: bỏ mục chọn nền)
+const THBG={village:'lang',mh1:'lang',mh2:'cho',mh3:'cho',villa:'bt',office:'pho',office2:'vpn'};
+function applyBg(){let v=THBG[THEME]||'lang';if(v in BGL&&!BGL[v])v='cho';
  setChip('bg',v);for(const k of['cho','go','chieu','bt','pho','vpn'])$('app').classList.toggle(k,v===k&&(k!=='cho'||BGOK)&&(!(k in BGL)||BGL[k]));$('app').classList.toggle('lang',IMG()&&v==='lang')}
 let BGOK=false,THEME_SAVED=null;
 // Biệt phủ / Công sở: tự mở khi đã có ảnh bàn cờ, chưa có thì hiện "sắp có"
 for(const [th,f] of [['villa','mh_ban_bp.webp'],['office','mh_ban_cs.webp'],['office2','mh_ban_vp.webp']]){const im=new Image();im.onload=()=>{const b=document.querySelector(`#theme button[data-v="${th}"]`);b.disabled=false;b.querySelector('.ph').outerHTML=`<img src="${A+f}" alt="">`;b.querySelector('i').dataset.i='tag_fix';b.querySelector('i').textContent=t('tag_fix');if(THEME_SAVED===th&&world)applyTheme(th)};im.src=A+f}
-$('rowBg').style.display='';for(const [k,f] of [['bt','nen_biet_thu.jpg'],['pho','nen_pho.jpg'],['vpn','nen_van_phong.jpg']]){const im=new Image();im.onload=()=>{BGL[k]=true;document.querySelector(`#bg button[data-v="${k}"]`).style.display='';applyBg()};im.src=A+f}
+$('rowBg').style.display='none';for(const [k,f] of [['bt','nen_biet_thu.jpg'],['pho','nen_pho.jpg'],['vpn','nen_van_phong.jpg']]){const im=new Image();im.onload=()=>{BGL[k]=true;document.querySelector(`#bg button[data-v="${k}"]`).style.display='';applyBg()};im.src=A+f}
 {const im=new Image();im.onload=()=>{BGOK=true;applyBg()};im.src=A+'nen_cho_huyen.jpg'}
 function applyTheme(th){THEME=th;try{localStorage.oaqTheme=th}catch(_){}
  setChip('theme',th);const img=IMG();$('app').classList.toggle('mh',img);$('app').classList.toggle('mh3',th==='mh3');controls.enableZoom=!img;
