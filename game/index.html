@@ -16,6 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 #app.go{background:url(assets/mh3_nen.jpg) center/cover no-repeat,#c9a46a}
 #app.chieu{background:url(assets/mh3_nen_chieu.jpg) center/cover no-repeat,#6b4a2a}
 #app.cho{background:linear-gradient(#0000,#0002),#7a5a3a url(assets/nen_cho_huyen.jpg) center/cover no-repeat}
+#app.fbp{background:linear-gradient(#dfe6e0 0 50%,#d8cdb8 50%)}
 #app.fcs{background:linear-gradient(#e8cea0 0 50%,#a79c8a 50%)}
 #app.fvp{background:linear-gradient(#bbbab4 0 50%,#a89f92 50%)}
 #app.fvpt{background:linear-gradient(#dbdad6 0 50%,#676b6b 50%)}
@@ -259,11 +260,11 @@ const DAN_H={dan_nam:.78,dan_nu:.78,dan_cu_ong:.78,dan_cu_ba:.76,dan_tre_em:.64,
 let decor,decor3,arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
 /* ===== theme: làng quê (3D) hoặc mô hình (ảnh bàn cờ nghiêng + quân đặt lên ảnh) ===== */
 let THEME='village';
-const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_canh_cs.webp',office2:'mh_canh_vp.webp',office3:'mh_canh_vpt.webp'};
+const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_canh_bp.webp',office:'mh_canh_cs.webp',office2:'mh_canh_vp.webp',office3:'mh_canh_vpt.webp'};
 // toạ độ ô trên từng ảnh bàn (hệ 1360x765); bản Biệt phủ / Công sở rộng hơn bản sân gạch
 const MHC_W={top:[[972,305],[822,305],[678,305],[532,305],[383,305]],bot:[[365,450],[520,450],[680,450],[838,450],[998,450]],q:{0:[1100,400],6:[258,400]},hwD:58,hwQ:62};
 // ảnh cảnh liền bàn (18/12): toạ độ theo pixel ảnh gốc 1493x640
-const MHCS={villa:MHC_W,
+const MHCS={villa:{w:1493,h:640,top:[[1035,282],[890,282],[745,282],[600,282],[455,282]],bot:[[410,410],[570,410],[748,410],[920,410],[1095,410]],q:{0:[1165,250],6:[320,250]},hwD:60,hwQ:62},
  office:{w:1493,h:640,top:[[1062,240],[905,240],[745,240],[588,240],[432,240]],bot:[[390,405],[568,405],[746,405],[925,405],[1102,405]],q:{0:[1200,225],6:[290,225]},hwD:62,hwQ:64},
  office2:{w:1493,h:640,top:[[1027,285],[885,285],[745,285],[605,285],[467,285]],bot:[[432,470],[589,470],[745,470],[900,470],[1064,470]],q:{0:[1190,330],6:[300,340]},hwD:60,hwQ:64},
  office3:{w:1493,h:640,top:[[990,270],[869,270],[746,270],[625,270],[500,270]],bot:[[472,430],[612,430],[748,430],[882,430],[1022,430]],q:{0:[1150,320],6:[300,330]},hwD:56,hwQ:60}};
@@ -283,7 +284,7 @@ const MHC={top:[[932,305],[805,305],[680,305],[555,305],[428,305]],bot:[[387,452
 const ray2=new THREE.Raycaster(),m2=new THREE.Vector2();
 function groundAt(px,py){m2.set(px/AW*2-1,-(py/AH)*2+1);ray2.setFromCamera(m2,camera);const o=ray2.ray.origin,d=ray2.ray.direction,t=-o.y/d.y;return[o.x+d.x*t,o.z+d.z*t]}
 // cỡ (s) và tâm dọc (y) của bàn cờ ảnh theo bối cảnh, để bàn khớp với nền
-const MHP={villa:{s:0.93,y:0.585},office:{s:0.93,y:0.585},office2:{full:1,asp:1493/640},office3:{full:1,asp:1493/640}};
+const MHP={villa:{full:1,asp:1493/640},office:{s:0.93,y:0.585},office2:{full:1,asp:1493/640},office3:{full:1,asp:1493/640}};
 MHP.office={full:1,asp:1493/640};
 function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.max(AW*1.12,AH*P.asp*0.9),H=W/P.asp;return{x:(AW-W)/2,y:(AH-H)/2,W,H}}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
 let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
@@ -304,15 +305,15 @@ function placeCells(L){
  for(const m of khoaPlanes){const l=L[m.userData.idx];m.position.set(l.x,0.022,l.z);m.scale.set(l.k,l.k,1)}}
 function relayout(){if(IMG()){controls.update();mhLayout()}else placeCells(cells3.map((_,i)=>{const p=cellPosT(i);return{x:p[0],z:p[1],k:1}}))}
 // nền hiện đại: mỗi bối cảnh hiện đại nhớ nền riêng, mặc định là nền hợp với nó (nếu đã có ảnh)
-const MBG={villa:'bt',office:'fcs',office2:'fvp',office3:'fvpt'},BGL={bt:false,pho:false,vpn:false};
+const MBG={villa:'fbp',office:'fcs',office2:'fvp',office3:'fvpt'},BGL={bt:false,pho:false,vpn:false};
 const bgKey=()=>MBG[THEME]?'oaqBg_'+THEME:'oaqBg';
 // mỗi bối cảnh gắn cố định một nền (người dùng 17/12: bỏ mục chọn nền)
-const THBG={village:'lang',mh1:'lang',mh2:'cho',mh3:'cho',villa:'bt',office:'fcs',office2:'fvp',office3:'fvpt'};
+const THBG={village:'lang',mh1:'lang',mh2:'cho',mh3:'cho',villa:'fbp',office:'fcs',office2:'fvp',office3:'fvpt'};
 function applyBg(){let v=THBG[THEME]||'lang';if(v in BGL&&!BGL[v])v='cho';
- setChip('bg',v);for(const k of['cho','go','chieu','bt','pho','vpn','fcs','fvp','fvpt'])$('app').classList.toggle(k,v===k&&(k!=='cho'||BGOK)&&(!(k in BGL)||BGL[k]));$('app').classList.toggle('lang',IMG()&&v==='lang')}
+ setChip('bg',v);for(const k of['cho','go','chieu','bt','pho','vpn','fcs','fvp','fvpt','fbp'])$('app').classList.toggle(k,v===k&&(k!=='cho'||BGOK)&&(!(k in BGL)||BGL[k]));$('app').classList.toggle('lang',IMG()&&v==='lang')}
 let BGOK=false,THEME_SAVED=null;
 // Biệt phủ / Công sở: tự mở khi đã có ảnh bàn cờ, chưa có thì hiện "sắp có"
-for(const [th,f] of [['villa','mh_ban_bp.webp'],['office','mh_canh_cs.webp'],['office2','mh_canh_vp.webp'],['office3','mh_canh_vpt.webp']]){const im=new Image();im.onload=()=>{const b=document.querySelector(`#theme button[data-v="${th}"]`);b.disabled=false;b.querySelector('.ph').outerHTML=`<img src="${A+f}" alt="">`;b.querySelector('i').dataset.i='tag_fix';b.querySelector('i').textContent=t('tag_fix');if(THEME_SAVED===th&&world)applyTheme(th)};im.src=A+f}
+for(const [th,f] of [['villa','mh_canh_bp.webp'],['office','mh_canh_cs.webp'],['office2','mh_canh_vp.webp'],['office3','mh_canh_vpt.webp']]){const im=new Image();im.onload=()=>{const b=document.querySelector(`#theme button[data-v="${th}"]`);b.disabled=false;b.querySelector('.ph').outerHTML=`<img src="${A+f}" alt="">`;b.querySelector('i').dataset.i='tag_fix';b.querySelector('i').textContent=t('tag_fix');if(THEME_SAVED===th&&world)applyTheme(th)};im.src=A+f}
 $('rowBg').style.display='none';for(const [k,f] of [['bt','nen_biet_thu.jpg'],['pho','nen_pho.jpg'],['vpn','nen_van_phong.jpg']]){const im=new Image();im.onload=()=>{BGL[k]=true;document.querySelector(`#bg button[data-v="${k}"]`).style.display='';applyBg()};im.src=A+f}
 {const im=new Image();im.onload=()=>{BGOK=true;applyBg()};im.src=A+'nen_cho_huyen.jpg'}
 function applyTheme(th){THEME=th;try{localStorage.oaqTheme=th}catch(_){}
