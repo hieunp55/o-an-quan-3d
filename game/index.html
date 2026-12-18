@@ -550,7 +550,11 @@ function finish(){
 /* ================= nhập liệu ================= */
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
 function pickAt(cx,cy){[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
- const h=ray.intersectObjects(pickMeshes)[0];return h?h.object.userData.idx:null}
+ const h=ray.intersectObjects(pickMeshes)[0];if(h)return h.object.userData.idx;
+ // không trúng mặt sân: chọn ô gần nhất trên màn hình (bấm vào nhà, người, mái... của ô cũng được)
+ const P=cells3.map(c=>{const v=new THREE.Vector3(c.x,0,c.z).project(camera);return[(v.x+1)/2*AW,(1-v.y)/2*AH]});
+ const sp=Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]);let bi=null,bd=sp;
+ P.forEach((p,i)=>{const d=Math.hypot(cx-p[0],(cy-p[1])*0.5);if(d<bd){bd=d;bi=i}});return bi}
 const canPick=i=>i!==null&&humanResolve&&!skBusy&&own(turnNow).includes(i)&&G.cells[i].d>0&&(cardMode==='dc'||movesOf(G,turnNow).some(m=>m[0]===i));
 const canTarget=i=>cardMode==='np'?(i!==null&&humanResolve&&own(1-turnNow).includes(i)&&G.cells[i].d>0):canPick(i);
 const ptrs=new Map();const sph=new THREE.Spherical(),off=new THREE.Vector3();
