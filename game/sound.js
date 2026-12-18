@@ -40,6 +40,8 @@
   const bell = (c, d, t, f, peak, dec) => { tone(c, d, t, f, { dec: dec || 0.7, peak }); tone(c, d, t, f * 2.01, { dec: (dec || 0.7) * 0.5, peak: peak * 0.4 }); };
 
   const mf = n => 440 * Math.pow(2, (n - 69) / 12);
+  function key(ctx, dest, t, v) { noise(ctx, dest, t, { dec: 0.025, peak: 0.07 * v, f: 3500, type: 'highpass' }); tone(ctx, dest, t, 1900 + Math.random() * 300, { type: 'square', att: 0.001, dec: 0.02, peak: 0.03 * v, lp: 4000 }); }
+  function ting(ctx, dest, t, m) { m = m || 1; bell(ctx, dest, t, 2093 * m, 0.22, 1.3); bell(ctx, dest, t, 3136 * m, 0.06, 0.8); }
   const JP = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
   const epiano = (c, d, t, f, peak) => { tone(c, d, t, f, { att: 0.006, dec: 0.9, peak, lp: 3200 }); tone(c, d, t, f * 2, { att: 0.004, dec: 0.25, peak: peak * 0.3 }); };
   const coin = (c, d, t) => { [1318.5, 1760, 2093].forEach((f, k) => bell(c, d, t + k * 0.07, f, 0.16, 0.35)); noise(c, d, t, { dec: 0.12, peak: 0.05, f: 6500, type: 'highpass' }); };
@@ -119,6 +121,30 @@
         if (st % 2 === 0) { const w = [0, 4, 7, 5][st / 2], f = mf(ch[4] + 12 + (w > 6 ? w - 12 : w)); tone(c, d, t, f, { type: 'triangle', att: 0.01, dec: 0.5, peak: 0.16, lp: 500 }); }
         noise(c, d, t, { dec: 0.05, peak: st % 2 ? 0.012 : 0.022, f: 7000, type: 'highpass' });
         if ([1, 4, 6].includes(st) && Math.random() < 0.55) { const n = [72, 74, 76, 79, 81, 84][(Math.random() * 6) | 0]; bell(c, d, t, mf(n), 0.045, 1.0); }
+      }
+    },
+    6: { name: 'Văn phòng',
+      sfx: {
+        click: (c, d, t) => key(c, d, t, 0.9),
+        pick: (c, d, t) => { key(c, d, t, 1); key(c, d, t + 0.06, 0.8); },
+        sow: (c, d, t, i) => { key(c, d, t, 1); bell(c, d, t + 0.01, mf(JP[(i || 0) % 10] + 12), 0.025, 0.25); },
+        coin: (c, d, t) => ting(c, d, t),
+        cap: (c, d, t, q) => { ting(c, d, t); if (q) { ting(c, d, t + 0.16, 1.26); ting(c, d, t + 0.32, 1.5); } },
+        phone: (c, d, t) => { for (let k = 0; k < 4; k++) { const u = t + k * 0.22; tone(c, d, u, 1480, { type: 'square', att: 0.005, dec: 0.07, peak: 0.07, lp: 3200 }); tone(c, d, u + 0.08, 1180, { type: 'square', att: 0.005, dec: 0.07, peak: 0.07, lp: 3200 }); } },
+        power: (c, d, t) => { tone(c, d, t, 600, { type: 'sawtooth', att: 0.01, dec: 0.7, peak: 0.1, to: 50, lp: 900 }); noise(c, d, t + 0.5, { dec: 0.3, peak: 0.05, f: 120, type: 'lowpass' }); },
+        cart: (c, d, t) => key(c, d, t, 1),
+        win: (c, d, t) => [72, 76, 79, 84, 88].forEach((n, j) => ting(c, d, t + j * 0.14, Math.pow(2, (n - 84) / 12))),
+        lose: (c, d, t) => [72, 69, 65, 60].forEach((n, j) => epiano(c, d, t + j * 0.3, mf(n), 0.14))
+      },
+      step: 0.5,
+      music: (c, d, t, k) => {
+        /* nhạc nền văn phòng nhẹ: Fmaj7 - Em7 - Dm7 - Cmaj7, đàn điện mềm, bass tròn, nhịp gõ phím rất khẽ (tự soạn) */
+        const PR = [[65, 69, 72, 76, 41], [64, 67, 71, 74, 40], [62, 65, 69, 72, 38], [60, 64, 67, 71, 36]], bar = Math.floor(k / 8) % 4, st = k % 8, ch = PR[bar];
+        if (st === 0 || st === 4) ch.slice(0, 4).forEach((n, j) => epiano(c, d, t + j * 0.015, mf(n), 0.03));
+        if (st % 4 === 0) tone(c, d, t, mf(ch[4] + 12), { type: 'sine', att: 0.02, dec: 0.7, peak: 0.16, lp: 400 });
+        if (st % 2 === 1) key(c, d, t, 0.22);
+        if (Math.random() < 0.3) key(c, d, t + 0.25, 0.14);
+        if ([2, 5, 7].includes(st) && Math.random() < 0.5) { const n = [76, 79, 81, 83, 88][(Math.random() * 5) | 0]; bell(c, d, t, mf(n), 0.035, 0.9); }
       }
     }
   };

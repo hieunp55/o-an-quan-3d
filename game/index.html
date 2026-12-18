@@ -122,11 +122,16 @@ button.b:active{transform:scale(.98)}
 #rbB{text-align:left;font-size:calc(14px*var(--u)*1.1);line-height:1.45;display:flex;flex-direction:column;gap:calc(7px*var(--u))}
 #rbB p{margin:0;display:flex;gap:calc(8px*var(--u));align-items:flex-start}#rbB p img{width:calc(34px*var(--u)*1.2);height:calc(34px*var(--u)*1.2);flex:none}#rbB p i{font-style:normal;font-size:calc(24px*var(--u));flex:none;width:calc(34px*var(--u)*1.2);text-align:center}
 #rbOk{margin-top:calc(8px*var(--u));align-self:center}#app.short #rbB{font-size:11.5px;gap:3px}#app.short #rbB p img{width:26px;height:26px}
+
+#evBar{position:absolute;z-index:6;top:calc(52px*var(--u));left:50%;transform:translateX(-50%);display:flex;gap:calc(6px*var(--u));pointer-events:none}
+#evBar span{background:#1f3a68e6;color:#ffe27a;border:calc(2px*var(--u)) solid #ffd54a;border-radius:99px;padding:calc(3px*var(--u)) calc(10px*var(--u));font:700 calc(12.5px*var(--u)) "Be Vietnam Pro",sans-serif;white-space:nowrap}
+#evBanner{position:absolute;z-index:8;top:30%;left:50%;transform:translate(-50%,-30px);opacity:0;pointer-events:none;background:linear-gradient(#2c4f8f,#1b3260);color:#fff;border:calc(3px*var(--u)) solid #ffd54a;border-radius:calc(18px*var(--u));padding:calc(12px*var(--u)) calc(22px*var(--u));font:800 calc(20px*var(--u)) "Be Vietnam Pro",sans-serif;text-align:center;max-width:80%;transition:opacity .35s,transform .35s;box-shadow:0 6px 24px #0008}
+#evBanner.show{opacity:1;transform:translate(-50%,0)}
 </style></head><body>
 <div id="app">
 <div id="load"><div class="lw"><img src="assets/logo.webp" alt="Ô ĂN QUAN"><div class="t3">3D</div><div class="lbar"><i id="lbar"></i></div><div class="lp"><span id="lmsg">Đang chuẩn bị bàn cờ…</span> <span id="pc">0%</span></div></div></div>
 <script>(function(){var a=document.getElementById("app"),r=innerHeight>innerWidth*1.02;if(r){a.style.width=innerHeight+"px";a.style.height=innerWidth+"px";a.style.transform="translateX("+innerWidth+"px) rotate(90deg)"}try{if(localStorage.oaqLang==="en")document.getElementById("lmsg").textContent="Setting up the board…"}catch(e){}})()</script><img id="scene" alt=""><img id="board" alt=""><canvas id="c"></canvas>
-<div id="msg" class="pill"></div><div id="hint" class="pill"></div>
+<div id="msg" class="pill"></div><div id="evBar" style="display:none"></div><div id="evBanner"></div><div id="hint" class="pill"></div>
 <div class="panel" id="p1"></div><div class="panel" id="p0"></div>
 <div class="skb" id="sk1" style="display:none"></div><div class="skb" id="sk0" style="display:none"></div>
 
@@ -149,7 +154,7 @@ button.b:active{transform:scale(.98)}
  <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
  <div class="row"><span data-i="skill"></span><div class="chips" id="skill" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
  <div class="grp" data-i="g_snd"></div>
- <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button><button data-v="4" data-i="s4"></button><button data-v="5" data-i="s5"></button></div></div>
+ <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button><button data-v="4" data-i="s4"></button><button data-v="5" data-i="s5"></button><button data-v="6" data-i="s6"></button></div></div>
  <div class="grp" data-i="g_lang"></div>
  <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
 </div><button class="b" id="setBack" data-i="back"></button></div></div>
@@ -171,8 +176,8 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{bdg_safe:n=>'Khoá '+n,menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',t_office3:'Tầng thượng',skill:'Luật riêng của bối cảnh (Biệt phủ: tài sản, két sắt; Công sở, Văn phòng: thẻ kỹ năng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',sk_ks:'Két sắt',sk_ks_d:'Khoá một nhà của bạn: đối thủ không ăn được nhà đó trong 2 lượt của họ (1 lần mỗi ván)',sk_ks_pick:'🔐 Chọn một nhà của bạn để cất vào két sắt',sk_ks_on:n=>`🔐 ${n} cất một nhà vào két sắt, 2 lượt tới không ai ăn được`,tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'',soon:'sắp có',sec_set:'⚙ Tùy chỉnh',back:'Xong',g_rules:'Luật chơi',g_snd:'Âm thanh',g_lang:'Ngôn ngữ',tutTry:'🎮 Chơi thử một nước',tut1:'Bấm vào ô đang sáng ở hàng dưới',tut2:'Bấm mũi tên PHẢI để rải quân',tutArrow:'Hãy bấm mũi tên PHẢI ở bên cạnh ô',tut3:'Rải xong, ô kế tiếp trống nên bạn ăn luôn ô liền sau: +5 dân!',tutDoneT:'Giỏi lắm!',tutDoneS:'Bạn đã biết rải quân và ăn quân. Chơi thật nhé?',tutReal:'Vào chơi thật',tutAgain:'Chơi thử lại',how1:'Bấm vào một ô nhà phía dưới có quân',how2:'Bấm mũi tên trái hoặc phải để rải quân',how3:'Rải xong, ô kế tiếp trống thì ăn ô liền sau nó',how4:'Hết cả hai quan là kết thúc. Dân 1 điểm, quan 10 điểm',how5:'Công sở: 3 thẻ dùng 1 lần, bấm thẻ ở góc',howRule:'Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Quan non (dưới 5 dân) chưa ăn được nếu bật luật quan non. Biệt phủ: nhà có 🏊 🌳 🌿 cho thêm 2 điểm khi bị ăn; thẻ 🔐 Két sắt khoá một nhà của bạn trong 2 lượt của đối thủ.',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
-mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s5:'Lounge jazz',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
+vi:{box_pen:' (mất 1 điểm bỏ vào hộp phạt)',promo:'Thăng chức!',promo_msg:(w,d,q)=>`🎖 ${w} thăng chức ${d} nhân viên${q?' và 1 Quan':''} về phe mình!`,dl_hit:' Hoàn thành deadline!',ev_dark:n=>`📋 HỌP GIAO BAN: Cúp điện! Nhà số ${n} bị khoá trong 2 lượt`,ev_dl:'📋 HỌP GIAO BAN: Deadline! Nước ăn đầu tiên trong 2 lượt tới được +3 điểm',evb_dark:n=>`Mất điện (${n})`,evb_dl:n=>`Deadline +3 (${n})`,evb_box:n=>`Hộp phạt: ${n}`,bdg_dark:n=>'Mất điện '+n,bdg_safe:n=>'Khoá '+n,menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',t_office3:'Tầng thượng',skill:'Luật riêng của bối cảnh (Biệt phủ: tài sản, két sắt; Công sở, Văn phòng: thẻ kỹ năng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này (Văn phòng, Tầng thượng: mất 1 điểm bỏ vào hộp phạt)',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',sk_ks:'Két sắt',sk_ks_d:'Khoá một nhà của bạn: đối thủ không ăn được nhà đó trong 2 lượt của họ (1 lần mỗi ván)',sk_ks_pick:'🔐 Chọn một nhà của bạn để cất vào két sắt',sk_ks_on:n=>`🔐 ${n} cất một nhà vào két sắt, 2 lượt tới không ai ăn được`,tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'',soon:'sắp có',sec_set:'⚙ Tùy chỉnh',back:'Xong',g_rules:'Luật chơi',g_snd:'Âm thanh',g_lang:'Ngôn ngữ',tutTry:'🎮 Chơi thử một nước',tut1:'Bấm vào ô đang sáng ở hàng dưới',tut2:'Bấm mũi tên PHẢI để rải quân',tutArrow:'Hãy bấm mũi tên PHẢI ở bên cạnh ô',tut3:'Rải xong, ô kế tiếp trống nên bạn ăn luôn ô liền sau: +5 dân!',tutDoneT:'Giỏi lắm!',tutDoneS:'Bạn đã biết rải quân và ăn quân. Chơi thật nhé?',tutReal:'Vào chơi thật',tutAgain:'Chơi thử lại',how1:'Bấm vào một ô nhà phía dưới có quân',how2:'Bấm mũi tên trái hoặc phải để rải quân',how3:'Rải xong, ô kế tiếp trống thì ăn ô liền sau nó',how4:'Hết cả hai quan là kết thúc. Dân 1 điểm, quan 10 điểm',how5:'Công sở: 3 thẻ dùng 1 lần, bấm thẻ ở góc',howRule:'Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Quan non (dưới 5 dân) chưa ăn được nếu bật luật quan non. Biệt phủ: nhà có 🏊 🌳 🌿 cho thêm 2 điểm khi bị ăn; thẻ 🔐 Két sắt khoá một nhà của bạn trong 2 lượt của đối thủ.',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s5:'Lounge jazz',s6:'Văn phòng',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
 bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',bg_bt:'Biệt thự ven hồ',bg_pho:'Phố trung tâm',bg_vpn:'Tầng văn phòng',bg_go:'Bàn gỗ',bg_chieu:'Chiếu tre',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
 howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc. <b>Công sở / Văn phòng:</b> mỗi bên có 3 thẻ, mỗi thẻ dùng 1 lần: Tăng ca (đi thêm lượt), Nghỉ phép (khoá 1 nhà đối thủ ở lượt tới của họ), Điều chuyển (chuyển 1 người sang nhà bên cạnh).',
@@ -181,8 +186,8 @@ pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân$
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:(n,p)=>`Lượt ${n}: bấm vào ô số ${p?'XANH ở hàng trên':'ĐỎ ở hàng dưới'}`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{bdg_safe:n=>'Lock '+n,menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',t_office3:'Rooftop office',skill:'Theme special rules (Villa: assets, safe; Office: skill cards)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',sk_ks:'Safe',sk_ks_d:'Lock one of your houses: the opponent cannot capture it for their next 2 turns (once per game)',sk_ks_pick:'🔐 Pick one of your houses to put in the safe',sk_ks_on:n=>`🔐 ${n} locks a house in the safe for 2 turns`,tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'',soon:'coming soon',sec_set:'⚙ Settings',back:'Done',g_rules:'Rules',g_snd:'Sound',g_lang:'Language',tutTry:'🎮 Try one move',tut1:'Tap the glowing house in the bottom row',tut2:'Tap the RIGHT arrow to sow',tutArrow:'Please tap the RIGHT arrow next to the house',tut3:'The next square is empty, so you capture the one after it: +5 peasants!',tutDoneT:'Well done!',tutDoneS:'You know how to sow and capture. Play for real?',tutReal:'Play for real',tutAgain:'Try again',how1:'Tap one of your houses (bottom row) that has pieces',how2:'Tap the left or right arrow to sow',how3:'After the last piece, an empty next square captures the one after it',how4:'The game ends when both mandarins are taken. Peasant 1 pt, mandarin 10 pts',how5:'Office themes: 3 one-use cards, tap one in the corner',howRule:'With no pieces left, spend 5 captured peasants (borrow if short). A young mandarin (under 5 peasants) cannot be captured if that rule is on. Villa: houses marked 🏊 🌳 🌿 give +2 points when captured; the 🔐 Safe card locks one of your houses for 2 opponent turns.',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
-mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s5:'Lounge jazz',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
+en:{box_pen:' (loses 1 point into the penalty box)',promo:'Promoted!',promo_msg:(w,d,q)=>`🎖 ${w} promotes ${d} staff${q?' and 1 Mandarin':''} to their side!`,dl_hit:' Deadline met!',ev_dark:n=>`📋 STAND-UP MEETING: Power cut! House ${n} is locked for 2 turns`,ev_dl:'📋 STAND-UP MEETING: Deadline! The first capture in the next 2 turns scores +3',evb_dark:n=>`Power cut (${n})`,evb_dl:n=>`Deadline +3 (${n})`,evb_box:n=>`Penalty box: ${n}`,bdg_dark:n=>'Power cut '+n,bdg_safe:n=>'Lock '+n,menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',t_office3:'Rooftop office',skill:'Theme special rules (Villa: assets, safe; Office: skill cards)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one (Office, Rooftop: costs 1 point into the penalty box)',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',sk_ks:'Safe',sk_ks_d:'Lock one of your houses: the opponent cannot capture it for their next 2 turns (once per game)',sk_ks_pick:'🔐 Pick one of your houses to put in the safe',sk_ks_on:n=>`🔐 ${n} locks a house in the safe for 2 turns`,tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'',soon:'coming soon',sec_set:'⚙ Settings',back:'Done',g_rules:'Rules',g_snd:'Sound',g_lang:'Language',tutTry:'🎮 Try one move',tut1:'Tap the glowing house in the bottom row',tut2:'Tap the RIGHT arrow to sow',tutArrow:'Please tap the RIGHT arrow next to the house',tut3:'The next square is empty, so you capture the one after it: +5 peasants!',tutDoneT:'Well done!',tutDoneS:'You know how to sow and capture. Play for real?',tutReal:'Play for real',tutAgain:'Try again',how1:'Tap one of your houses (bottom row) that has pieces',how2:'Tap the left or right arrow to sow',how3:'After the last piece, an empty next square captures the one after it',how4:'The game ends when both mandarins are taken. Peasant 1 pt, mandarin 10 pts',how5:'Office themes: 3 one-use cards, tap one in the corner',howRule:'With no pieces left, spend 5 captured peasants (borrow if short). A young mandarin (under 5 peasants) cannot be captured if that rule is on. Villa: houses marked 🏊 🌳 🌿 give +2 points when captured; the 🔐 Safe card locks one of your houses for 2 opponent turns.',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s5:'Lounge jazz',s6:'Office',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
 bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',bg_bt:'Lakeside villas',bg_pho:'City square',bg_vpn:'Office floor',bg_go:'Wooden table',bg_chieu:'Bamboo mat',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
 howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken. <b>Office themes:</b> each side has 3 one-use skill cards: Overtime (extra turn), Day off (lock an opponent house for their next turn), Transfer (move 1 person to the next house).',
@@ -212,7 +217,7 @@ function applyMode(){MODE=+$('mode').dataset.v;$('rowDiff').style.display=MODE==
 function updSnd(){$('sndBtn').textContent=OAQSnd.state.pack?'🔊':'🔇'}
 $('sndBtn').onclick=()=>{OAQSnd.toggle();setChip('snd',OAQSnd.state.pack);updSnd()};
 // mỗi bối cảnh nhớ bộ âm thanh riêng; mặc định: làng quê Gỗ & tre, chợ Trống hội, hiện đại Lounge jazz
-const SND_DEF={village:1,mh1:1,mh2:3,mh3:3,villa:5,office:5,office2:5,office3:5};
+const SND_DEF={village:1,mh1:1,mh2:3,mh3:3,villa:5,office:5,office2:6,office3:6};
 function applySndFor(th){let v=SND_DEF[th]??1;try{const x=localStorage['oaqSnd_'+th];if(x!==null&&x!==undefined)v=+x}catch(_){}
  setChip('snd',v);if(OAQSnd.state.timer)OAQSnd.setPack(v,false);else{OAQSnd.state.pack=v;if(v)OAQSnd.state.last=v}updSnd()}
 let busyMsg=false;
@@ -442,15 +447,16 @@ function refresh(i){
  setLabel(c.lab,((G.lock&&G.lock.includes(i))?'🏖':'')+((S.d||S.q)?(S.q?`${S.d}+♛`:String(S.d)):''));
  c.pop=1;updBadges(i);
 }
-function badgeTex(ic,txt,col){const key=ic+'|'+txt+'|'+col;BDG_T[key]=BDG_T[key]||(()=>{const im=TEX[ic].image,cv=document.createElement('canvas');cv.width=200;cv.height=230;const g=cv.getContext('2d');g.drawImage(im,10,0,180,180);
+function badgeTex(ic,txt,col){const key=ic+'|'+txt+'|'+col;BDG_T[key]=BDG_T[key]||(()=>{const cv=document.createElement('canvas');cv.width=200;cv.height=230;const g=cv.getContext('2d');if(ic.length<=2){g.font='150px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ic,100,92)}else g.drawImage(TEX[ic].image,10,0,180,180);
  g.font='900 44px "Be Vietnam Pro",sans-serif';const w=g.measureText(txt).width+34;g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();if(g.roundRect)g.roundRect(100-w/2,176,w,50,24);else g.rect(100-w/2,176,w,50);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,100,202);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;return tx})();return BDG_T[key]}
 const BDG_T={},BDG_IC={1:'bpic_vuon',3:'bpic_nhakinh',7:'bpic_hoboi',9:'bpic_vuon'};const bdgList=[];
-function updBadges(i){const c=cells3[i];if(c.bd){for(const b of c.bd){world.remove(b);const k=bdgList.indexOf(b);if(k>=0)bdgList.splice(k,1)}}c.bd=[];if(!G||!G.vk||!TEX.bpic_ket)return;
+function updBadges(i){const c=cells3[i];if(c.bd){for(const b of c.bd){world.remove(b);const k=bdgList.indexOf(b);if(k>=0)bdgList.splice(k,1)}}c.bd=[];if(!G||!(G.vk||G.of))return;if(G.vk&&!TEX.bpic_ket)return;
  const add=(ic,txt,col,dx,sz,pulse)=>{const m=new THREE.SpriteMaterial({map:badgeTex(ic,txt,col),transparent:true,depthTest:false});const sp=new THREE.Sprite(m);const h=sz*c.k*PKF();sp.scale.set(h*200/230,h,1);sp.center.set(0.5,0);sp.position.set(c.x+dx*c.k,0.5,c.z-0.25*c.k);sp.renderOrder=22;sp.userData={h,pulse,i};world.add(sp);c.bd.push(sp);bdgList.push(sp)};
+ if(G.of){if(G.dark&&G.dark.i===i)add('🔌',t('bdg_dark',G.dark.t),'#444',0,1.2,1);return}
  const sf=G.safe&&G.safe.find(z=>z&&z.i===i),as=G.asset&&G.asset[i];
  if(as)add(BDG_IC[i],'+'+as,'#2f8f3a',sf?-0.55:0,1.15,0);if(sf)add('bpic_ket',t('bdg_safe',sf.t),'#c0392b',as?0.55:0,1.4,1)}
 function refreshAll(){for(let i=0;i<12;i++)refresh(i);updScore()}
-function updScore(){
+function updScore(){updEv();
  if(typeof G==='undefined'||!G)return;
  const pt=p=>G.dan[p]+10*G.quan[p];
  const html=(p,name)=>`<b class="n">${name} <small>${p?'▲':'▼'} ${t('row'+p)}</small></b><div class="pt">${pt(p)}<span>${t('pts')}</span></div><div class="cnt"><span title="${t('dan')}"><img src="assets/dan_nam.webp" alt="">${G.dan[p]}</span><span class="q" title="${t('quan')}"><img src="assets/quan.webp" alt="">${G.quan[p]}</span></div>`;
@@ -463,14 +469,17 @@ function cartFor(p,from,to){const nm=p===1?'bp_xe_golf_xanh':'bp_xe_golf_do';if(
  const dx=to[0]-from[0],dz=to[1]-from[1],far=Math.hypot(dx,dz)>2.6*(cells3[1].k||1);if(!far&&Math.random()>0.25)return null;
  const side=Math.abs(dx)>=Math.abs(dz)*0.8;let tex,flip=false;if(side){tex=TEX[nm+'_s'];flip=dx<0}else tex=TEX[nm+(dz>0?'':'_b')];
  return{nm,tex:flip?flipTex(tex):tex}}
-function fly(from,to,name,k=1,p){return new Promise(res=>{const cart=p===undefined?null:cartFor(p,from,to);let h=dH(name)*k;let s;
- if(cart){h=dH('bp_dan_quan_gia')*k*1.35;s=sprite(cart.nm,h);s.material.map=cart.tex;s.userData.asp=cart.tex.image.width/cart.tex.image.height;s.scale.set(h*s.userData.asp,h,1);OAQSnd.sfx('cart')}else s=sprite(name,h);world.add(s);
- const W=THEME==='villa';flyList.push({s,from,to,t0:performance.now(),dur:cart?420:W?300:230,w:W&&!cart,k,done:()=>{world.remove(s);res()}})})}
+function fly(from,to,name,k=1,p,o){o=o||{};return new Promise(res=>{const cart=p===undefined?null:cartFor(p,from,to);let h=dH(name)*k;let s;
+ if(cart){h=dH('bp_dan_quan_gia')*k*1.35;s=sprite(cart.nm,h);s.material.map=cart.tex;s.userData.asp=cart.tex.image.width/cart.tex.image.height;s.scale.set(h*s.userData.asp,h,1);OAQSnd.sfx('cart')}else s=sprite(name,h);world.add(s);let att=null;if(o.doc){att=sprite('doc_tex',h*0.5);att.userData.off=[h*0.26*(s.userData.asp||1),h*0.42];world.add(att)}
+ const W=THEME==='villa'||!!o.walk;flyList.push({s,att,from,to,t0:performance.now(),dur:o.dur||(cart?420:W?300:230),w:W&&!cart,k,done:()=>{world.remove(s);if(att)world.remove(att);res()}})})}
+function mkDocTex(){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+ const sheet=(x,y,r,col)=>{g.save();g.translate(x,y);g.rotate(r);g.fillStyle=col;g.strokeStyle='#5b6b85';g.lineWidth=3;g.fillRect(-26,-34,52,68);g.strokeRect(-26,-34,52,68);g.fillStyle='#8aa0c4';for(let k=0;k<5;k++)g.fillRect(-18,-24+k*11,k%2?26:36,4);g.restore()};
+ sheet(44,52,-0.18,'#e9eef7');sheet(52,48,0.1,'#ffffff');TEX.doc_tex=new THREE.CanvasTexture(c)}
 const _v0=new THREE.Vector3(),_v1=new THREE.Vector3();
 function tick(now){
  updFades(now);for(const b of bdgList)if(b.userData.pulse){const k=1+0.08*Math.sin(now/220);b.scale.set(b.userData.h*200/230*k,b.userData.h*k,1)}
 if(!IMG()){for(const c of cells3)for(const p of c.people)updView(p);if(decor3.visible)for(const h of MVD)updView(h)}
- for(const m of khoaPlanes){const want=(G&&G.lock&&G.lock.includes(m.userData.idx))?0.9:(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
+ for(const m of khoaPlanes){const want=(G&&((G.lock&&G.lock.includes(m.userData.idx))||(G.dark&&G.dark.i===m.userData.idx)))?0.9:(humanResolve&&selected===null&&own(turnNow).includes(m.userData.idx)&&G.cells[m.userData.idx].d===0)?0.55:0;m.material.opacity+=(want-m.material.opacity)*0.2}
  for(const a of arrows)if(a.visible){
   {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW),right=Math.cos(th)>=0,hd=THEME in MBG,tx=right?(hd?TEX.mui_hd_phai:TEX.mui_ten_phai):(hd?TEX.mui_hd_trai:TEX.mui_ten_trai);
    a.material.map=tx;a.material.rotation=right?th:th-Math.PI;a.userData.asp=tx.image.width/tx.image.height}
@@ -480,14 +489,15 @@ if(!IMG()){for(const c of cells3)for(const p of c.people)updView(p);if(decor3.vi
   f.s.position.y=f.y0+f.rise*u;const sc=f.size*(0.6+0.8*Math.min(1,u*2));const a=f.s.userData.asp;f.s.scale.set(sc,sc/a,1);f.s.material.opacity=u<0.6?1:(1-u)/0.4}
  for(let k=flyList.length-1;k>=0;k--){const f=flyList[k],u=Math.min(1,(now-f.t0)/f.dur);
   f.s.position.set(f.from[0]+(f.to[0]-f.from[0])*u,0.02+(f.w?Math.abs(Math.sin(u*Math.PI*2))*0.3:Math.sin(u*Math.PI)*0.9)*(f.k||1),f.from[1]+(f.to[1]-f.from[1])*u);
+  if(f.att){f.att.position.set(f.s.position.x+f.att.userData.off[0],f.s.position.y+f.att.userData.off[1],f.s.position.z+0.02)}
   if(u>=1){flyList.splice(k,1);f.done()}}
  for(const c of cells3){if(c.pop>0.01){c.pop*=0.9;c.g.position.y=0.12*c.pop}else c.g.position.y=0}
 }
 /* ================= luật ================= */
 let G=null,humanResolve=null,selected=null,turnNow=0,sessionId=0;
 const own=p=>p===0?[7,8,9,10,11]:[1,2,3,4,5];
-function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').dataset.v==='1',sk:$('skill').dataset.v==='1'&&['office','office2','office3'].includes(THEME),vk:$('skill').dataset.v==='1'&&THEME==='villa',asset:($('skill').dataset.v==='1'&&THEME==='villa')?{1:2,3:2,7:2,9:2}:null,safe:[null,null],cards:[{tc:1,np:1,dc:1,ks:1},{tc:1,np:1,dc:1,ks:1}],lock:[-1,-1],extra:[0,0]}}
-const capturable=(S,i)=>{const c=S.cells[i];if(S.safe&&S.safe.some(z=>z&&z.i===i))return false;return !(c.q>0&&S.quanNon&&c.d<5)};
+function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').dataset.v==='1',sk:$('skill').dataset.v==='1'&&['office','office2','office3'].includes(THEME),vk:$('skill').dataset.v==='1'&&THEME==='villa',asset:($('skill').dataset.v==='1'&&THEME==='villa')?{1:2,3:2,7:2,9:2}:null,safe:[null,null],cards:[{tc:1,np:1,dc:1,ks:1},{tc:1,np:1,dc:1,ks:1}],lock:[-1,-1],extra:[0,0],of:$('skill').dataset.v==='1'&&['office2','office3'].includes(THEME),dark:null,dl:0,box:0,turns:0}}
+const capturable=(S,i)=>{const c=S.cells[i];if(S.safe&&S.safe.some(z=>z&&z.i===i))return false;if(S.dark&&S.dark.i===i)return false;return !(c.q>0&&S.quanNon&&c.d<5)};
 function* moveGen(S,p,start,dir){
  const nx=i=>(i+dir+12)%12;
  let hand=S.cells[start].d;S.cells[start].d=0;yield{t:'pick',i:start,n:hand};
@@ -501,7 +511,7 @@ function* moveGen(S,p,start,dir){
    while(true){
     const n2=nx(cur),c2=S.cells[n2];
     if((c2.d>0||c2.q>0)&&capturable(S,n2)){
-     const bn=(S.asset&&S.asset[n2])||0;S.dan[p]+=c2.d+bn;S.quan[p]+=c2.q;const ev={t:'capture',i:n2,d:c2.d,q:c2.q,b:bn};c2.d=0;c2.q=0;yield ev;
+     let bn=(S.asset&&S.asset[n2])||0,dlh=0;if(S.dl>0){bn+=3;S.dl=0;dlh=1}S.dan[p]+=c2.d+bn;S.quan[p]+=c2.q;const ev={t:'capture',i:n2,d:c2.d,q:c2.q,b:bn,dl:dlh};c2.d=0;c2.q=0;yield ev;
      cur=nx(n2);const cc=S.cells[cur];if(cc.d||cc.q)break;
     }else break;
    }
@@ -509,11 +519,11 @@ function* moveGen(S,p,start,dir){
   return;
  }
 }
-const clone=S=>({cells:S.cells.map(c=>({...c})),dan:[...S.dan],quan:[...S.quan],quanNon:S.quanNon,lock:S.lock?[...S.lock]:[-1,-1],safe:S.safe?S.safe.map(z=>z&&{...z}):[null,null],asset:S.asset});
+const clone=S=>({cells:S.cells.map(c=>({...c})),dan:[...S.dan],quan:[...S.quan],quanNon:S.quanNon,lock:S.lock?[...S.lock]:[-1,-1],safe:S.safe?S.safe.map(z=>z&&{...z}):[null,null],asset:S.asset,dark:S.dark&&{...S.dark},dl:S.dl||0,of:S.of,box:S.box||0});
 const ended=S=>S.cells[0].q+S.cells[6].q===0;
 const pts=(S,p)=>S.dan[p]+10*S.quan[p];
 function refill(S,p){if(own(p).every(i=>S.cells[i].d===0)){S.dan[p]-=5;own(p).forEach(i=>S.cells[i].d=1);return true}return false}
-function movesOf(S,p){const m=[];for(const i of own(p))if(S.cells[i].d>0)for(const d of[1,-1])m.push([i,d]);const L=S.lock?S.lock[p]:-1;if(L>=0){const m2=m.filter(x=>x[0]!==L);if(m2.length)return m2}return m}
+function movesOf(S,p){let m=[];for(const i of own(p))if(S.cells[i].d>0)for(const d of[1,-1])m.push([i,d]);if(S.dark){const m3=m.filter(x=>x[0]!==S.dark.i);if(m3.length)m=m3}const L=S.lock?S.lock[p]:-1;if(L>=0){const m2=m.filter(x=>x[0]!==L);if(m2.length)return m2}return m}
 function search(S,p,depth){
  const S0=clone(S);refill(S0,p);let best=-1e9;
  for(const [i,d] of movesOf(S0,p)){const S2=clone(S0);for(const _ of moveGen(S2,p,i,d));
@@ -538,11 +548,12 @@ function updSkills(){for(const p of[0,1]){const bar=$('sk'+p);if(!bar)continue;c
  for(const b of bar.children){const k=b.dataset.k,used=!G.cards[p][k];b.querySelector('span').textContent=t('sk_'+k);b.title=t('sk_'+k)+': '+t('sk_'+k+'_d');
   b.classList.toggle('used',used);b.classList.toggle('on',cardMode===k&&turnNow===p);
   b.disabled=used||!human||!humanResolve||turnNow!==p||skBusy}}}
+function takeOT(p){if(!G.of)return'';G.dan[p]-=1;G.box++;updScore();OAQSnd.sfx('power');return t('box_pen')}
 function useCard(p,k){if(!(G.sk||G.vk)||!humanResolve||turnNow!==p||skBusy||!G.cards[p][k])return;OAQSnd.unlock();OAQSnd.sfx('click');
  if(selected!==null){selected=null;selPlane.material.opacity=0;hideArrows()}
  if(cardMode===k){cardMode=null;msg(t('sk_cancel'));updSkills();return}
  if(k==='ks'){if(!G.cards[p].ks)return;cardMode='ks';msg(t('sk_ks_pick'));updSkills();return}
- if(k==='tc'){G.cards[p].tc=0;G.extra[p]=1;cardMode=null;msg(t('sk_tc_on',pname(p)));const c=cells3[own(p)[2]];fx('fx_laplanh',c.x,c.z,2*c.k*PKF(),900,0.8)}
+ if(k==='tc'){G.cards[p].tc=0;G.extra[p]=1;cardMode=null;msg(t('sk_tc_on',pname(p))+takeOT(p));const c=cells3[own(p)[2]];fx('fx_laplanh',c.x,c.z,2*c.k*PKF(),900,0.8)}
  else{cardMode=k;msg(t(k==='np'?'sk_np_pick':'sk_dc_pick'))}
  updSkills()}
 async function doTransfer(p,i,n){skBusy=true;updSkills();G.cards[p].dc=0;G.cells[i].d--;refresh(i);OAQSnd.sfx('pick');
@@ -554,6 +565,12 @@ function mkGoldTex(){const c=document.createElement('canvas');c.width=c.height=1
 const SPK=['bpfx_sao','bpfx_sao','bpfx_chum','bpfx_vong'];
 function sparkle(i,n=8){if(!TEX.fx_vang)TEX.fx_vang=mkGoldTex();const c=cells3[i],ok=!!TEX.bpfx_sao;
  for(let k=0;k<n;k++){const a=Math.random()*6.283,r=(0.2+Math.random()*0.9)*c.k;setTimeout(()=>fx(ok?SPK[k%4]:'fx_vang',c.x+Math.cos(a)*r,c.z+Math.sin(a)*r*0.7,(0.22+Math.random()*0.3)*c.k*PKF(),700+Math.random()*500,0.5+Math.random()*0.8),k*60)}}
+function sparkleG(i,n=8){if(!TEX.fx_vang)TEX.fx_vang=mkGoldTex();const c=cells3[i];
+ for(let k=0;k<n;k++){const a=Math.random()*6.283,r=(0.2+Math.random()*0.9)*c.k;setTimeout(()=>fx('fx_vang',c.x+Math.cos(a)*r,c.z+Math.sin(a)*r*0.7,(0.35+Math.random()*0.5)*c.k*PKF(),700+Math.random()*500,0.5+Math.random()*0.8),k*60)}}
+function popText(c,txt){const key='pt_'+txt+lang;if(!TEX[key]){const cv=document.createElement('canvas');cv.width=420;cv.height=110;const g=cv.getContext('2d');
+  g.fillStyle='#1f3a68ee';g.strokeStyle='#ffd54a';g.lineWidth=7;g.beginPath();if(g.roundRect)g.roundRect(8,8,404,94,44);else g.rect(8,8,404,94);g.fill();g.stroke();
+  g.fillStyle='#ffe27a';g.font='900 52px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⬆ '+txt,210,58);TEX[key]=new THREE.CanvasTexture(cv)}
+ fx(key,c.x,c.z+0.2*c.k,2.6*c.k*PKF(),1500,0.9*c.k)}
 function setSafe(p,i){G.cards[p].ks=0;G.safe[p]={i,t:2};refresh(i);msg(t('sk_ks_on',pname(p)));OAQSnd.sfx('cap',0);sparkle(i,10);updSkills()}
 function setLock(p,i){G.cards[p].np=0;G.lock[1-p]=i;refresh(i);msg(t('sk_np_on',pname(p)));OAQSnd.sfx('cap',0);const c=cells3[i];fx('fx_bui',c.x,c.z,1.8*c.k*PKF(),800,0.5);updSkills()}
 function gainOf(S,p,i,d){const S2=clone(S);for(const _ of moveGen(S2,p,i,d));return pts(S2,p)-pts(S,p)}
@@ -565,7 +582,7 @@ async function aiPre(sid){if(G.vk){await aiKs(sid);return}const cs=G.cards[1];if
  if(cs.dc){const base=bestGain(G,1);let best=null;
   for(const i of own(1))if(G.cells[i].d>0)for(const d of[1,-1]){const n=(i+d+12)%12;if(isQ(n))continue;const S2=clone(G);S2.cells[i].d--;S2.cells[n].d++;const g=bestGain(S2,1);if(g>=base+3&&(!best||g>best.g))best={i,n,g}}
   if(best){await doTransfer(1,best.i,best.n);await sleep(700);if(sid!==sessionId)return}}
- if(cs.tc&&!G.extra[1]){const g=bestGain(G,1),left=G.cells.reduce((a,c)=>a+c.d,0);if(g>=6||(left<16&&g>=2)){cs.tc=0;G.extra[1]=1;msg(t('sk_tc_on',pname(1)));await sleep(900)}}}
+ if(cs.tc&&!G.extra[1]){const g=bestGain(G,1),left=G.cells.reduce((a,c)=>a+c.d,0);if(g>=(G.of?7:6)||(left<16&&g>=(G.of?3:2))){cs.tc=0;G.extra[1]=1;msg(t('sk_tc_on',pname(1))+takeOT(1));await sleep(900)}}}
 function aiPost(){const cs=G.cards[1];if(!cs.np||ended(G)||(DIFF===0&&Math.random()<0.7))return;
  const S=clone(G);S.lock=[-1,-1];refill(S,0);const per=own(0).filter(i=>S.cells[i].d>0).map(i=>({i,g:Math.max(gainOf(S,0,i,1),gainOf(S,0,i,-1))})).sort((a,b)=>b.g-a.g);
  if(per.length>1&&per[0].g>=5&&per[0].g-per[1].g>=3)setLock(1,per[0].i)}
@@ -573,16 +590,24 @@ function aiPost(){const cs=G.cards[1];if(!cs.np||ended(G)||(DIFF===0&&Math.rando
 let hand=[0,0];
 const cpos=i=>[cells3[i].x,cells3[i].z+(cells3[i].oz||0)];
 async function play(p,start,dir,sid){
- const who=pname(p);
+ const who=pname(p),OFW=!!G.of&&!TUT;let origin=0,orN=0,pend=[];if(OFW&&!TEX.doc_tex)mkDocTex();
+ const flush=async()=>{const a=pend;pend=[];await Promise.all(a)};
+ const walk=async(j,target)=>{const legs=j+1,pts=[cpos(origin)];let idx=origin;for(let q=0;q<legs;q++){idx=(idx+dir+12)%12;pts.push(cpos(idx))}
+  const dur=Math.max(110,Math.min(190,1000/legs)),nm=danSet()[(Math.random()*6)|0];
+  for(let q=0;q<legs;q++){await fly(pts[q],pts[q+1],nm,cells3[idx].k*PKF(),undefined,{walk:1,doc:1,dur});if(sid!==sessionId)return}
+  refresh(target);OAQSnd.sfx('sow',target)};
  for(const e of moveGen(G,p,start,dir)){
   if(sid!==sessionId)return false;
-  if(e.t==='pick'){OAQSnd.sfx('pick');hand=cpos(e.i);refresh(e.i);msg(t('pick',who,e.n));await sleep(380)}
+  if(OFW&&e.t!=='sow')await flush();
+  if(e.t==='pick'){OAQSnd.sfx('pick');hand=cpos(e.i);origin=e.i;orN=0;refresh(e.i);msg(t('pick',who,e.n));await sleep(380)}
+  else if(e.t==='sow'&&OFW){const j=orN++;pend.push(walk(j,e.i));await sleep(150)}
   else if(e.t==='sow'){const to=cpos(e.i);await fly(hand,to,danSet()[(Math.random()*6)|0],cells3[e.i].k*PKF(),p);if(sid!==sessionId)return false;hand=to;refresh(e.i);OAQSnd.sfx('sow',e.i)}
   else{refresh(e.i);updScore();OAQSnd.sfx('cap',e.q?1:0);msg(t('eat',who,e.d,e.q));
-   const c=cells3[e.i];fx('fx_tien',c.x,c.z,1.6*c.k*PKF(),900,1.0*c.k);if(THEME==='villa'||e.b)sparkle(e.i,e.q?14:(e.b?12:7));if(THEME==='villa'&&TEX.bp_chu_nha_do)fx(p===1?'bp_chu_nha_xanh':'bp_chu_nha_do',c.x,c.z,0.9*c.k*PKF(),1100,0.25*c.k);if(e.b)msg(t('eat',who,e.d,e.q)+t('bonus',e.b));if(e.q)fx('fx_vong',c.x,c.z,2.4*c.k*PKF(),900,0.6*c.k);
+   const c=cells3[e.i];fx('fx_tien',c.x,c.z,1.6*c.k*PKF(),900,1.0*c.k);if(THEME==='villa'||e.b)sparkle(e.i,e.q?14:(e.b?12:7));if(THEME==='villa'&&TEX.bp_chu_nha_do)fx(p===1?'bp_chu_nha_xanh':'bp_chu_nha_do',c.x,c.z,0.9*c.k*PKF(),1100,0.25*c.k);if(e.b)msg(t('eat',who,e.d,e.q)+t('bonus',e.b)+(e.dl?t('dl_hit'):''));if(G.of){sparkleG(e.i,e.q?14:8);popText(c,t('promo'));msg(t('promo_msg',who,e.d,e.q)+(e.b?t('bonus',e.b):''))}if(e.q)fx('fx_vong',c.x,c.z,2.4*c.k*PKF(),900,0.6*c.k);
    const fp=isQ(e.i)?flashQ:flashPlane;fp.position.x=c.x;fp.position.z=c.z;fp.scale.setScalar(c.k);fp.material.opacity=1;await sleep(750);fp.material.opacity=0}
   updScore();
  }
+ if(OFW)await flush();
  return true}
 async function loop(sid,turn){
  while(true){
@@ -593,16 +618,26 @@ async function loop(sid,turn){
    for(const i of[0,6]){G.dan[turn]+=G.cells[i].d;G.cells[i].d=0}
    refreshAll();finish();return}
   if(refill(G,turn)){refreshAll();msg(t('empty',pname(turn),G.dan[turn]<0));await sleep(1300)}
+  if(G.of){await meeting();if(sid!==sessionId)return}
   if(turn===0||MODE===2){msg(MODE===2?t('turn2',pname(turn),turn):t('yourTurn'));
    const mv=await new Promise(r=>{humanResolve=r;updSkills()});if(sid!==sessionId)return;cardMode=null;updSkills();
    if(!await play(turn,mv[0],mv[1],sid))return;
   }else{msg(t('cpuThink'));await sleep(800);if(sid!==sessionId)return;if(G.sk||G.vk){await aiPre(sid);if(sid!==sessionId)return}const [i,d]=aiPick();if(!await play(1,i,d,sid))return}
   if(G.lock[turn]>=0){const L=G.lock[turn];G.lock[turn]=-1;refresh(L)}
   if(G.extra[turn]&&!ended(G)){G.extra[turn]=0;refreshAll();msg(t('sk_tc_go',pname(turn)));await sleep(1000);continue}
-  G.extra[turn]=0;{const z=G.safe&&G.safe[1-turn];if(z){z.t--;if(z.t<=0)G.safe[1-turn]=null;refresh(z.i)}}
+  G.extra[turn]=0;if(G.of){G.turns++;if(G.dark){const di=G.dark.i;if(--G.dark.t<=0)G.dark=null;refresh(di)}if(G.dl>0){G.dl--;updScore()}}
+  {const z=G.safe&&G.safe[1-turn];if(z){z.t--;if(z.t<=0)G.safe[1-turn]=null;refresh(z.i)}}
   if(G.sk&&turn===1&&MODE!==2){aiPost();if(G.lock[0]>=0)await sleep(1000)}
   turn^=1}
 }
+/* Họp giao ban (Văn phòng, Tầng thượng): vài lượt lại có một sự kiện ngẫu nhiên */
+function banner(txt,ms=2600){const b=$('evBanner');b.textContent=txt;b.classList.add('show');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('show'),ms)}
+async function meeting(){if(!G.of||G.dark||G.dl>0||G.turns<4||G.turns-(G.lastEv||0)<5)return;G.lastEv=G.turns;
+ const cand=[1,2,3,4,5,7,8,9,10,11].filter(i=>G.cells[i].d>0);
+ if(cand.length&&Math.random()<0.5){const i=cand[(Math.random()*cand.length)|0];G.dark={i,t:2};OAQSnd.sfx('power');banner(t('ev_dark',i<6?6-i:i-6));refresh(i)}
+ else{G.dl=2;OAQSnd.sfx('phone');banner(t('ev_dl'))}
+ updScore();await sleep(1800)}
+function updEv(){const b=$('evBar');if(!G||!G.of){b.style.display='none';return}const a=[];if(G.dark)a.push('🔌 '+t('evb_dark',G.dark.t));if(G.dl>0)a.push('⏰ '+t('evb_dl',G.dl));if(G.box)a.push('🗑 '+t('evb_box',G.box));b.style.display=a.length?'':'none';b.innerHTML=a.map(x=>`<span>${x}</span>`).join('')}
 function finish(){
  const a=pts(G,0),b=pts(G,1);msg('');updScore();
  $('resImg').src=(a>b||(MODE===2&&a!==b))?'assets/quan.webp':a<b?'assets/dan_cu_ong.webp':'assets/dan_nam.webp';
@@ -665,14 +700,16 @@ function startGame(){
 const RB={vi:{t:'Cách chơi',ok:'Đã hiểu, chơi thôi!',
  base:'Bấm một nhà của bạn có người, rồi bấm mũi tên chọn hướng: người được rải lần lượt vào các nhà kế tiếp. Rải xong, nếu nhà kế tiếp trống mà nhà sau đó có người thì bạn ăn nhà đó. Ăn Quan được 10 điểm, mỗi người dân 1 điểm.',
  villa:[['ket','Két sắt: nút ở góc dưới bàn, dùng 1 lần mỗi ván. Bấm nút rồi bấm một nhà của bạn để khoá: đối thủ không ăn được nhà đó trong 2 lượt của họ. Nhà bị khoá có huy hiệu két sắt.'],['hoboi','Tài sản: nhà có huy hiệu hồ bơi, vườn hoặc nhà kính. Ai ăn được nhà đó thì được thưởng thêm +2 điểm.'],['cart','Quân đi bộ hoặc đi xe golf giữa các nhà; ăn quan thì chủ nhà của phe bạn xuất hiện cùng lấp lánh vàng.']],
+ of:[['👥','Nhân viên cầm tài liệu đi thành hàng, ra khỏi phòng lần lượt rồi sang từng phòng bên. Ăn Quan/dân là thăng chức: họ về phe bạn.'],['📋','Họp giao ban: sau vài lượt có sự kiện ngẫu nhiên. 🔌 Cúp điện: một nhà bị khoá 2 lượt, không ai bốc hay ăn được. ⏰ Deadline: nước ăn đầu tiên trong 2 lượt tới được +3 điểm.'],['⏰','Tăng ca: đi thêm một lượt, đổi lại mất 1 điểm bỏ vào hộp phạt (1 lần mỗi ván).'],['🏖','Nghỉ phép và 🔁 Điều chuyển như ở Công sở: khoá bốc 1 nhà đối thủ; chuyển 1 người sang nhà kề.']],
  office:[['⏰','Tăng ca: đi thêm một lượt ngay sau lượt này.'],['🏖','Nghỉ phép: cho một nhà của đối thủ nghỉ, họ không bốc được nhà đó ở lượt tới.'],['🔁','Điều chuyển: chuyển 1 người sang nhà bên cạnh rồi đi như thường. Mỗi thẻ dùng 1 lần mỗi ván.']]},
  en:{t:'How to play',ok:'Got it, let\'s play!',
  base:'Tap one of your houses that has people, then tap an arrow to choose a direction: people are dropped one by one into the next houses. When you finish, if the next house is empty and the one after has people, you capture it. A Mandarin is worth 10 points, each person 1 point.',
  villa:[['ket','Safe: the button at the bottom corner, once per game. Tap it, then tap one of your houses to lock it: the opponent cannot capture it for 2 of their turns. A locked house shows a safe badge.'],['hoboi','Assets: houses with a pool, garden or greenhouse badge give +2 bonus points to whoever captures them.'],['cart','People walk or ride golf carts between houses; when you capture, your house owner appears in gold sparkles.']],
+ of:[['👥','Staff carrying documents walk in a line: they leave the room one by one and go to each house in turn. Captures are promotions: they join your side.'],['📋','Stand-up meeting: every few turns a random event. 🔌 Power cut: one house is locked for 2 turns, nobody can pick or capture it. ⏰ Deadline: the first capture in the next 2 turns scores +3.'],['⏰','Overtime: take an extra turn, but 1 point goes into the penalty box (once per game).'],['🏖','Day off and 🔁 Transfer work as in Office: block picking one opponent house; move 1 person next door.']],
  office:[['⏰','Overtime: take an extra turn right after this one.'],['🏖','Day off: make one opponent house rest, they cannot pick it next turn.'],['🔁','Transfer: move 1 person to the neighbouring house, then move as usual. Each card once per game.']]}};
 const RB_IC={ket:'bpic_ket',hoboi:'bpic_hoboi',cart:'bp_xe_golf_do'};
 function ruleHTML(){const r=RB[lang]||RB.vi;let h=`<p><i>🎯</i><span>${r.base}</span></p>`;
- const L=THEME==='villa'?r.villa:['office','office2','office3'].includes(THEME)?r.office:[];
+ const L=THEME==='villa'?r.villa:['office2','office3'].includes(THEME)?r.of:THEME==='office'?r.office:[];
  for(const [ic,tx] of L)h+=`<p>${RB_IC[ic]?`<img src="assets/${RB_IC[ic]}.webp" alt="">`:`<i>${ic}</i>`}<span>${tx}</span></p>`;return h}
 function showRules(){const r=RB[lang]||RB.vi;$('rbT').textContent=r.t;$('rbB').innerHTML=ruleHTML();$('rbOk').textContent=r.ok;$('ruleBox').classList.remove('hide')}
 $('helpBtn').onclick=()=>{OAQSnd.sfx('click');showRules()};$('rbOk').onclick=()=>{OAQSnd.sfx('click');$('ruleBox').classList.add('hide')};
@@ -682,7 +719,7 @@ function firstRules(){try{const k='oaqHelp_'+THEME;if(localStorage[k])return;loc
 function startTutorial(){
  sessionId++;humanResolve=null;selected=null;cardMode=null;skBusy=false;hideArrows();tryLandscape();showHint();
  fxList.forEach(f=>world.remove(f.s));fxList=[];
- setChip('mode',1);applyMode();OAQSnd.unlock();OAQSnd.startMusic();G=newState();G.sk=false;G.cells[9].d=3;G.cells[1].d=0;rng=12345;TUT=1;refreshAll();
+ setChip('mode',1);applyMode();OAQSnd.unlock();OAQSnd.startMusic();G=newState();G.sk=false;G.of=false;G.cells[9].d=3;G.cells[1].d=0;rng=12345;TUT=1;refreshAll();
  for(const id of['menu','setScr','howScr','tutEnd','end'])$(id).classList.add('hide');$('resume').style.display='';
  tutRun(sessionId)}
 async function tutRun(sid){
