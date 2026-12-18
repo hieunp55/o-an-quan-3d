@@ -57,11 +57,13 @@ Prompt trong `docs/gemini-prompts-biet-phu-hoat-anh.md`, vẽ bằng Gemini (Nan
 
 ## Văn phòng: sự kiện và đồ cầm tay
 
-Prompt trong `docs/gemini-prompts-van-phong-su-kien.md`, vẽ bằng Gemini (Nano Banana 3, style golden_hour_anime, 16:9, 2K) ngày 18/12/2026 trên nền hồng sen `#FF00FF`, rồi tách nền thành PNG trong suốt thật (cách tách ghi trong tài liệu prompt). Đã xoá dấu sao Gemini cùng nền.
+Prompt trong `docs/gemini-prompts-van-phong-su-kien.md`, vẽ bằng Gemini (Nano Banana 3, style golden_hour_anime, 16:9, 2K) ngày 18/12/2026 trên nền hồng sen `#FF00FF`, rồi tách nền thành PNG trong suốt thật (cách tách ghi trong tài liệu prompt). Gemini xuất ảnh RGB không có kênh alpha, nên nền trong suốt là do tách sau. Đã xoá dấu sao Gemini cùng nền.
 
 | File | Mục | Nội dung | Ghi chú |
 |---|---|---|---|
 | `vp_bieu_tuong.png` | 1 | 4 huy hiệu tròn viền vàng: cúp điện, deadline, hộp phạt, thăng chức | 2720x1530, nền trong suốt, đạt ngay lần đầu. 4 huy hiệu cùng cỡ 582x582, cách đều 646 px (x = 100, 746, 1392, 2038; y = 474). Hộp phạt đứng trên mảng cỏ nhỏ trong huy hiệu. Tham chiếu: `bp_bieu_tuong.png` |
+| `vp_tai_lieu.png` | 2 | 4 đồ nhân viên cầm: xấp giấy kẹp ghim, kẹp hồ sơ có dấu tick xanh, laptop mini, ly cà phê và tờ giấy | 2720x1530, nền trong suốt, một lần vẽ. 4 món cao gần bằng nhau (khoảng 480–525 px), tâm cách đều; kẹp hồ sơ hẹp hơn 3 món kia. Lỗ ghim và lỗ kẹp cũng trong suốt. Tham chiếu: `cs_dan_nhan_vien_nam.png` |
+| `vp_bien_hop.png` | 3 | Biển thông báo Họp giao ban trống: nền navy, khung vàng, kẹp vàng ở giữa mép trên | 2720x1530, nền trong suốt, đạt ngay lần đầu. Bảng 2300x782 (khoảng 2,9:1), từ x = 210 đến 2509, y = 358 đến 1139; lòng bảng trống hoàn toàn. Có 4 ốc vàng ở 4 góc (prompt xin 2). Tham chiếu: `bp_bieu_tuong.png` |
 
 ## Còn thiếu
 Chưa có trong chat Gemini: A2 `dan_nu.png` (prompt có nhưng Gemini không ra ảnh), `o_dan_top.png`, `huong_ten.png`, bộ nút trống không chữ.

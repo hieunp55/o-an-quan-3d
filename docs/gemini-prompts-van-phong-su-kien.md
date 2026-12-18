@@ -18,7 +18,8 @@ Trên ảnh Gemini vừa ra (2720x1530):
 1. Lấy màu nền là trung vị các điểm ở 3 hàng/cột sát mép (thường ra `#FF01FF`).
 2. Alpha theo khoảng cách màu tới nền: dưới 45 là trong suốt, trên 130 là đặc, ở giữa thì mờ dần; chỉ áp cho vùng nền nối liền với mép ảnh (loang từ mép), nên chi tiết bên trong đồ vật không bị đục lỗ.
 3. Bỏ mảng rời nhỏ hơn 0,3% ảnh (dấu sao Gemini ở góc phải dưới, vụn màu).
-4. Gọt viền 2 px và làm mờ 1 px ở mép, giảm sắc hồng (phần R và B vượt G) trên các điểm mờ, để không còn viền hồng.
+4. Cả mảng hồng sen nằm kín bên trong đồ vật (lỗ ghim, lỗ kẹp) cũng tách thành trong suốt.
+5. Gọt viền 2 px và làm mờ 1 px ở mép, giảm sắc hồng (phần R và B vượt G) trên các điểm mờ, để không còn viền hồng.
 
 ---
 
@@ -35,7 +36,7 @@ Gồm 4 huy hiệu tròn viền vàng: cúp điện, deadline, hộp phạt, th�
 
 ## 2. Tài liệu nhân viên cầm: `vp_tai_lieu.png`
 
-Gồm 4 biến thể để nhân viên cầm khi đi: xấp giấy, kẹp hồ sơ, laptop mini, ly cà phê và giấy.
+Gồm 4 biến thể để nhân viên cầm khi đi: xấp giấy, kẹp hồ sơ, laptop mini, ly cà phê và giấy. **Đã vẽ, đạt ngay lần đầu.**
 
 Ảnh tham chiếu:
 - Phong cách và tỉ lệ nhân vật: [cs_dan_nhan_vien_nam.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/cs_dan_nhan_vien_nam.png)
@@ -46,7 +47,7 @@ Gồm 4 biến thể để nhân viên cầm khi đi: xấp giấy, kẹp hồ s
 
 ## 3. Biển thông báo Họp giao ban: `vp_bien_hop.png`
 
-Một tấm bảng trống để mình ghi chữ lên trong game (bảng họp nền xanh navy, khung vàng).
+Một tấm bảng trống để mình ghi chữ lên trong game (bảng họp nền xanh navy, khung vàng). **Đã vẽ, đạt ngay lần đầu.**
 
 Ảnh tham chiếu:
 - Màu sắc, chất liệu: [bp_bieu_tuong.png](https://github.com/hieunp55/o-an-quan-3d/blob/main/public/content/art/bp_bieu_tuong.png)
