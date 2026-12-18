@@ -65,5 +65,15 @@ Prompt trong `docs/gemini-prompts-van-phong-su-kien.md`, vẽ bằng Gemini (Nan
 | `vp_tai_lieu.png` | 2 | 4 đồ nhân viên cầm: xấp giấy kẹp ghim, kẹp hồ sơ có dấu tick xanh, laptop mini, ly cà phê và tờ giấy | 2720x1530, nền trong suốt, một lần vẽ. 4 món cao gần bằng nhau (khoảng 480–525 px), tâm cách đều; kẹp hồ sơ hẹp hơn 3 món kia. Lỗ ghim và lỗ kẹp cũng trong suốt. Tham chiếu: `cs_dan_nhan_vien_nam.png` |
 | `vp_bien_hop.png` | 3 | Biển thông báo Họp giao ban trống: nền navy, khung vàng, kẹp vàng ở giữa mép trên | 2720x1530, nền trong suốt, đạt ngay lần đầu. Bảng 2300x782 (khoảng 2,9:1), từ x = 210 đến 2509, y = 358 đến 1139; lòng bảng trống hoàn toàn. Có 4 ốc vàng ở 4 góc (prompt xin 2). Tham chiếu: `bp_bieu_tuong.png` |
 
+## Logo mới: xưa, nay, vũ trụ
+
+Prompt trong `docs/gemini-prompts-logo-xua-nay-vu-tru.md`, vẽ bằng Gemini (Nano Banana 3, style golden_hour_anime, 2K) ngày 18/12/2026 trên nền hồng sen `#FF00FF`, rồi tách nền thành PNG trong suốt thật. Đã xoá dấu sao Gemini cùng nền.
+
+| File | Mục | Nội dung | Ghi chú |
+|---|---|---|---|
+| `logo_v2.png` | 1 | Logo "Ô ĂN QUAN" vàng bóng, huy hiệu 3D xanh; dưới là đình làng và quân Quan đội mũ vàng, giữa là nhà phố và cao ốc kính, trên là trời đêm với trăng khuyết, hành tinh có vành và vòng sáng vàng | 2048x2048, nền trong suốt, đạt ngay lần đầu. Chữ đúng dấu (mũ trên Ô, dấu á trên Ă). Có cây đa thay cho hàng tre. Tham chiếu: `logo.png`, `quan.png`, `nha_quan.png` |
+| `icon_app_v2.png` | 2 | Biểu tượng vuông bo góc viền vàng, không chữ: quân Quan trước đình làng, nhà phố, cao ốc, trời đêm có trăng và hành tinh | 2048x2048, đạt ngay lần đầu. Hình vuông bo góc chiếm từ x, y = 145 đến 1903; ngoài góc bo trong suốt. Tham chiếu: `logo_v2.png`, `icon_app.png` |
+| `logo_ngang.png` | 3 | Logo ngang: huy hiệu tròn (quân Quan, mái đình, cao ốc, trăng, hành tinh) bên trái, chữ "Ô ĂN QUAN" và huy hiệu 3D bên phải | 2720x1530, nền trong suốt, đạt ngay lần đầu. Phần hình từ x = 263 đến 2455, y = 380 đến 1151 (khoảng 2,8:1). Tham chiếu: `logo_v2.png` |
+
 ## Còn thiếu
 Chưa có trong chat Gemini: A2 `dan_nu.png` (prompt có nhưng Gemini không ra ảnh), `o_dan_top.png`, `huong_ten.png`, bộ nút trống không chữ.
