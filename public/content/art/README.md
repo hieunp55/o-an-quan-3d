@@ -42,5 +42,18 @@ Prompt trong `docs/gemini-prompts-nen-man-tai.md`, vẽ bằng Gemini ngày 18/1
 | `load_bg_biet_phu.png` | 2c | Biệt thự ven hồ ngày nay | 3061x1312, vẽ lại lần 2. Dải giữa chỉ có mặt hồ và sân đá kem, đạt yêu cầu thoáng |
 | `load_bg_cong_so.png` | 2d | Phố văn phòng, thành phố hiện đại | 3061x1312, vẽ lại lần 3. Dải giữa chỉ có bầu trời và quảng trường đá xám, toà nhà dồn sát hai mép |
 
+## Biệt phủ: hoạt ảnh và gameplay
+
+Prompt trong `docs/gemini-prompts-biet-phu-hoat-anh.md`, vẽ bằng Gemini (Nano Banana 3, 16:9, 2K) ngày 18/12/2026, prompt chép nguyên văn kèm ảnh tham chiếu ghi trong tài liệu. Cả 6 ảnh đạt ngay lần vẽ đầu, đúng 2720x1530, nền trắng, không chữ. Góc phải dưới gần như trắng hẳn, dấu sao Gemini nếu còn thì rất mờ.
+
+| File | Mục | Nội dung | Ghi chú |
+|---|---|---|---|
+| `bp_xe_golf_do.png` | 1 | Xe golf thân kem, sọc và mái đỏ, chủ nhà áo gi-lê kem cầm lái | Bảng 3 góc (trước, hông quay phải, sau), bánh xe cùng một đường. Tham chiếu: `bp_dan_quan_gia.png`, `bp_ban.png` |
+| `bp_xe_golf_xanh.png` | 2 | Xe golf như bản đỏ, sọc và mái xanh, chủ nhà quàng khăn xanh | Vẽ lại từ `bp_xe_golf_do.png`, giữ nguyên tư thế và bố cục |
+| `bp_chu_nha_do.png` | 3 | Chủ nhà khoảng 50 tuổi, vest kem, gi-lê và khăn túi ngực đỏ, ghim vàng | Bảng 3 góc, chân cùng một đường. Gi-lê đỏ hơi sẫm. Tham chiếu: `bp_dan_quan_gia.png`, `bp_quan.png` |
+| `bp_chu_nha_xanh.png` | 4 | Chủ nhà như bản đỏ, gi-lê và khăn túi ngực xanh | Vẽ lại từ `bp_chu_nha_do.png` |
+| `fx_lap_lanh_vang.png` | 5 | 4 hiệu ứng vàng: sao 4 cánh, cụm 5 ngôi sao, vòng lấp lánh, mấy đồng xu | 4 món chung một tấm chưa cắt. Tham chiếu phong cách: `dan_nam.png` |
+| `bp_bieu_tuong.png` | 6 | 4 huy hiệu tròn viền kem, chỉ vàng: bể bơi, vườn hoa, nhà kính, két sắt | 4 món chung một tấm chưa cắt. Mặt số két sắt chỉ có vạch, không số |
+
 ## Còn thiếu
 Chưa có trong chat Gemini: A2 `dan_nu.png` (prompt có nhưng Gemini không ra ảnh), `o_dan_top.png`, `huong_ten.png`, bộ nút trống không chữ.
