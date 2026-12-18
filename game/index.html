@@ -41,6 +41,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 
 .ov{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(#0000,#0007),#0004;backdrop-filter:blur(3px)}
 .ov.hide{display:none}
+.ov.scr{z-index:25;background:radial-gradient(#0000,#000a),#0008}
+.scr .card{width:min(94%,calc(760px*var(--u)));display:flex;flex-direction:column;gap:calc(6px*var(--u));text-align:left}
+.scr h2{margin:0 0 4px;text-align:center;font-size:calc(22px*var(--u)*1.1);color:var(--gold)}
+.scr .scrBody{overflow:auto;display:flex;flex-direction:column;gap:2px}
+.scr .grp{margin:8px 0 0;padding-bottom:2px;border-bottom:1px solid #f3c96966;color:var(--gold);font-weight:800;font-size:calc(13px*var(--u)*1.1)}#app.short .scr .grp{margin-top:4px;font-size:11px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(8px*var(--u));overflow:auto}
+.steps figure{margin:0;text-align:center}
+.steps img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:calc(8px*var(--u));border:2px solid #f3c96988;display:block}
+.steps figcaption{font-size:calc(12.5px*var(--u)*1.1);line-height:1.3;margin-top:4px}
+#app.short .scr h2{font-size:16px;margin:0}#app.short .scr .card{padding:8px 14px}#app.short .steps{grid-template-columns:repeat(5,1fr)}#app.short .steps figcaption{font-size:10.5px}
 .card{width:min(94%,calc(460px*var(--u)*1.25));padding:calc(14px*var(--u)) calc(20px*var(--u));text-align:center;max-height:96%;overflow:auto}
 .card img.logo{width:min(60%,calc(260px*var(--u)*1.2),22vh);margin:-6px auto 0;display:block;filter:drop-shadow(0 4px 8px #0008)}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:calc(8px*var(--u)) 0;font-weight:600;font-size:calc(15px*var(--u)*1.1);text-align:left}
@@ -49,7 +59,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 .chips button.on{background:linear-gradient(#c8372a,#8e1c12);border-color:var(--gold);color:#fff3d6}
 .chips button:disabled{opacity:.45;cursor:default}
 .lbl{font-weight:800;font-size:calc(15px*var(--u)*1.1);text-align:left;margin:calc(6px*var(--u)) 0 calc(4px*var(--u))}
-.chips.cards{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:calc(8px*var(--u));width:100%;padding:2px 2px 6px;touch-action:none;scrollbar-width:none}
+.chips.cards{position:relative;display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:calc(8px*var(--u));width:100%;padding:2px 2px 6px;touch-action:none;scrollbar-width:none}
 .chips.cards::-webkit-scrollbar{display:none}
 .thbar{position:relative;height:4px;border-radius:99px;background:#ffffff1f;margin:2px 2px 0}.thbar i{position:absolute;top:0;bottom:0;left:0;will-change:transform;border-radius:99px;background:var(--gold);box-shadow:0 0 6px #f3c96988}
 .chips.cards button{flex:0 0 calc(168px*var(--u)*1.1);scroll-snap-align:start}
@@ -125,16 +135,21 @@ button.b:active{transform:scale(.98)}
  <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="0"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
  <button class="b" id="start" data-i="play"></button>
  <button class="b sec" id="resume" data-i="resume" style="display:none"></button>
- <div class="moreRow"><details class="more"><summary data-i="sec_set"></summary>
+ <div class="moreRow"><button class="b sec" id="openSet" data-i="sec_set"></button><button class="b sec" id="openHow" data-i="sec_how"></button></div>
+</div></div>
+<div class="ov hide scr" id="setScr"><div class="card pill"><h2 data-i="sec_set"></h2><div class="scrBody">
  <div class="row" id="rowBg"><span data-i="bg"></span><div class="chips" id="bg" data-v="lang"><button data-v="lang" data-i="bg_lang"></button><button data-v="cho" data-i="bg_cho"></button><button data-v="bt" data-i="bg_bt" style="display:none"></button><button data-v="pho" data-i="bg_pho" style="display:none"></button><button data-v="vpn" data-i="bg_vpn" style="display:none"></button><button data-v="go" data-i="bg_go"></button><button data-v="chieu" data-i="bg_chieu"></button></div></div>
+ <div class="grp" data-i="g_rules"></div>
  <div class="row"><span data-i="first"></span><div class="chips" id="first" data-v="0"><button data-v="0" data-i="f0"></button><button data-v="1" data-i="f1"></button></div></div>
  <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
  <div class="row"><span data-i="skill"></span><div class="chips" id="skill" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
+ <div class="grp" data-i="g_snd"></div>
  <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button><button data-v="4" data-i="s4"></button></div></div>
+ <div class="grp" data-i="g_lang"></div>
  <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
- </details>
- <details class="more"><summary data-i="sec_how"></summary><div class="small" id="howto"></div></details></div>
-</div></div>
+</div><button class="b" id="setBack" data-i="back"></button></div></div>
+<div class="ov hide scr" id="howScr"><div class="card pill"><h2 data-i="sec_how"></h2><div class="steps"><figure><img src="assets/howto_1.webp" alt=""><figcaption data-i="how1"></figcaption></figure><figure><img src="assets/howto_2.webp" alt=""><figcaption data-i="how2"></figcaption></figure><figure><img src="assets/howto_3.webp" alt=""><figcaption data-i="how3"></figcaption></figure><figure><img src="assets/howto_4.webp" alt=""><figcaption data-i="how4"></figcaption></figure><figure><img src="assets/howto_5.webp" alt=""><figcaption data-i="how5"></figcaption></figure></div><div class="small" data-i="howRule"></div><button class="b" id="howTry" data-i="tutTry"></button><button class="b sec" id="howBack" data-i="back"></button></div></div>
+<div class="ov hide scr" id="tutEnd"><div class="card pill" style="text-align:center;max-width:calc(440px*var(--u)*1.25)"><h2 data-i="tutDoneT"></h2><div class="small" style="text-align:center" data-i="tutDoneS"></div><button class="b" id="tutReal" data-i="tutReal"></button><button class="b sec" id="tutAgain" data-i="tutAgain"></button></div></div>
 <div class="ov hide" id="end"><div class="card pill endcard"><img id="resImg" src="assets/quan.webp" alt=""><div id="res"></div><div id="resSub"></div><button class="b" id="again" data-i="again"></button></div></div>
 </div>
 
@@ -151,7 +166,7 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',t_office3:'Tầng thượng',skill:'Thẻ kỹ năng (Công sở, Văn phòng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'',soon:'sắp có',sec_set:'⚙ Tùy chỉnh',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',t_office3:'Tầng thượng',skill:'Thẻ kỹ năng (Công sở, Văn phòng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'',soon:'sắp có',sec_set:'⚙ Tùy chỉnh',back:'Xong',g_rules:'Luật chơi',g_snd:'Âm thanh',g_lang:'Ngôn ngữ',tutTry:'🎮 Chơi thử một nước',tut1:'Bấm vào ô đang sáng ở hàng dưới',tut2:'Bấm mũi tên PHẢI để rải quân',tutArrow:'Hãy bấm mũi tên PHẢI ở bên cạnh ô',tut3:'Rải xong, ô kế tiếp trống nên bạn ăn luôn ô liền sau: +5 dân!',tutDoneT:'Giỏi lắm!',tutDoneS:'Bạn đã biết rải quân và ăn quân. Chơi thật nhé?',tutReal:'Vào chơi thật',tutAgain:'Chơi thử lại',how1:'Bấm vào một ô nhà phía dưới có quân',how2:'Bấm mũi tên trái hoặc phải để rải quân',how3:'Rải xong, ô kế tiếp trống thì ăn ô liền sau nó',how4:'Hết cả hai quan là kết thúc. Dân 1 điểm, quan 10 điểm',how5:'Công sở: 3 thẻ dùng 1 lần, bấm thẻ ở góc',howRule:'Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Quan non (dưới 5 dân) chưa ăn được nếu bật luật quan non.',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
 bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',bg_bt:'Biệt thự ven hồ',bg_pho:'Phố trung tâm',bg_vpn:'Tầng văn phòng',bg_go:'Bàn gỗ',bg_chieu:'Chiếu tre',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
@@ -161,7 +176,7 @@ pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân$
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:(n,p)=>`Lượt ${n}: bấm vào ô số ${p?'XANH ở hàng trên':'ĐỎ ở hàng dưới'}`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',t_office3:'Rooftop office',skill:'Skill cards (Office themes)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'',soon:'coming soon',sec_set:'⚙ Settings',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',t_office3:'Rooftop office',skill:'Skill cards (Office themes)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'',soon:'coming soon',sec_set:'⚙ Settings',back:'Done',g_rules:'Rules',g_snd:'Sound',g_lang:'Language',tutTry:'🎮 Try one move',tut1:'Tap the glowing house in the bottom row',tut2:'Tap the RIGHT arrow to sow',tutArrow:'Please tap the RIGHT arrow next to the house',tut3:'The next square is empty, so you capture the one after it: +5 peasants!',tutDoneT:'Well done!',tutDoneS:'You know how to sow and capture. Play for real?',tutReal:'Play for real',tutAgain:'Try again',how1:'Tap one of your houses (bottom row) that has pieces',how2:'Tap the left or right arrow to sow',how3:'After the last piece, an empty next square captures the one after it',how4:'The game ends when both mandarins are taken. Peasant 1 pt, mandarin 10 pts',how5:'Office themes: 3 one-use cards, tap one in the corner',howRule:'With no pieces left, spend 5 captured peasants (borrow if short). A young mandarin (under 5 peasants) cannot be captured if that rule is on.',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
 bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',bg_bt:'Lakeside villas',bg_pho:'City square',bg_vpn:'Office floor',bg_go:'Wooden table',bg_chieu:'Bamboo mat',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
@@ -175,13 +190,13 @@ let lang=(localStorage.oaqLang)||'vi';try{if(!localStorage.oaqLang&&!/^vi/.test(
 const t=(k,...a)=>{const v=(I18[lang][k]??I18.vi[k]);return typeof v==='function'?v(...a):v};
 function setChip(id,v){const c=$(id);c.dataset.v=v;[...c.children].forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)))}
 function applyLang(){document.documentElement.lang=lang;setChip('lang',lang);if(typeof applyMode==='function'&&typeof MODE!=='undefined')applyMode();
- document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});$('howto').innerHTML=t('howto');updScore();
+ document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});updScore();
  if(typeof G!=='undefined'&&G&&!busyMsg)msg(humanResolve?t('yourTurn'):'')}
 document.querySelectorAll('.chips').forEach(c=>{setChip(c.id,c.dataset.v);c.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setChip(c.id,b.dataset.v);
  if(c.id==='lang'){lang=b.dataset.v;try{localStorage.oaqLang=lang}catch(_){}applyLang()}
  if(c.id==='snd'){try{localStorage.oaqSnd=b.dataset.v}catch(_){}OAQSnd.setPack(+b.dataset.v,true);updSnd()}
  if(c.id==='mode')applyMode();
- if(c.id==='theme')applyTheme(b.dataset.v);
+ if(c.id==='theme'){applyTheme(b.dataset.v);centerTheme(true)}
  if(c.id==='bg'){try{localStorage[bgKey()]=b.dataset.v}catch(_){}applyBg()}
  if(c.id!=='snd')OAQSnd.sfx('click')}});
 const pname=p=>MODE===2?t(p?'p2':'p1'):t(p?'cpu':'you');
@@ -568,7 +583,8 @@ function pickAt(cx,cy){[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ra
  const P=cells3.map(c=>{const v=new THREE.Vector3(c.x,0,c.z).project(camera);return[(v.x+1)/2*AW,(1-v.y)/2*AH]});
  const sp=Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]);let bi=null,bd=sp;
  P.forEach((p,i)=>{const d=Math.hypot(cx-p[0],(cy-p[1])*0.5);if(d<bd){bd=d;bi=i}});return bi}
-const canPick=i=>i!==null&&humanResolve&&!skBusy&&own(turnNow).includes(i)&&G.cells[i].d>0&&(cardMode==='dc'||movesOf(G,turnNow).some(m=>m[0]===i));
+let TUT=0;
+const canPick=i=>TUT?(i===9&&!!humanResolve):i!==null&&humanResolve&&!skBusy&&own(turnNow).includes(i)&&G.cells[i].d>0&&(cardMode==='dc'||movesOf(G,turnNow).some(m=>m[0]===i));
 const canTarget=i=>cardMode==='np'?(i!==null&&humanResolve&&own(1-turnNow).includes(i)&&G.cells[i].d>0):canPick(i);
 const ptrs=new Map();const sph=new THREE.Spherical(),off=new THREE.Vector3();
 function rotateBy(dx,dy){if(IMG()){{const P=MHP[THEME]||{};if(P.full&&!P.sep)return} // cảnh hiện đại cố định, không nghiêng (người dùng 18/12)
@@ -582,7 +598,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const l=ptrs.get(e.pointe
  ptrs.set(e.pointerId,[e.clientX,e.clientY])});
 renderer.domElement.addEventListener('pointermove',e=>{if(!humanResolve||selected!==null)return;const i=pickAt(e.clientX,e.clientY);
  renderer.domElement.style.cursor=canTarget(i)?'pointer':'default';
- if(canTarget(i)){const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=0.55}else selPlane.material.opacity=0});
+ if(canTarget(i)){const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=0.55}else selPlane.material.opacity=TUT?0.9:0});
 renderer.domElement.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);
  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!humanResolve)return;
  const ad=arrowAt(e.clientX,e.clientY);if(ad!==null){go(ad);return}
@@ -593,22 +609,44 @@ function showArrows(i){const c=cells3[i];for(const a of arrows){a.visible=true;a
 function hideArrows(){for(const a of arrows)a.visible=false}
 function arrowAt(cx,cy){if(!arrows[0].visible)return null;[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
  const h=ray.intersectObjects(arrows,true)[0];return h?h.object.userData.dir:null}
-function select(i){OAQSnd.unlock();OAQSnd.sfx('click');selected=i;const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=1;showArrows(i);if(cardMode!=='dc')msg(t('pickDir'))}
+function select(i){OAQSnd.unlock();OAQSnd.sfx('click');selected=i;const c=cells3[i];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=1;showArrows(i);if(cardMode!=='dc')msg(TUT?t('tut2'):t('pickDir'))}
 function go(dir){if(selected===null||!humanResolve||skBusy)return;const i=selected;if(turnNow===1)dir=-dir;
+ if(TUT&&(i!==9||dir!==1)){msg(t('tutArrow'));return}
  if(cardMode==='dc'){const n=(i+dir+12)%12;if(isQ(n)){msg(t('sk_dc_bad'));return}selected=null;selPlane.material.opacity=0;hideArrows();cardMode=null;doTransfer(turnNow,i,n);return}
  selected=null;selPlane.material.opacity=0;
  hideArrows();const r=humanResolve;humanResolve=null;r([i,dir])}
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 /* ================= menu ================= */
 function startGame(){
- sessionId++;humanResolve=null;selected=null;cardMode=null;skBusy=false;hideArrows();tryLandscape();showHint();selPlane.material.opacity=0;
+ TUT=0;$('tutEnd').classList.add('hide');sessionId++;humanResolve=null;selected=null;cardMode=null;skBusy=false;hideArrows();tryLandscape();showHint();selPlane.material.opacity=0;
  fxList.forEach(f=>world.remove(f.s));fxList=[];
  applyMode();DIFF=+$('diff').dataset.v;OAQSnd.unlock();OAQSnd.startMusic();G=newState();rng=12345;refreshAll();
  $('menu').classList.add('hide');$('end').classList.add('hide');$('resume').style.display='';
  loop(sessionId,+$('first').dataset.v)}
+/* chơi thử: một nước đi có hướng dẫn, ăn được 5 dân */
+function startTutorial(){
+ sessionId++;humanResolve=null;selected=null;cardMode=null;skBusy=false;hideArrows();tryLandscape();showHint();
+ fxList.forEach(f=>world.remove(f.s));fxList=[];
+ setChip('mode',1);applyMode();OAQSnd.unlock();OAQSnd.startMusic();G=newState();G.sk=false;G.cells[9].d=3;G.cells[1].d=0;rng=12345;TUT=1;refreshAll();
+ for(const id of['menu','setScr','howScr','tutEnd','end'])$(id).classList.add('hide');$('resume').style.display='';
+ tutRun(sessionId)}
+async function tutRun(sid){
+ turnNow=0;updScore();msg(t('tut1'));const c=cells3[9];selPlane.position.set(c.x,0.02,c.z);selPlane.scale.setScalar(c.k);selPlane.material.opacity=0.9;
+ const mv=await new Promise(r=>{humanResolve=r});if(sid!==sessionId)return;
+ await play(0,mv[0],mv[1],sid);if(sid!==sessionId)return;
+ msg(t('tut3'));await sleep(2200);if(sid!==sessionId)return;TUT=0;msg('');$('tutEnd').classList.remove('hide')}
+$('howTry').onclick=startTutorial;$('tutAgain').onclick=startTutorial;$('tutReal').onclick=startGame;
+// đóng các màn phụ: bấm ra ngoài hoặc phím Esc
+for(const id of['setScr','howScr'])$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).classList.add('hide')});
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['howScr','setScr'])if(!$(id).classList.contains('hide')){$(id).classList.add('hide');break}});
+// cuộn thẻ bối cảnh đang chọn ra giữa
+function centerTheme(smooth){const c=$('theme'),b=c.querySelector('button.on');if(!b||!c.clientWidth)return;const x=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2;
+ if(smooth&&c.scrollTo)c.scrollTo({left:x,behavior:'smooth'});else c.scrollLeft=x}
 $('start').onclick=startGame;$('again').onclick=startGame;
 $('resume').onclick=()=>$('menu').classList.add('hide');
-$('menuBtn').onclick=()=>$('menu').classList.remove('hide');
+$('menuBtn').onclick=()=>{$('menu').classList.remove('hide');centerTheme(false)};
+$('openSet').onclick=()=>{OAQSnd.sfx('click');$('setScr').classList.remove('hide')};$('setBack').onclick=()=>{OAQSnd.sfx('click');$('setScr').classList.add('hide')};
+$('openHow').onclick=()=>{OAQSnd.sfx('click');$('howScr').classList.remove('hide')};$('howBack').onclick=()=>{OAQSnd.sfx('click');$('howScr').classList.add('hide')};
 function showHint(){if(!ROT)return;const h=$('hint');h.textContent=t('hint');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,5000)}
 function tryLandscape(){try{const el=document.documentElement;const p=el.requestFullscreen?el.requestFullscreen():null;
  const lock=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});
@@ -631,6 +669,6 @@ function tryLandscape(){try{const el=document.documentElement;const p=el.request
  try{await loadAll()}catch(e){$('load').textContent='Lỗi tải ảnh: '+e;return}
  fitCamera();G=newState();buildWorld();refreshAll();{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}applyTheme(['village','mh1','mh2','mh3'].includes(th)?th:'mh3');THEME_SAVED=th}{const l=$('load');l.classList.add('done');setTimeout(()=>l.remove(),600)}
  renderer.setAnimationLoop(now=>{tick(now);controls.update();renderer.render(scene,camera)});
- window.__ready=true;
+ window.__ready=true;setTimeout(()=>centerTheme(false),60);
 })();
 </script></body></html>
