@@ -118,6 +118,10 @@ button.b:active{transform:scale(.98)}
 #load .lbar i{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,#f3c969,#ffe9a6,#f3c969);box-shadow:0 0 12px #f3c969aa;transition:width .25s}
 #load .lp{font-weight:600;font-size:min(3vmin,15px);opacity:.85}
 #res{font-size:calc(26px*var(--u)*1.1);font-weight:800;margin:10px 0}
+
+#rbB{text-align:left;font-size:calc(14px*var(--u)*1.1);line-height:1.45;display:flex;flex-direction:column;gap:calc(7px*var(--u))}
+#rbB p{margin:0;display:flex;gap:calc(8px*var(--u));align-items:flex-start}#rbB p img{width:calc(34px*var(--u)*1.2);height:calc(34px*var(--u)*1.2);flex:none}#rbB p i{font-style:normal;font-size:calc(24px*var(--u));flex:none;width:calc(34px*var(--u)*1.2);text-align:center}
+#rbOk{margin-top:calc(8px*var(--u));align-self:center}#app.short #rbB{font-size:11.5px;gap:3px}#app.short #rbB p img{width:26px;height:26px}
 </style></head><body>
 <div id="app">
 <div id="load"><div class="lw"><img src="assets/logo.webp" alt="Ô ĂN QUAN"><div class="t3">3D</div><div class="lbar"><i id="lbar"></i></div><div class="lp"><span id="lmsg">Đang chuẩn bị bàn cờ…</span> <span id="pc">0%</span></div></div></div>
@@ -126,7 +130,8 @@ button.b:active{transform:scale(.98)}
 <div class="panel" id="p1"></div><div class="panel" id="p0"></div>
 <div class="skb" id="sk1" style="display:none"></div><div class="skb" id="sk0" style="display:none"></div>
 
-<div id="topR"><button id="sndBtn" class="pill">🔊</button><button id="menuBtn" class="pill" data-i="menu"></button></div>
+<div id="topR"><button id="helpBtn" class="pill" aria-label="?">?</button><button id="sndBtn" class="pill">🔊</button><button id="menuBtn" class="pill" data-i="menu"></button></div>
+<div class="ov hide scr" id="ruleBox"><div class="card pill"><h2 id="rbT"></h2><div id="rbB"></div><button class="b" id="rbOk"></button></div></div>
 <div class="ov" id="menu"><div class="card pill">
  <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
  <div class="lbl" data-i="theme"></div>
@@ -646,7 +651,25 @@ function startGame(){
  fxList.forEach(f=>world.remove(f.s));fxList=[];
  applyMode();DIFF=+$('diff').dataset.v;OAQSnd.unlock();OAQSnd.startMusic();G=newState();rng=12345;refreshAll();
  $('menu').classList.add('hide');$('end').classList.add('hide');$('resume').style.display='';
- loop(sessionId,+$('first').dataset.v)}
+ loop(sessionId,+$('first').dataset.v);firstRules()}
+
+/* ===== hướng dẫn trong ván: tự hiện lần đầu mỗi bối cảnh, nút ? mở lại ===== */
+const RB={vi:{t:'Cách chơi',ok:'Đã hiểu, chơi thôi!',
+ base:'Bấm một nhà của bạn có người, rồi bấm mũi tên chọn hướng: người được rải lần lượt vào các nhà kế tiếp. Rải xong, nếu nhà kế tiếp trống mà nhà sau đó có người thì bạn ăn nhà đó. Ăn Quan được 10 điểm, mỗi người dân 1 điểm.',
+ villa:[['ket','Két sắt: nút ở góc dưới bàn, dùng 1 lần mỗi ván. Bấm nút rồi bấm một nhà của bạn để khoá: đối thủ không ăn được nhà đó trong 2 lượt của họ. Nhà bị khoá có huy hiệu két sắt.'],['hoboi','Tài sản: nhà có huy hiệu hồ bơi, vườn hoặc nhà kính. Ai ăn được nhà đó thì được thưởng thêm +2 điểm.'],['cart','Quân đi bộ hoặc đi xe golf giữa các nhà; ăn quan thì chủ nhà của phe bạn xuất hiện cùng lấp lánh vàng.']],
+ office:[['⏰','Tăng ca: đi thêm một lượt ngay sau lượt này.'],['🏖','Nghỉ phép: cho một nhà của đối thủ nghỉ, họ không bốc được nhà đó ở lượt tới.'],['🔁','Điều chuyển: chuyển 1 người sang nhà bên cạnh rồi đi như thường. Mỗi thẻ dùng 1 lần mỗi ván.']]},
+ en:{t:'How to play',ok:'Got it, let\'s play!',
+ base:'Tap one of your houses that has people, then tap an arrow to choose a direction: people are dropped one by one into the next houses. When you finish, if the next house is empty and the one after has people, you capture it. A Mandarin is worth 10 points, each person 1 point.',
+ villa:[['ket','Safe: the button at the bottom corner, once per game. Tap it, then tap one of your houses to lock it: the opponent cannot capture it for 2 of their turns. A locked house shows a safe badge.'],['hoboi','Assets: houses with a pool, garden or greenhouse badge give +2 bonus points to whoever captures them.'],['cart','People walk or ride golf carts between houses; when you capture, your house owner appears in gold sparkles.']],
+ office:[['⏰','Overtime: take an extra turn right after this one.'],['🏖','Day off: make one opponent house rest, they cannot pick it next turn.'],['🔁','Transfer: move 1 person to the neighbouring house, then move as usual. Each card once per game.']]}};
+const RB_IC={ket:'bpic_ket',hoboi:'bpic_hoboi',cart:'bp_xe_golf_do'};
+function ruleHTML(){const r=RB[lang]||RB.vi;let h=`<p><i>🎯</i><span>${r.base}</span></p>`;
+ const L=THEME==='villa'?r.villa:['office','office2','office3'].includes(THEME)?r.office:[];
+ for(const [ic,tx] of L)h+=`<p>${RB_IC[ic]?`<img src="assets/${RB_IC[ic]}.webp" alt="">`:`<i>${ic}</i>`}<span>${tx}</span></p>`;return h}
+function showRules(){const r=RB[lang]||RB.vi;$('rbT').textContent=r.t;$('rbB').innerHTML=ruleHTML();$('rbOk').textContent=r.ok;$('ruleBox').classList.remove('hide')}
+$('helpBtn').onclick=()=>{OAQSnd.sfx('click');showRules()};$('rbOk').onclick=()=>{OAQSnd.sfx('click');$('ruleBox').classList.add('hide')};
+$('ruleBox').addEventListener('click',e=>{if(e.target===$('ruleBox'))$('ruleBox').classList.add('hide')});
+function firstRules(){try{const k='oaqHelp_'+THEME;if(localStorage[k])return;localStorage[k]=1}catch(_){}setTimeout(showRules,400)}
 /* chơi thử: một nước đi có hướng dẫn, ăn được 5 dân */
 function startTutorial(){
  sessionId++;humanResolve=null;selected=null;cardMode=null;skBusy=false;hideArrows();tryLandscape();showHint();
@@ -662,7 +685,7 @@ async function tutRun(sid){
 $('howTry').onclick=startTutorial;$('tutAgain').onclick=startTutorial;$('tutReal').onclick=startGame;
 // đóng các màn phụ: bấm ra ngoài hoặc phím Esc
 for(const id of['setScr','howScr'])$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).classList.add('hide')});
-addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['howScr','setScr'])if(!$(id).classList.contains('hide')){$(id).classList.add('hide');break}});
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['ruleBox','howScr','setScr'])if(!$(id).classList.contains('hide')){$(id).classList.add('hide');break}});
 // cuộn thẻ bối cảnh đang chọn ra giữa
 function centerTheme(smooth){const c=$('theme'),b=c.querySelector('button.on');if(!b||!c.clientWidth)return;const x=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2;
  if(smooth&&c.scrollTo)c.scrollTo({left:x,behavior:'smooth'});else c.scrollLeft=x}
