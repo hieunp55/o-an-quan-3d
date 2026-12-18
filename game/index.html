@@ -593,9 +593,13 @@ const cpos=i=>[cells3[i].x,cells3[i].z+(cells3[i].oz||0)];
 async function play(p,start,dir,sid){
  const who=pname(p),OFW=!!G.of&&!TUT;let origin=0,orN=0,pend=[],pendO=-1,orLeft=0;if(OFW&&!TEX.doc_tex)mkDocTex();
  const flush=async()=>{const a=pend;pend=[];await Promise.all(a)};
- const door=i=>{const c=cells3[i];if(isQ(i))return cpos(i);const mid=(cells3[1].z+cells3[7].z)/2;return[c.x,c.z+(mid-c.z)*0.78]};
+ const midZ=()=>(cells3[1].z+cells3[7].z)/2;
+ const door=i=>{const c=cells3[i];if(isQ(i))return cpos(i);return[c.x,c.z+(midZ()-c.z)*0.86]};
+ const lane=(i,off)=>{const c=cells3[i];return isQ(i)?cpos(i):[c.x,midZ()+off]};
  const walk=async(j,target)=>{const c0=cells3[origin],sp=c0.people.pop();if(sp)c0.g.remove(sp);setLabel(c0.lab,--orLeft>0?String(orLeft):'');
-  const pts=[cpos(origin),door(origin)];let idx=origin;for(let q=0;q<=j;q++){idx=(idx+dir+12)%12;pts.push(door(idx))}pts.push(cpos(idx));
+  const off=((j%3)-1)*0.16*(cells3[1].k||1),pts=[cpos(origin),door(origin)];if(!isQ(origin))pts.push(lane(origin,off));let idx=origin;
+  for(let q=0;q<=j;q++){idx=(idx+dir+12)%12;if(q<j||isQ(idx))pts.push(lane(idx,off))}
+  if(!isQ(idx)){pts.push(lane(idx,off),door(idx),cpos(idx))}
   let L=0;for(let q=0;q<pts.length-1;q++)L+=Math.hypot(pts[q+1][0]-pts[q][0],pts[q+1][1]-pts[q][1]);
   const T=Math.min(1700,650+j*110),nm=danSet()[(Math.random()*6)|0];
   for(let q=0;q<pts.length-1;q++){const dd=Math.hypot(pts[q+1][0]-pts[q][0],pts[q+1][1]-pts[q][1]);if(dd<0.01)continue;await fly(pts[q],pts[q+1],nm,cells3[idx].k*PKF(),undefined,{walk:1,doc:1,bob:0.05*cells3[idx].k,dur:Math.max(60,T*dd/L)});if(sid!==sessionId)return}
