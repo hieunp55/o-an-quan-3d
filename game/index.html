@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<title>Ô ăn quan 3D – Làng quê</title>
+<title>Ô ăn quan 3D</title>
 <meta name="claude:search" content="Game Ô ăn quan (mancala Việt Nam) 3D bằng three.js, theme làng quê. Quân là nhân vật chibi bằng đất nặn, ô là sân gạch đỏ, ô quan là đình làng. Chơi với máy ba mức độ, bật tắt luật quan non, đổi ngôn ngữ Việt hoặc Anh.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 .panel{position:absolute;z-index:4;width:calc(214px*var(--u));height:calc(160px*var(--u));background:url(assets/khung_diem.webp) center/100% 100% no-repeat,linear-gradient(#f3e2b8,#f3e2b8) center 60%/80% 62% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a1d0c;text-shadow:0 1px 0 #fff8;line-height:1.1;padding:calc(26px*var(--u)) calc(16px*var(--u)) calc(14px*var(--u))}
 .panel b.n{font-size:calc(15px*var(--u));letter-spacing:.3px;color:#fff;padding:0 calc(8px*var(--u));border-radius:calc(9px*var(--u));text-shadow:none;white-space:nowrap}
 .panel b.n small{font-weight:600;font-size:calc(11px*var(--u));opacity:.9}
-#p0 b.n{background:#1f5fa8}#p1 b.n{background:#b0281c}
+#p0 b.n{background:#b0281c}#p1 b.n{background:#1f5fa8}
 .panel .pt{font-size:calc(36px*var(--u));font-weight:900;color:#8a1a10;line-height:1}.panel .pt span{font-size:calc(14px*var(--u));font-weight:800;color:#6a3414;margin-left:calc(4px*var(--u))}
 .panel .cnt{display:flex;gap:calc(6px*var(--u));margin-top:calc(4px*var(--u))}
 .panel .cnt span{display:flex;align-items:center;gap:calc(3px*var(--u));background:#fff7de;border:calc(2px*var(--u)) solid #b5813f;border-radius:calc(12px*var(--u));padding:0 calc(8px*var(--u)) 0 calc(3px*var(--u));font-size:calc(19px*var(--u));font-weight:900;color:#3a1d0c;text-shadow:none}
@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 .panel .cnt img{height:calc(26px*var(--u));width:auto}
 #p1{left:calc(8px*var(--u));top:calc(8px*var(--u))}#p0{left:calc(8px*var(--u));bottom:calc(8px*var(--u))}
 .panel.act{filter:drop-shadow(0 0 10px #ffd54a)}
-#menuBtn{position:absolute;top:calc(8px*var(--u));right:calc(8px*var(--u));z-index:6;padding:calc(7px*var(--u)) calc(14px*var(--u));font:700 calc(16px*var(--u)) "Be Vietnam Pro",sans-serif;cursor:pointer}
+
 .ov{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(#0000,#0007),#0004;backdrop-filter:blur(3px)}
 .ov.hide{display:none}
 .card{width:min(94%,calc(460px*var(--u)*1.25));padding:calc(14px*var(--u)) calc(20px*var(--u));text-align:center;max-height:96%;overflow:auto}
@@ -45,22 +45,30 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 .chips button.on{background:linear-gradient(#c8372a,#8e1c12);border-color:var(--gold);color:#fff3d6}
 .chips button:disabled{opacity:.45;cursor:default}
 .lbl{font-weight:800;font-size:calc(15px*var(--u)*1.1);text-align:left;margin:calc(6px*var(--u)) 0 calc(4px*var(--u))}
-.chips.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(7px*var(--u));width:100%}
+.chips.cards{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:calc(8px*var(--u));width:100%;padding:2px 2px 6px;scroll-snap-type:x proximity;touch-action:none;scrollbar-width:thin;scrollbar-color:#f3c96988 #0000}
+.chips.cards button{flex:0 0 calc(168px*var(--u)*1.1);scroll-snap-align:start}
+.cards i:empty{display:none}
+.moreRow{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u));margin-top:calc(8px*var(--u))}
+.moreRow details[open]{grid-column:1/-1;order:-1}
+details.more summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:max(42px,calc(44px*var(--u)));padding:4px 10px;border:2px solid #f3c96988;border-radius:12px;background:#3a1d0c;color:var(--gold);font-size:max(15px,calc(15px*var(--u)*1.1))!important;text-align:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary{background:linear-gradient(#c8372a,#8e1c12);color:#fff3d6;border-color:var(--gold);margin-bottom:6px}
 .chips.cards button{padding:calc(4px*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(2px*var(--u));line-height:1.15}
 .cards img,.cards .ph{width:100%;aspect-ratio:20/9;object-fit:cover;border-radius:calc(7px*var(--u));display:block}
 .cards .ph{background:linear-gradient(135deg,#6a4426,#2a160a);display:flex;align-items:center;justify-content:center;font-size:calc(26px*var(--u))}
 .cards span{font-size:calc(13.5px*var(--u))}.cards i{font-style:normal;font-size:calc(10.5px*var(--u));font-weight:600;opacity:.85}
 .chips.cards button:disabled{opacity:.7}.cards button:disabled i{color:var(--gold)}
-details.more{text-align:left;margin-top:calc(8px*var(--u));border-top:1px solid #f3c96944;padding-top:calc(6px*var(--u))}
-details.more summary{cursor:pointer;font-weight:700;font-size:calc(14px*var(--u)*1.1);color:var(--gold);padding:calc(3px*var(--u)) 0}
+details.more{text-align:left;margin:0;border:0;padding:0}
+details.more summary{cursor:pointer}
 button.b{font:700 calc(15px*var(--u)*1.1) "Be Vietnam Pro",sans-serif;border-radius:10px;border:2px solid var(--gold);background:#3a1d0c;color:var(--paper);padding:calc(7px*var(--u)*1.1) 12px}
 button.b{background:linear-gradient(#c8372a,#8e1c12);cursor:pointer;font-size:calc(18px*var(--u)*1.1);width:100%;margin-top:8px;padding:calc(10px*var(--u)*1.1)}
 button.b.sec{background:linear-gradient(#7a4223,#4d2512);font-size:calc(15px*var(--u)*1.1)}
 button.b:active{transform:scale(.98)}
 .small{font-size:calc(12.5px*var(--u)*1.1);opacity:.85;text-align:left;line-height:1.4;margin:6px 0}
+#menu .card{width:min(94%,calc(740px*var(--u)))}
 #app.short #menu .card{width:min(96%,820px);display:grid;grid-template-columns:34% 1fr;column-gap:16px;align-items:center;padding:10px 16px}
 #app.short #menu .card img.logo{grid-column:1;grid-row:1/12;width:100%;max-height:70vh;object-fit:contain;margin:0;align-self:start}
-#app.short #menu .card{grid-template-columns:24% 1fr}#app.short .lbl{margin:2px 0;font-size:13px}#app.short .cards span{font-size:11px}#app.short .cards i{font-size:9px}#app.short .cards img,#app.short .cards .ph{aspect-ratio:20/6.5}#app.short details.more{margin-top:4px;padding-top:3px}#app.short details.more summary{font-size:12px}
+#app.short #menu .card{grid-template-columns:24% 1fr}#app.short .lbl{margin:2px 0;font-size:13px}#app.short .cards span{font-size:11px}#app.short .cards i{font-size:9px}#app.short .chips.cards button{flex-basis:128px}#app.short .cards img,#app.short .cards .ph{aspect-ratio:16/8.5}#app.short .moreRow{margin-top:5px;gap:6px}#app.short details.more summary{min-height:40px;font-size:14px!important}
 #app.short #menu .card>*:not(img){grid-column:2}
 #app.short .row{margin:4px 0;font-size:13px}#app.short .chips button{font-size:12px;padding:4px 9px}#app.short .small{font-size:10.5px;margin:2px 0}
 #app.short button.b{font-size:15px;margin-top:4px;padding:7px}
@@ -68,35 +76,50 @@ button.b:active{transform:scale(.98)}
 #resImg{height:calc(130px*var(--u)*1.1);max-height:34vh;filter:drop-shadow(0 4px 6px #0008);margin-bottom:4px}
 #resSub{font-weight:600;font-size:calc(15px*var(--u)*1.1);opacity:.9}
 #res{font-size:20px;margin:4px 0}
-#sndBtn{position:absolute;top:calc(10px*var(--u));right:calc(112px*var(--u)*1.1);top:calc(8px*var(--u));z-index:6;padding:calc(6px*var(--u)) calc(10px*var(--u));font-size:calc(15px*var(--u))}
+
 #hint{position:absolute;left:50%;bottom:calc(14px*var(--u)*1.2);transform:translateX(-50%);z-index:8;padding:calc(8px*var(--u)) calc(16px*var(--u));font-weight:700;font-size:calc(15px*var(--u));pointer-events:none;transition:opacity .6s;opacity:0;white-space:nowrap}
 .skb{position:absolute;z-index:5;display:flex;gap:calc(6px*var(--u));left:calc(228px*var(--u))}
-#sk0{bottom:calc(12px*var(--u))}#sk1{top:calc(10px*var(--u));flex-direction:column;gap:calc(4px*var(--u))}#sk1 button{flex-direction:row;gap:calc(5px*var(--u));padding:calc(3px*var(--u)) calc(8px*var(--u))}#sk1 button b{font-size:calc(18px*var(--u))}
+#sk0{bottom:calc(12px*var(--u))}#sk0 button{background:linear-gradient(#c8372a,#8e1c12)}#sk1{top:calc(10px*var(--u));flex-direction:column;gap:calc(4px*var(--u))}#sk1 button{flex-direction:row;gap:calc(5px*var(--u));padding:calc(3px*var(--u)) calc(8px*var(--u))}#sk1 button b{font-size:calc(18px*var(--u))}
 .skb button{font:700 calc(12.5px*var(--u)) "Be Vietnam Pro",sans-serif;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:calc(74px*var(--u));padding:calc(5px*var(--u)) calc(8px*var(--u));border-radius:calc(12px*var(--u));border:calc(2px*var(--u)) solid var(--gold);background:linear-gradient(#2f5d8a,#173452);color:#fff3d6;box-shadow:0 3px 8px #0006;cursor:pointer;line-height:1.1}
 .skb button b{font-size:calc(22px*var(--u))}
 .skb button:disabled{cursor:default;filter:saturate(.5) brightness(.85)}
 .skb button.used{opacity:.3;filter:grayscale(1)}
-.skb button.on{background:linear-gradient(#c8372a,#8e1c12);box-shadow:0 0 12px #ffd54a}
+.skb button.on{background:linear-gradient(#ffd54a,#d99a1a)!important;color:#3a1d0c;box-shadow:0 0 14px #ffd54a}
 .skb.ro button{min-width:auto;padding:calc(3px*var(--u)) calc(6px*var(--u))}.skb.ro button span{display:none}.skb.ro button b{font-size:calc(17px*var(--u))}
-#load{position:fixed;inset:0;z-index:30;background:#3a1d0c;display:flex;align-items:center;justify-content:center;font-weight:700}
+#topR{position:absolute;top:calc(8px*var(--u));right:calc(8px*var(--u));z-index:6;display:flex;gap:max(8px,calc(8px*var(--u)))}
+#topR .pill{min-height:max(44px,calc(38px*var(--u)));min-width:max(44px,calc(38px*var(--u)));padding:0 max(12px,calc(14px*var(--u)));font:700 max(16px,calc(16px*var(--u))) "Be Vietnam Pro",sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#topR #sndBtn{font-size:max(19px,calc(17px*var(--u)));padding:0}
+#load{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;transition:opacity .5s;
+ background:radial-gradient(ellipse at 50% 30%,#3b6f9e 0%,#1d3557 45%,#0d1b2e 100%)}
+#load.done{opacity:0;pointer-events:none}
+#load::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,#f3c96900,#f3c96922,#f3c96900 30%,#7fd3ff1a,#f3c96900 60%);animation:lspin 14s linear infinite}
+@keyframes lspin{to{transform:rotate(1turn)}}
+#load .lw{position:relative;display:flex;flex-direction:column;align-items:center;gap:min(2.2vmin,14px);width:min(80%,560px)}
+#load img{width:min(46vmin,300px);filter:drop-shadow(0 10px 24px #000a);animation:lfloat 2.6s ease-in-out infinite}
+@keyframes lfloat{50%{transform:translateY(-8px)}}
+#load .t3{font-weight:800;letter-spacing:.06em;font-size:min(4.6vmin,26px);color:var(--gold);padding:0 .7em;border:2px solid #f3c969aa;border-radius:99px;background:#0005;text-shadow:0 2px 8px #000a;margin-top:-1vmin}
+#load .lbar{width:100%;height:min(1.8vmin,12px);border-radius:99px;background:#ffffff1f;box-shadow:inset 0 1px 3px #0008;overflow:hidden}
+#load .lbar i{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,#f3c969,#ffe9a6,#f3c969);box-shadow:0 0 12px #f3c969aa;transition:width .25s}
+#load .lp{font-weight:600;font-size:min(3vmin,15px);opacity:.85}
 #res{font-size:calc(26px*var(--u)*1.1);font-weight:800;margin:10px 0}
 </style></head><body>
-<div id="load">Đang tải làng quê… <span id="pc"></span></div>
-<div id="app"><img id="board" alt=""><canvas id="c"></canvas>
+<div id="app">
+<div id="load"><div class="lw"><img src="assets/logo.webp" alt="Ô ĂN QUAN"><div class="t3">3D</div><div class="lbar"><i id="lbar"></i></div><div class="lp"><span id="lmsg">Đang chuẩn bị bàn cờ…</span> <span id="pc">0%</span></div></div></div>
+<script>(function(){var a=document.getElementById("app"),r=innerHeight>innerWidth*1.02;if(r){a.style.width=innerHeight+"px";a.style.height=innerWidth+"px";a.style.transform="translateX("+innerWidth+"px) rotate(90deg)"}try{if(localStorage.oaqLang==="en")document.getElementById("lmsg").textContent="Setting up the board…"}catch(e){}})()</script><img id="board" alt=""><canvas id="c"></canvas>
 <div id="msg" class="pill"></div><div id="hint" class="pill"></div>
 <div class="panel" id="p1"></div><div class="panel" id="p0"></div>
 <div class="skb" id="sk1" style="display:none"></div><div class="skb" id="sk0" style="display:none"></div>
 
-<button id="menuBtn" class="pill" data-i="menu"></button><button id="sndBtn" class="pill">🔊</button>
+<div id="topR"><button id="sndBtn" class="pill">🔊</button><button id="menuBtn" class="pill" data-i="menu"></button></div>
 <div class="ov" id="menu"><div class="card pill">
  <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
  <div class="lbl" data-i="theme"></div>
  <div class="chips cards" id="theme" data-v="village"><button data-v="village"><img src="assets/th_village.webp" alt=""><span data-i="t_village"></span><i data-i="tag_3d"></i></button><button data-v="mh3"><img src="assets/th_mh3.webp" alt=""><span data-i="t_mh3"></span><i data-i="tag_rot"></i></button><button data-v="mh1"><img src="assets/th_mh1.webp" alt=""><span data-i="t_mh1"></span><i data-i="tag_fix"></i></button><button data-v="mh2"><img src="assets/th_mh2.webp" alt=""><span data-i="t_mh2"></span><i data-i="tag_fix"></i></button><button data-v="villa" disabled><div class="ph">🏛️</div><span data-i="t_villa"></span><i data-i="soon"></i></button><button data-v="office" disabled><div class="ph">🏢</div><span data-i="t_office"></span><i data-i="soon"></i></button><button data-v="office2" disabled><div class="ph">💼</div><span data-i="t_office2"></span><i data-i="soon"></i></button></div>
  <div class="row"><span data-i="mode"></span><div class="chips" id="mode" data-v="1"><button data-v="1" data-i="m1"></button><button data-v="2" data-i="m2"></button></div></div>
- <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="1"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
+ <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="0"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
  <button class="b" id="start" data-i="play"></button>
  <button class="b sec" id="resume" data-i="resume" style="display:none"></button>
- <details class="more"><summary data-i="sec_set"></summary>
+ <div class="moreRow"><details class="more"><summary data-i="sec_set"></summary>
  <div class="row" id="rowBg"><span data-i="bg"></span><div class="chips" id="bg" data-v="lang"><button data-v="lang" data-i="bg_lang"></button><button data-v="cho" data-i="bg_cho"></button><button data-v="bt" data-i="bg_bt" style="display:none"></button><button data-v="pho" data-i="bg_pho" style="display:none"></button><button data-v="vpn" data-i="bg_vpn" style="display:none"></button><button data-v="go" data-i="bg_go"></button><button data-v="chieu" data-i="bg_chieu"></button></div></div>
  <div class="row"><span data-i="first"></span><div class="chips" id="first" data-v="0"><button data-v="0" data-i="f0"></button><button data-v="1" data-i="f1"></button></div></div>
  <div class="row"><span data-i="quanNon"></span><div class="chips" id="non" data-v="1"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div></div>
@@ -104,7 +127,7 @@ button.b:active{transform:scale(.98)}
  <div class="row"><span data-i="snd"></span><div class="chips" id="snd" data-v="1"><button data-v="0" data-i="s0"></button><button data-v="1" data-i="s1"></button><button data-v="2" data-i="s2"></button><button data-v="3" data-i="s3"></button><button data-v="4" data-i="s4"></button></div></div>
  <div class="row"><span data-i="lang"></span><div class="chips" id="lang" data-v="vi"><button data-v="vi">Tiếng Việt</button><button data-v="en">English</button></div></div>
  </details>
- <details class="more"><summary data-i="sec_how"></summary><div class="small" id="howto"></div></details>
+ <details class="more"><summary data-i="sec_how"></summary><div class="small" id="howto"></div></details></div>
 </div></div>
 <div class="ov hide" id="end"><div class="card pill endcard"><img id="resImg" src="assets/quan.webp" alt=""><div id="res"></div><div id="resSub"></div><button class="b" id="again" data-i="again"></button></div></div>
 </div>
@@ -117,25 +140,25 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',skill:'Thẻ kỹ năng (Công sở, Văn phòng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'ảnh tĩnh',soon:'sắp có',sec_set:'⚙ Tùy chỉnh thêm (ảnh nền, âm thanh, luật, ngôn ngữ)',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',skill:'Thẻ kỹ năng (Công sở, Văn phòng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'',soon:'sắp có',sec_set:'⚙ Tùy chỉnh',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
 bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',bg_bt:'Biệt thự ven hồ',bg_pho:'Phố trung tâm',bg_vpn:'Tầng văn phòng',bg_go:'Bàn gỗ',bg_chieu:'Chiếu tre',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
 howto:'<b>Cách chơi:</b> bấm vào một ô nhà phía dưới có quân, rồi bấm mũi tên trái hoặc phải để rải. Rải xong, nếu ô kế tiếp trống thì ăn ô liền sau nó. Ô quan chỉ ăn được khi đã đủ 5 dân nếu bật luật quan non. Hết quân thì lấy 5 dân đã ăn rải lại (thiếu thì vay). Hết cả hai quan là kết thúc. <b>Công sở / Văn phòng:</b> mỗi bên có 3 thẻ, mỗi thẻ dùng 1 lần: Tăng ca (đi thêm lượt), Nghỉ phép (khoá 1 nhà đối thủ ở lượt tới của họ), Điều chuyển (chuyển 1 người sang nhà bên cạnh).',
-hint:'📱 Xoay ngang điện thoại để chơi thoải mái hơn',yourTurn:'Lượt bạn: bấm vào ô số XANH ở hàng dưới',row0:'hàng dưới',row1:'hàng trên',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
+hint:'📱 Xoay ngang điện thoại để chơi thoải mái hơn',yourTurn:'Lượt bạn: bấm vào ô số ĐỎ ở hàng dưới',row0:'hàng dưới',row1:'hàng trên',pickDir:'Chọn hướng rải bằng mũi tên',cpuThink:'Máy đang nghĩ…',
 pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân${q?` + ${q} quan!`:''}`,
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
-win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:(n,p)=>`Lượt ${n}: bấm vào ô số ${p?'ĐỎ ở hàng trên':'XANH ở hàng dưới'}`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
+win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:(n,p)=>`Lượt ${n}: bấm vào ô số ${p?'XANH ở hàng trên':'ĐỎ ở hàng dưới'}`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',skill:'Skill cards (Office themes)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'still picture',soon:'coming soon',sec_set:'⚙ More settings (backdrop, sound, rules, language)',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',skill:'Skill cards (Office themes)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'',soon:'coming soon',sec_set:'⚙ Settings',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
 bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',bg_bt:'Lakeside villas',bg_pho:'City square',bg_vpn:'Office floor',bg_go:'Wooden table',bg_chieu:'Bamboo mat',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
 howto:'<b>How to play:</b> tap one of your houses (bottom row) that has pieces, then tap the left or right arrow to sow. After the last piece, if the next square is empty you capture the one after it. A mandarin square is only capturable with 5+ peasants if the young-mandarin rule is on. With no pieces left, spend 5 captured peasants (borrow if short). The game ends when both mandarins are taken. <b>Office themes:</b> each side has 3 one-use skill cards: Overtime (extra turn), Day off (lock an opponent house for their next turn), Transfer (move 1 person to the next house).',
-hint:'📱 Turn your phone sideways for a roomier board',yourTurn:'Your turn: tap a BLUE number on the bottom row',row0:'bottom row',row1:'top row',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
+hint:'📱 Turn your phone sideways for a roomier board',yourTurn:'Your turn: tap a RED number on the bottom row',row0:'bottom row',row1:'top row',pickDir:'Choose a direction with the arrows',cpuThink:'Computer is thinking…',
 pick:(w,n)=>w==='You'?`You pick up ${n} and sow`:`${w} picks up ${n} and sows`,eat:(w,d,q)=>`${w==='You'?'You capture':w+' captures'} ${d}${q?` + ${q} mandarin!`:''}`,
 empty:(w,debt)=>`${w==='You'?'You are':w+' is'} out of pieces: ${w==='You'?(debt?'borrow':'take'):(debt?'borrows':'takes')} 5 to refill`,
-win:(a,b)=>`🎉 You win ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} wins ${a} – ${b}`,turn2:(n,p)=>`${n}'s turn: tap a ${p?'RED number on the top row':'BLUE number on the bottom row'}`,sub2:(a,b)=>`Player 1: ${a} pts, Player 2: ${b} pts`,lose:(a,b)=>`Computer wins ${b} – ${a}`,draw:a=>`Draw ${a} – ${a}`,
+win:(a,b)=>`🎉 You win ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} wins ${a} – ${b}`,turn2:(n,p)=>`${n}'s turn: tap a ${p?'BLUE number on the top row':'RED number on the bottom row'}`,sub2:(a,b)=>`Player 1: ${a} pts, Player 2: ${b} pts`,lose:(a,b)=>`Computer wins ${b} – ${a}`,draw:a=>`Draw ${a} – ${a}`,
 sub:(a,b)=>`You ${a} pts, computer ${b} pts`,pts:'pts'}};
 let lang=(localStorage.oaqLang)||'vi';try{if(!localStorage.oaqLang&&!/^vi/.test(navigator.language))lang='en'}catch(e){}
 const t=(k,...a)=>{const v=(I18[lang][k]??I18.vi[k]);return typeof v==='function'?v(...a):v};
@@ -177,12 +200,13 @@ function layout(){const app=$('app');ROT=innerHeight>innerWidth*1.02;
  app.classList.toggle('short',AH<520);app.style.width=AW+'px';app.style.height=AH+'px';
  app.style.transform=ROT?'translateX('+innerWidth+'px) rotate(90deg)':'none';
  const u=Math.max(0.62,Math.min(1.25,Math.min(AW/1280,AH/720)*1.0));app.style.setProperty('--u',u.toFixed(3));
- const pw=190*u;app.style.setProperty('--msgw',(AW-2*(pw+16*u)-20)+'px');
- const ml=$('load');if(ml&&ROT){ml.style.transform='';}}
+ const pw=190*u;app.style.setProperty('--msgw',(AW-2*Math.max(pw+16*u,150)-20)+'px');
+ }
 // toạ độ màn hình -> toạ độ ứng dụng (khi xoay 90 độ)
 const toApp=(cx,cy)=>ROT?[cy,innerWidth-cx]:[cx,cy];
 function fitCamera(){layout();const w=AW,h=AH;renderer.setSize(w,h,false);camera.aspect=w/h;
- const need=THEME==='mh3'?23.4:18.2,dH=((THEME==='mh3'?9.4:7.4)/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+ if(THEME==='mh3')controls.target.z=-1.15;else controls.target.z=-0.75;
+ const need=THEME==='mh3'?21.6:18.2,dH=((THEME==='mh3'?8.2:7.4)/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),d=Math.max(dH,(need/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
  controls.minDistance=d*0.55;controls.maxDistance=d*1.25;
  const dir=new THREE.Vector3().subVectors(camera.position,controls.target);
  if(dir.length()<1)dir.set(0,0.76,0.65);dir.normalize().multiplyScalar(d);camera.position.copy(controls.target).add(dir);camera.updateProjectionMatrix();if(typeof world!=='undefined'&&world&&cells3.length)relayout()}
@@ -194,7 +218,7 @@ const EXTRA=['mh3_ban.webp','mh3_den.webp',...[1,2,3,4,5,6,7].map(n=>`mh3_nha${n
 function flipTex(tx){const c=tx.clone();c.wrapS=THREE.RepeatWrapping;c.repeat.x=-1;c.offset.x=1;c.needsUpdate=true;return c}
 function loadTex(file){return new Promise((res,rej)=>loader.load(A+file,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;res(tx)},undefined,rej))}
 async function loadAll(){let n=0;const all=[...NAMES.map(x=>x+'.webp'),...EXTRA];
- await Promise.all(all.map(async f=>{TEX[f.replace(/\.\w+$/,'')]=await loadTex(f);$('pc').textContent=Math.round(++n/all.length*100)+'%'}));
+ await Promise.all(all.map(async f=>{TEX[f.replace(/\.\w+$/,'')]=await loadTex(f);{const v=Math.round(++n/all.length*100);$('pc').textContent=v+'%';$('lbar').style.width=v+'%'}}));
  let vs=[];try{vs=await (await fetch(A+'views.json')).json()}catch(_){}
  await Promise.all(vs.map(async v=>{try{TEX[v]=await loadTex(v+'.webp')}catch(_){}}))}
 /* ===== nhiều góc nhìn: vật đứng yên trên bàn, xoay bàn thì đổi sang ảnh góc tương ứng =====
@@ -249,7 +273,9 @@ const cellPosT=i=>THEME==='mh3'?cellPos3(i):cellPos(i);
 const MHC={top:[[932,305],[805,305],[680,305],[555,305],[428,305]],bot:[[387,452],[530,452],[678,452],[828,452],[975,452]],q:{0:[1102,383],6:[262,383]},hwD:50,hwQ:62};
 const ray2=new THREE.Raycaster(),m2=new THREE.Vector2();
 function groundAt(px,py){m2.set(px/AW*2-1,-(py/AH)*2+1);ray2.setFromCamera(m2,camera);const o=ray2.ray.origin,d=ray2.ray.direction,t=-o.y/d.y;return[o.x+d.x*t,o.z+d.z*t]}
-function mhRect(){const asp=2048/1152;let W=AW*1.04;if(W/asp>AH*1.4)W=AH*1.4*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*MH_Y-0.54*H,W,H}}
+// cỡ (s) và tâm dọc (y) của bàn cờ ảnh theo bối cảnh, để bàn khớp với nền
+const MHP={villa:{s:0.93,y:0.585},office:{s:0.93,y:0.585},office2:{s:1.08,y:0.635}};
+function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y},asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
 let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
 function mhMat(R){const ox=R.W*0.5,oy=R.H*0.54,P=new DOMMatrix();P.m34=-1/(R.W*1.5);
  return new DOMMatrix().translate(ox,oy).multiply(P).rotateAxisAngle(0,1,0,MHYAW*180/Math.PI).translate(-ox,-oy)}
@@ -340,7 +366,7 @@ function makeLabel(){const c=document.createElement('canvas');c.width=128;c.heig
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));s.scale.set(0.8,0.4,1);s.center.set(0.5,0);s.renderOrder=20;s.userData={c,tx};return s}
 function setLabel(s,txt){s.userData.txt=txt;const c=s.userData.c,x=c.getContext('2d');x.clearRect(0,0,128,64);
  const o=s.userData.own,act=o>=0&&typeof turnNow!=='undefined'&&o===turnNow&&G&&!ended(G);
- if(txt){x.globalAlpha=(o>=0&&!act)?0.8:1;x.fillStyle=o===0?'#1f5fa8ee':o===1?'#b0281cee':'#3a1d0ccc';x.strokeStyle=act?'#ffe27a':'#f3c969';x.lineWidth=act?7:4;x.beginPath();
+ if(txt){x.globalAlpha=(o>=0&&!act)?0.8:1;x.fillStyle=o===0?'#b0281cee':o===1?'#1f5fa8ee':'#3a1d0ccc';x.strokeStyle=act?'#ffe27a':'#f3c969';x.lineWidth=act?7:4;x.beginPath();
   if(x.roundRect)x.roundRect(10,8,108,48,16);else x.rect(10,8,108,48);x.fill();x.stroke();
   x.fillStyle='#fff';x.font='900 38px "Be Vietnam Pro",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,34);x.globalAlpha=1}
  s.userData.tx.needsUpdate=true}
@@ -384,7 +410,7 @@ function tick(now){
  for(const a of arrows)if(a.visible){
   {const v1=_v1.set(a.userData.bx,0,a.userData.bz).project(camera),v0=_v0.set(a.userData.cx,0,a.userData.cz).project(camera);const th=Math.atan2((v1.y-v0.y)*AH,(v1.x-v0.x)*AW),right=Math.cos(th)>=0,hd=THEME in MBG,tx=right?(hd?TEX.mui_hd_phai:TEX.mui_ten_phai):(hd?TEX.mui_hd_trai:TEX.mui_ten_trai);
    a.material.map=tx;a.material.rotation=right?th:th-Math.PI;a.userData.asp=tx.image.width/tx.image.height}
-  const k=1+0.08*Math.sin(now/180);const ak=a.userData.k||1;a.scale.set(1.15*a.userData.asp*k*ak,1.15*k*ak,1);a.position.x=a.userData.bx+a.userData.dir*0.12*ak*Math.sin(now/180)}
+  const k=1+0.08*Math.sin(now/180);const ak=(a.userData.k||1)*(THEME in MBG?1.4:1);a.scale.set(1.15*a.userData.asp*k*ak,1.15*k*ak,1);a.position.x=a.userData.bx+a.userData.dir*0.12*ak*Math.sin(now/180)}
  for(let k=fxList.length-1;k>=0;k--){const f=fxList[k],u=(now-f.t0)/f.dur;
   if(u>=1){world.remove(f.s);fxList.splice(k,1);continue}
   f.s.position.y=f.y0+f.rise*u;const sc=f.size*(0.6+0.8*Math.min(1,u*2));const a=f.s.userData.asp;f.s.scale.set(sc,sc/a,1);f.s.material.opacity=u<0.6?1:(1-u)/0.4}
@@ -532,7 +558,7 @@ renderer.domElement.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);
  const i=pickAt(e.clientX,e.clientY);
  if(cardMode==='np'){if(canTarget(i)){selPlane.material.opacity=0;setLock(turnNow,i);cardMode=null;msg(MODE===2?t('turn2',pname(turnNow),turnNow):t('yourTurn'))}return}
  if(canPick(i))select(i)});
-function showArrows(i){const c=cells3[i];for(const a of arrows){a.visible=true;a.userData.k=c.k*(IMG()?0.95:1);a.userData.cx=c.x;a.userData.cz=c.z;a.userData.bx=c.x+a.userData.dir*(IMG()?1.45:1.55)*c.k;a.userData.bz=c.z;a.position.set(a.userData.bx,0.55*a.userData.k,a.userData.bz)}}
+function showArrows(i){const c=cells3[i];for(const a of arrows){a.visible=true;a.userData.k=c.k*(IMG()?0.95:1);a.userData.cx=c.x;a.userData.cz=c.z;a.userData.bx=c.x+a.userData.dir*(THEME in MBG?1.75:IMG()?1.45:1.55)*c.k;a.userData.bz=c.z;a.position.set(a.userData.bx,0.55*a.userData.k,a.userData.bz)}}
 function hideArrows(){for(const a of arrows)a.visible=false}
 function arrowAt(cx,cy){if(!arrows[0].visible)return null;[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ray.setFromCamera(mouse,camera);
  const h=ray.intersectObjects(arrows,true)[0];return h?h.object.userData.dir:null}
@@ -556,11 +582,17 @@ function showHint(){if(!ROT)return;const h=$('hint');h.textContent=t('hint');h.s
 function tryLandscape(){try{const el=document.documentElement;const p=el.requestFullscreen?el.requestFullscreen():null;
  const lock=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});
  if(p&&p.then)p.then(lock).catch(()=>{});else lock()}catch(e){}}
+/* kéo ngang dải thẻ bối cảnh (chạy cả khi màn đang xoay 90 độ) */
+{const th=$('theme');let d=null;
+ th.addEventListener('pointerdown',e=>{d={x:toApp(e.clientX,e.clientY)[0],s:th.scrollLeft,m:0}});
+ addEventListener('pointermove',e=>{if(!d)return;const x=toApp(e.clientX,e.clientY)[0],dx=x-d.x;if(Math.abs(dx)>6)d.m=1;if(d.m)th.scrollLeft=d.s-dx});
+ addEventListener('pointerup',()=>{if(d&&d.m){const c=e=>{e.stopPropagation();e.preventDefault()};th.addEventListener('click',c,{capture:true,once:true});setTimeout(()=>th.removeEventListener('click',c,{capture:true}),50)}d=null});
+ th.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){th.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
 /* ================= khởi động ================= */
 (async()=>{
  applyLang();
  try{await loadAll()}catch(e){$('load').textContent='Lỗi tải ảnh: '+e;return}
- fitCamera();G=newState();buildWorld();refreshAll();{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}applyTheme(['village','mh1','mh2','mh3'].includes(th)?th:'mh3');THEME_SAVED=th}$('load').remove();
+ fitCamera();G=newState();buildWorld();refreshAll();{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}applyTheme(['village','mh1','mh2','mh3'].includes(th)?th:'mh3');THEME_SAVED=th}{const l=$('load');l.classList.add('done');setTimeout(()=>l.remove(),600)}
  renderer.setAnimationLoop(now=>{tick(now);controls.update();renderer.render(scene,camera)});
  window.__ready=true;
 })();
