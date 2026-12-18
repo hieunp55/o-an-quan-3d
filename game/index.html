@@ -260,16 +260,18 @@ const DAN_H={dan_nam:.78,dan_nu:.78,dan_cu_ong:.78,dan_cu_ba:.76,dan_tre_em:.64,
 let decor,decor3,arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
 /* ===== theme: làng quê (3D) hoặc mô hình (ảnh bàn cờ nghiêng + quân đặt lên ảnh) ===== */
 let THEME='village';
-const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_ban_cs.webp',office2:'mh_ban_vp.webp',office3:'mh_ban_vp.webp'};
+const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_ban_cs.webp',office2:'mh_ban_vp2.webp',office3:'mh_ban_vp2.webp'};
 // toạ độ ô trên từng ảnh bàn (hệ 1360x765); bản Biệt phủ / Công sở rộng hơn bản sân gạch
 const MHC_W={top:[[972,305],[822,305],[678,305],[532,305],[383,305]],bot:[[365,450],[520,450],[680,450],[838,450],[998,450]],q:{0:[1100,400],6:[258,400]},hwD:58,hwQ:62};
 // ảnh cảnh liền bàn (18/12): toạ độ theo pixel ảnh gốc 1493x640
 // bàn Văn phòng tách riêng (mh_ban_vp.webp), toạ độ theo khổ 1360x765
 const MHCS_VP={top:[[940,312],[812,312],[683,312],[553,312],[420,312]],bot:[[390,470],[533,470],[681,470],[828,470],[975,470]],q:{0:[1095,335],6:[255,365]},hwD:54,hwQ:58};
+// bàn Văn phòng bản 2 (mh_ban_vp2.webp, cắt sát bàn: 2650x1110 px); toạ độ theo pixel ảnh cắt
+const MHCS_VP2={w:2650,h:1110,top:[[1894,250],[1604,250],[1322,250],[1034,250],[740,250]],bot:[[664,730],[1000,730],[1324,730],[1640,730],[1954,730]],q:{0:[2260,530],6:[380,610]},hwD:105,hwQ:120};
 const MHCS={villa:MHC_W,
  office:MHC_W,
- office2:MHCS_VP,
- office3:MHCS_VP};
+ office2:MHCS_VP2,
+ office3:MHCS_VP2};
 // nhân vật theo theme (có ảnh thì dùng, chưa có thì dùng nhân vật làng quê)
 const CHARS={villa:{dan:['bp_dan_quan_gia','bp_dan_giup_viec','bp_dan_lam_vuon','bp_dan_dau_bep','bp_dan_be_trai','bp_dan_be_gai'],quan:'bp_quan'},
  office:{dan:['cs_dan_nhan_vien_nam','cs_dan_nhan_vien_nu','cs_dan_bao_ve','cs_dan_thuc_tap','cs_dan_lao_cong','cs_dan_giao_hang'],quan:'cs_quan'}};CHARS.office2=CHARS.office3=CHARS.office;
@@ -292,9 +294,9 @@ MHP.office={full:1,asp:1493/640};
 MHP.villa={full:1,asp:1492/640,sep:'mh_nen_bp.webp',k:{x:0.07578,y:-0.00547,w:0.84844,h:1.11395}};
 MHP.office={...MHP.villa,sep:'mh_nen_cs.webp'};
 // Tầng thượng: ảnh nền 1580x608, bàn đặt theo ảnh có bàn Gemini vẽ; fitW giữ trọn bàn trong bề ngang màn
-MHP.office3={full:1,asp:1580/608,sep:'mh_nen_vpt.webp',k:{x:-0.034,y:-0.2916,w:1.0699,h:1.564},fitW:1.0,cover:1}; // nền phủ kín màn, bàn vẫn vừa bề ngang
+MHP.office3={full:1,asp:1580/608,sep:'mh_nen_vpt.webp',k:{x:-0.034,y:-0.2916,w:1.0699,h:1.564},fitW:1.0,cover:1,bd:{asp:2650/1110,w:0.97,bot:0.93,hmax:0.8}}; // nền phủ kín màn, bàn vẫn vừa bề ngang
 MHP.office2={...MHP.office3,sep:'mh_nen_vp.webp'};
-function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.min(Math.max(AW*1.12,AH*P.asp*0.9),AW*(P.fitW||9)),H=W/P.asp,S={x:(AW-W)/2,y:(AH-H)/2,W,H};if(!P.sep)return S;const k=P.k,R={x:S.x+k.x*W,y:S.y+k.y*H,W:k.w*W,H:k.h*H,S};if(P.cover){const W2=Math.max(AW,AH*P.asp),H2=W2/P.asp;R.S={x:(AW-W2)/2,y:(AH-H2)/2,W:W2,H:H2};const cb=R.y+R.H*0.7405,tg=AH*0.89;if(cb<tg)R.y+=tg-cb}/* dời bàn xuống sát phía trước, đỡ hở sàn (người dùng 18/12) */return R}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
+function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.min(Math.max(AW*1.12,AH*P.asp*0.9),AW*(P.fitW||9)),H=W/P.asp,S={x:(AW-W)/2,y:(AH-H)/2,W,H};if(!P.sep)return S;const k=P.k,R={x:S.x+k.x*W,y:S.y+k.y*H,W:k.w*W,H:k.h*H,S};if(P.bd){const b=P.bd,W=Math.min(AW*b.w,AH*b.hmax*b.asp),H=W/b.asp;R.x=(AW-W)/2;R.y=AH*b.bot-H;R.W=W;R.H=H}if(P.cover){const W2=Math.max(AW,AH*P.asp),H2=W2/P.asp;R.S={x:(AW-W2)/2,y:(AH-H2)/2,W:W2,H:H2};const cb=R.y+R.H*0.7405,tg=AH*0.89;if(!P.bd&&cb<tg)R.y+=tg-cb}/* dời bàn xuống sát phía trước, đỡ hở sàn (người dùng 18/12) */return R}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
 let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
 function mhMat(R){const ox=R.W*0.5,oy=R.H*0.54,P=new DOMMatrix();P.m34=-1/(R.W*1.5);
  return new DOMMatrix().translate(ox,oy).multiply(P).rotateAxisAngle(0,1,0,MHYAW*180/Math.PI).translate(-ox,-oy)}
