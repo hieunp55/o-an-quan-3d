@@ -39,6 +39,10 @@
   const pluck = (c, d, t, f, peak) => { tone(c, d, t, f, { type: 'sawtooth', att: 0.004, dec: 0.55, peak: (peak || 0.2), lp: 1900 }); tone(c, d, t, f * 2, { att: 0.004, dec: 0.3, peak: (peak || 0.2) * 0.4 }); };
   const bell = (c, d, t, f, peak, dec) => { tone(c, d, t, f, { dec: dec || 0.7, peak }); tone(c, d, t, f * 2.01, { dec: (dec || 0.7) * 0.5, peak: peak * 0.4 }); };
 
+  const mf = n => 440 * Math.pow(2, (n - 69) / 12);
+  const JP = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
+  const epiano = (c, d, t, f, peak) => { tone(c, d, t, f, { att: 0.006, dec: 0.9, peak, lp: 3200 }); tone(c, d, t, f * 2, { att: 0.004, dec: 0.25, peak: peak * 0.3 }); };
+  const coin = (c, d, t) => { [1318.5, 1760, 2093].forEach((f, k) => bell(c, d, t + k * 0.07, f, 0.16, 0.35)); noise(c, d, t, { dec: 0.12, peak: 0.05, f: 6500, type: 'highpass' }); };
   const PACKS = {
     1: { name: 'Gỗ & tre',
       sfx: {
@@ -94,6 +98,27 @@
         if (k2 % 4 === 0) pluck(c, d, t, note(146.83, k2 % 8 === 0 ? 0 : 2), 0.09);
         if (k2 % 2 === 1 && Math.random() < 0.6) pluck(c, d, t + 0.05, note(293.66, [0, 2, 4][(Math.random() * 3) | 0]), 0.045);
         if (k2 % 7 === 0) noise(c, d, t, { dec: 0.03, peak: 0.05, f: 2500 });
+      }
+    },
+    5: { name: 'Lounge jazz',
+      sfx: {
+        click: (c, d, t) => bell(c, d, t, 1568, 0.07, 0.25),
+        pick: (c, d, t) => epiano(c, d, t, mf(55), 0.16),
+        sow: (c, d, t, i) => { const f = mf(JP[(i || 0) % 10]); epiano(c, d, t, f, 0.16); bell(c, d, t, f * 2, 0.03, 0.2); },
+        coin: (c, d, t) => coin(c, d, t),
+        cap: (c, d, t, q) => { coin(c, d, t); if (q) [60, 64, 67, 71].forEach((n, k) => epiano(c, d, t + 0.18 + k * 0.07, mf(n), 0.12)); },
+        cart: (c, d, t) => { tone(c, d, t, 62, { type: 'sawtooth', att: 0.15, dec: 0.9, peak: 0.1, to: 120, lp: 320 }); noise(c, d, t, { dec: 0.8, peak: 0.04, f: 180, type: 'lowpass' }); },
+        win: (c, d, t) => [60, 64, 67, 71, 72, 76, 79, 84].forEach((n, j) => epiano(c, d, t + j * 0.13, mf(n), 0.14)),
+        lose: (c, d, t) => [72, 69, 65, 62, 57].forEach((n, j) => epiano(c, d, t + j * 0.3, mf(n), 0.14))
+      },
+      step: 0.42,
+      music: (c, d, t, k) => {
+        /* nhạc lounge/jazz nhẹ: Dm7 - G7 - Cmaj7 - Am7, mỗi hợp âm 8 bước, đàn điện comping, bass đi bộ, chổi quẹt, vibraphone thưa (tự soạn) */
+        const PR = [[62, 65, 69, 72, 38], [59, 62, 65, 67, 43], [60, 64, 67, 71, 36], [57, 60, 64, 67, 45]], bar = Math.floor(k / 8) % 4, st = k % 8, ch = PR[bar];
+        if (st === 0 || st === 3 || (st === 6 && bar % 2)) ch.slice(0, 4).forEach((n, j) => epiano(c, d, t + j * 0.012, mf(n), 0.035));
+        if (st % 2 === 0) { const w = [0, 4, 7, 5][st / 2], f = mf(ch[4] + 12 + (w > 6 ? w - 12 : w)); tone(c, d, t, f, { type: 'triangle', att: 0.01, dec: 0.5, peak: 0.16, lp: 500 }); }
+        noise(c, d, t, { dec: 0.05, peak: st % 2 ? 0.012 : 0.022, f: 7000, type: 'highpass' });
+        if ([1, 4, 6].includes(st) && Math.random() < 0.55) { const n = [72, 74, 76, 79, 81, 84][(Math.random() * 6) | 0]; bell(c, d, t, mf(n), 0.045, 1.0); }
       }
     }
   };
