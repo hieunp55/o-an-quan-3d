@@ -48,9 +48,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 .chips button.on{background:linear-gradient(#c8372a,#8e1c12);border-color:var(--gold);color:#fff3d6}
 .chips button:disabled{opacity:.45;cursor:default}
 .lbl{font-weight:800;font-size:calc(15px*var(--u)*1.1);text-align:left;margin:calc(6px*var(--u)) 0 calc(4px*var(--u))}
-.chips.cards{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:calc(8px*var(--u));width:100%;padding:2px 2px 6px;scroll-snap-type:x proximity;touch-action:none;scrollbar-width:none}
+.chips.cards{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:calc(8px*var(--u));width:100%;padding:2px 2px 6px;touch-action:none;scrollbar-width:none}
 .chips.cards::-webkit-scrollbar{display:none}
-.thbar{position:relative;height:4px;border-radius:99px;background:#ffffff1f;margin:2px 2px 0}.thbar i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:var(--gold);box-shadow:0 0 6px #f3c96988}
+.thbar{position:relative;height:4px;border-radius:99px;background:#ffffff1f;margin:2px 2px 0}.thbar i{position:absolute;top:0;bottom:0;left:0;will-change:transform;border-radius:99px;background:var(--gold);box-shadow:0 0 6px #f3c96988}
 .chips.cards button{flex:0 0 calc(168px*var(--u)*1.1);scroll-snap-align:start}
 .cards i:empty{display:none}
 .moreRow{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u));margin-top:calc(8px*var(--u))}
@@ -592,12 +592,17 @@ function showHint(){if(!ROT)return;const h=$('hint');h.textContent=t('hint');h.s
 function tryLandscape(){try{const el=document.documentElement;const p=el.requestFullscreen?el.requestFullscreen():null;
  const lock=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});
  if(p&&p.then)p.then(lock).catch(()=>{});else lock()}catch(e){}}
-/* kéo ngang dải thẻ bối cảnh (chạy cả khi màn đang xoay 90 độ) */
-{const th=$('theme');let d=null;
- th.addEventListener('pointerdown',e=>{d={x:toApp(e.clientX,e.clientY)[0],s:th.scrollLeft,m:0}});
- addEventListener('pointermove',e=>{if(!d)return;const x=toApp(e.clientX,e.clientY)[0],dx=x-d.x;if(Math.abs(dx)>6)d.m=1;if(d.m)th.scrollLeft=d.s-dx});
- addEventListener('pointerup',()=>{if(d&&d.m){const c=e=>{e.stopPropagation();e.preventDefault()};th.addEventListener('click',c,{capture:true,once:true});setTimeout(()=>th.removeEventListener('click',c,{capture:true}),50)}d=null});
- const bar=$('thbar').firstChild,upd=()=>{const W=th.scrollWidth,V=th.clientWidth;$('thbar').style.visibility=W>V+2?'':'hidden';bar.style.width=(V/W*100)+'%';bar.style.left=(W>V?th.scrollLeft/(W-V)*(100-V/W*100):0)+'%'};th.addEventListener('scroll',upd);addEventListener('resize',upd);setTimeout(upd,300);new MutationObserver(upd).observe(th,{subtree:true,attributes:true,childList:true});
+/* kéo ngang dải thẻ bối cảnh: tự xử lý để chạy cả khi màn xoay 90 độ, có quán tính khi thả tay */
+{const th=$('theme'),tb=$('thbar'),bar=tb.firstChild;let d=null,vel=0,raf=0,want=null;
+ const max=()=>th.scrollWidth-th.clientWidth;
+ const upd=()=>{const W=th.scrollWidth,V=th.clientWidth,T=tb.clientWidth;tb.style.visibility=W>V+2?'':'hidden';const bw=T*V/W;bar.style.width=bw+'px';bar.style.transform=`translateX(${(W>V?th.scrollLeft/(W-V):0)*(T-bw)}px)`};
+ const loop=()=>{raf=0;if(want!==null){th.scrollLeft=want;want=null}else if(!d&&Math.abs(vel)>0.05){th.scrollLeft=Math.max(0,Math.min(max(),th.scrollLeft-vel*16));vel*=0.94;raf=requestAnimationFrame(loop)}upd()};
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+ th.addEventListener('pointerdown',e=>{vel=0;d={x:toApp(e.clientX,e.clientY)[0],s:th.scrollLeft,m:0,lx:null,lt:0}});
+ addEventListener('pointermove',e=>{if(!d)return;const x=toApp(e.clientX,e.clientY)[0],dx=x-d.x,now=performance.now();if(Math.abs(dx)>6)d.m=1;
+  if(d.m){if(d.lx!==null&&now>d.lt){vel=0.7*vel+0.3*(x-d.lx)/(now-d.lt)}d.lx=x;d.lt=now;want=Math.max(0,Math.min(max(),d.s-dx));kick()}});
+ addEventListener('pointerup',()=>{if(!d)return;if(d.m){if(performance.now()-d.lt>80)vel=0;const c=e=>{e.stopPropagation();e.preventDefault()};th.addEventListener('click',c,{capture:true,once:true});setTimeout(()=>th.removeEventListener('click',c,{capture:true}),50);kick()}d=null});
+ th.addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);setTimeout(upd,300);setTimeout(upd,1500);
  th.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){th.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
 /* ================= khởi động ================= */
 (async()=>{
