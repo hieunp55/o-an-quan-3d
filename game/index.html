@@ -292,9 +292,9 @@ MHP.office={full:1,asp:1493/640};
 MHP.villa={full:1,asp:1492/640,sep:'mh_nen_bp.webp',k:{x:0.07578,y:-0.00547,w:0.84844,h:1.11395}};
 MHP.office={...MHP.villa,sep:'mh_nen_cs.webp'};
 // Tầng thượng: ảnh nền 1580x608, bàn đặt theo ảnh có bàn Gemini vẽ; fitW giữ trọn bàn trong bề ngang màn
-MHP.office3={full:1,asp:1580/608,sep:'mh_nen_vpt.webp',k:{x:-0.034,y:-0.2916,w:1.0699,h:1.564},fitW:1.02,cover:1}; // nền phủ kín màn, bàn vẫn vừa bề ngang
+MHP.office3={full:1,asp:1580/608,sep:'mh_nen_vpt.webp',k:{x:-0.034,y:-0.2916,w:1.0699,h:1.564},fitW:1.15,cover:1}; // nền phủ kín màn, bàn vẫn vừa bề ngang
 MHP.office2={...MHP.office3,sep:'mh_nen_vp.webp'};
-function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.min(Math.max(AW*1.12,AH*P.asp*0.9),AW*(P.fitW||9)),H=W/P.asp,S={x:(AW-W)/2,y:(AH-H)/2,W,H};if(!P.sep)return S;const k=P.k,R={x:S.x+k.x*W,y:S.y+k.y*H,W:k.w*W,H:k.h*H,S};if(P.cover){const W2=Math.max(AW,AH*P.asp),H2=W2/P.asp;R.S={x:(AW-W2)/2,y:(AH-H2)/2,W:W2,H:H2}}return R}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
+function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.min(Math.max(AW*1.12,AH*P.asp*0.9),AW*(P.fitW||9)),H=W/P.asp,S={x:(AW-W)/2,y:(AH-H)/2,W,H};if(!P.sep)return S;const k=P.k,R={x:S.x+k.x*W,y:S.y+k.y*H,W:k.w*W,H:k.h*H,S};if(P.cover){const W2=Math.max(AW,AH*P.asp),H2=W2/P.asp;R.S={x:(AW-W2)/2,y:(AH-H2)/2,W:W2,H:H2};const cb=R.y+R.H*0.7405,tg=AH*0.89;if(cb<tg)R.y+=tg-cb}/* dời bàn xuống sát phía trước, đỡ hở sàn (người dùng 18/12) */return R}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
 let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
 function mhMat(R){const ox=R.W*0.5,oy=R.H*0.54,P=new DOMMatrix();P.m34=-1/(R.W*1.5);
  return new DOMMatrix().translate(ox,oy).multiply(P).rotateAxisAngle(0,1,0,MHYAW*180/Math.PI).translate(-ox,-oy)}
