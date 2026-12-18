@@ -16,6 +16,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 #app.go{background:url(assets/mh3_nen.jpg) center/cover no-repeat,#c9a46a}
 #app.chieu{background:url(assets/mh3_nen_chieu.jpg) center/cover no-repeat,#6b4a2a}
 #app.cho{background:linear-gradient(#0000,#0002),#7a5a3a url(assets/nen_cho_huyen.jpg) center/cover no-repeat}
+#app.fcs{background:linear-gradient(#e8cea0 0 50%,#a79c8a 50%)}
+#app.fvp{background:linear-gradient(#bbbab4 0 50%,#a89f92 50%)}
+#app.fvpt{background:linear-gradient(#dbdad6 0 50%,#676b6b 50%)}
 #app.bt{background:linear-gradient(#0000,#0002),#b9b09a url(assets/nen_biet_thu.jpg) center top/cover no-repeat}
 #app.pho{background:linear-gradient(#0000,#0002),#9aa3a8 url(assets/nen_pho.jpg) center top/cover no-repeat}
 #app.vpn{background:linear-gradient(#0000,#0002),#c8b394 url(assets/nen_van_phong.jpg) center top/cover no-repeat}
@@ -114,7 +117,7 @@ button.b:active{transform:scale(.98)}
 <div class="ov" id="menu"><div class="card pill">
  <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
  <div class="lbl" data-i="theme"></div>
- <div class="chips cards" id="theme" data-v="village"><button data-v="village"><img src="assets/th_village.webp" alt=""><span data-i="t_village"></span><i data-i="tag_3d"></i></button><button data-v="mh3"><img src="assets/th_mh3.webp" alt=""><span data-i="t_mh3"></span><i data-i="tag_rot"></i></button><button data-v="mh1"><img src="assets/th_mh1.webp" alt=""><span data-i="t_mh1"></span><i data-i="tag_fix"></i></button><button data-v="mh2"><img src="assets/th_mh2.webp" alt=""><span data-i="t_mh2"></span><i data-i="tag_fix"></i></button><button data-v="villa" disabled><div class="ph">🏛️</div><span data-i="t_villa"></span><i data-i="soon"></i></button><button data-v="office" disabled><div class="ph">🏢</div><span data-i="t_office"></span><i data-i="soon"></i></button><button data-v="office2" disabled><div class="ph">💼</div><span data-i="t_office2"></span><i data-i="soon"></i></button></div>
+ <div class="chips cards" id="theme" data-v="village"><button data-v="village"><img src="assets/th_village.webp" alt=""><span data-i="t_village"></span><i data-i="tag_3d"></i></button><button data-v="mh3"><img src="assets/th_mh3.webp" alt=""><span data-i="t_mh3"></span><i data-i="tag_rot"></i></button><button data-v="mh1"><img src="assets/th_mh1.webp" alt=""><span data-i="t_mh1"></span><i data-i="tag_fix"></i></button><button data-v="mh2"><img src="assets/th_mh2.webp" alt=""><span data-i="t_mh2"></span><i data-i="tag_fix"></i></button><button data-v="villa" disabled><div class="ph">🏛️</div><span data-i="t_villa"></span><i data-i="soon"></i></button><button data-v="office" disabled><div class="ph">🏢</div><span data-i="t_office"></span><i data-i="soon"></i></button><button data-v="office2" disabled><div class="ph">💼</div><span data-i="t_office2"></span><i data-i="soon"></i></button><button data-v="office3" disabled><div class="ph">🏙️</div><span data-i="t_office3"></span><i data-i="soon"></i></button></div>
  <div class="row"><span data-i="mode"></span><div class="chips" id="mode" data-v="1"><button data-v="1" data-i="m1"></button><button data-v="2" data-i="m2"></button></div></div>
  <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="0"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
  <button class="b" id="start" data-i="play"></button>
@@ -140,7 +143,7 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
-vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',skill:'Thẻ kỹ năng (Công sở, Văn phòng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'',soon:'sắp có',sec_set:'⚙ Tùy chỉnh',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
+vi:{menu:'☰ Menu',lang:'Ngôn ngữ',theme:'Bối cảnh',t_village:'Làng quê',t_mh3:'Sân gạch 3D',t_mh1:'Mô hình đất',t_mh2:'Mô hình sân gạch',t_villa:'Biệt phủ',t_office:'Công sở',t_office2:'Văn phòng',t_office3:'Tầng thượng',skill:'Thẻ kỹ năng (Công sở, Văn phòng)',sk_tc:'Tăng ca',sk_np:'Nghỉ phép',sk_dc:'Điều chuyển',sk_tc_d:'Đi thêm một lượt ngay sau lượt này',sk_np_d:'Cho một nhà của đối thủ nghỉ: họ không được bốc nhà đó ở lượt tới',sk_dc_d:'Chuyển 1 người từ một nhà của bạn sang nhà bên cạnh, rồi đi như thường',sk_tc_on:n=>`⏰ ${n} dùng Tăng ca: được đi thêm một lượt`,sk_tc_go:n=>`⏰ Tăng ca: ${n} đi tiếp lượt nữa`,sk_np_pick:'🏖 Chọn một nhà có người của đối thủ để cho nghỉ phép',sk_np_on:n=>`🏖 ${n} cho một nhà đối thủ nghỉ phép 1 lượt`,sk_dc_pick:'🔁 Chọn một nhà của bạn, rồi bấm mũi tên để chuyển 1 người',sk_dc_on:n=>`🔁 ${n} điều chuyển 1 người sang nhà bên cạnh`,sk_dc_bad:'Không chuyển vào ô quan được, chọn hướng kia',sk_cancel:'Đã huỷ thẻ',tag_3d:'3D · xoay được',tag_rot:'3D · xoay được',tag_fix:'',soon:'sắp có',sec_set:'⚙ Tùy chỉnh',sec_how:'❓ Cách chơi',diff:'Độ khó máy',d0:'Dễ (ngẫu nhiên)',d1:'Vừa',d3:'Khó',quanNon:'Luật "quan non"',on:'Bật',off:'Tắt',first:'Ai đi trước',f0:'Bạn',f1:'Máy',
 mode:'Chế độ',m1:'Chơi với máy',m2:'2 người chung máy',snd:'Âm thanh',s0:'Tắt',s1:'Gỗ & tre',s2:'Đàn & sáo',s3:'Trống hội',s4:'Quan họ',p1:'Người 1',p2:'Người 2',
 bg:'Nền',bg_lang:'Đồng lúa',bg_cho:'Chợ huyện',bg_bt:'Biệt thự ven hồ',bg_pho:'Phố trung tâm',bg_vpn:'Tầng văn phòng',bg_go:'Bàn gỗ',bg_chieu:'Chiếu tre',
 play:'Ván mới',resume:'Tiếp tục ván đang chơi',again:'Chơi lại',you:'Bạn',cpu:'Máy',dan:'dân',quan:'quan',
@@ -150,7 +153,7 @@ pick:(w,n)=>`${w} nhấc ${n} quân và rải`,eat:(w,d,q)=>`${w} ăn ${d} dân$
 empty:(w,debt)=>`${w} hết quân: ${debt?'vay':'lấy'} 5 dân rải vào 5 ô`,
 win:(a,b)=>`🎉 Bạn thắng ${a} – ${b}`,win2:(n,a,b)=>`🎉 ${n} thắng ${a} – ${b}`,turn2:(n,p)=>`Lượt ${n}: bấm vào ô số ${p?'XANH ở hàng trên':'ĐỎ ở hàng dưới'}`,sub2:(a,b)=>`Người 1: ${a} điểm, Người 2: ${b} điểm`,lose:(a,b)=>`Máy thắng ${b} – ${a}`,draw:a=>`Hòa ${a} – ${a}`,
 sub:(a,b)=>`Bạn ${a} điểm, máy ${b} điểm`,pts:'điểm'},
-en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',skill:'Skill cards (Office themes)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'',soon:'coming soon',sec_set:'⚙ Settings',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
+en:{menu:'☰ Menu',lang:'Language',theme:'Theme',t_village:'Village',t_mh3:'Brick yard 3D',t_mh1:'Clay model',t_mh2:'Brick model',t_villa:'Villa',t_office:'Office',t_office2:'Office floor',t_office3:'Rooftop office',skill:'Skill cards (Office themes)',sk_tc:'Overtime',sk_np:'Day off',sk_dc:'Transfer',sk_tc_d:'Take one more turn right after this one',sk_np_d:'Give an opponent house a day off: they cannot pick it next turn',sk_dc_d:'Move 1 person from one of your houses to the next house, then play as usual',sk_tc_on:n=>`⏰ ${n} used Overtime: one extra turn`,sk_tc_go:n=>`⏰ Overtime: ${n} plays again`,sk_np_pick:'🏖 Pick an opponent house with people to give it a day off',sk_np_on:n=>`🏖 ${n} gave an opponent house a day off`,sk_dc_pick:'🔁 Pick one of your houses, then an arrow to move 1 person',sk_dc_on:n=>`🔁 ${n} transferred 1 person next door`,sk_dc_bad:'Cannot move into a mandarin square, pick the other way',sk_cancel:'Card cancelled',tag_3d:'3D · rotatable',tag_rot:'3D · rotatable',tag_fix:'',soon:'coming soon',sec_set:'⚙ Settings',sec_how:'❓ How to play',diff:'AI level',d0:'Easy (random)',d1:'Normal',d2:'',d3:'Hard',quanNon:'"Young mandarin" rule',on:'On',off:'Off',first:'Who starts',f0:'You',f1:'Computer',
 mode:'Mode',m1:'vs Computer',m2:'2 players',snd:'Sound',s0:'Off',s1:'Wood & bamboo',s2:'Zither & flute',s3:'Festival drums',s4:'Quan họ folk',p1:'Player 1',p2:'Player 2',
 bg:'Backdrop',bg_lang:'Rice fields',bg_cho:'District market',bg_bt:'Lakeside villas',bg_pho:'City square',bg_vpn:'Office floor',bg_go:'Wooden table',bg_chieu:'Bamboo mat',
 play:'New game',resume:'Resume game',again:'Play again',you:'You',cpu:'CPU',dan:'peasants',quan:'mandarins',
@@ -254,13 +257,17 @@ const DAN_H={dan_nam:.78,dan_nu:.78,dan_cu_ong:.78,dan_cu_ba:.76,dan_tre_em:.64,
 let decor,decor3,arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
 /* ===== theme: làng quê (3D) hoặc mô hình (ảnh bàn cờ nghiêng + quân đặt lên ảnh) ===== */
 let THEME='village';
-const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_ban_cs.webp',office2:'mh_ban_vp.webp'};
+const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_canh_cs.webp',office2:'mh_canh_vp.webp',office3:'mh_canh_vpt.webp'};
 // toạ độ ô trên từng ảnh bàn (hệ 1360x765); bản Biệt phủ / Công sở rộng hơn bản sân gạch
 const MHC_W={top:[[972,305],[822,305],[678,305],[532,305],[383,305]],bot:[[365,450],[520,450],[680,450],[838,450],[998,450]],q:{0:[1100,400],6:[258,400]},hwD:58,hwQ:62};
-const MHCS={villa:MHC_W,office:MHC_W,office2:{top:[[940,312],[812,312],[683,312],[553,312],[420,312]],bot:[[390,470],[533,470],[681,470],[828,470],[975,470]],q:{0:[1095,335],6:[255,365]},hwD:54,hwQ:58}};
+// ảnh cảnh liền bàn (18/12): toạ độ theo pixel ảnh gốc 1493x640
+const MHCS={villa:MHC_W,
+ office:{w:1493,h:640,top:[[1020,338],[885,338],[750,338],[612,338],[475,338]],bot:[[425,398],[585,398],[748,398],[910,398],[1068,398]],q:{0:[1270,425],6:[225,425]},hwD:52,hwQ:62},
+ office2:{w:1493,h:640,top:[[1027,285],[885,285],[745,285],[605,285],[467,285]],bot:[[432,470],[589,470],[745,470],[900,470],[1064,470]],q:{0:[1190,330],6:[300,340]},hwD:60,hwQ:64},
+ office3:{w:1493,h:640,top:[[990,270],[869,270],[746,270],[625,270],[500,270]],bot:[[472,430],[612,430],[748,430],[882,430],[1022,430]],q:{0:[1150,320],6:[300,330]},hwD:56,hwQ:60}};
 // nhân vật theo theme (có ảnh thì dùng, chưa có thì dùng nhân vật làng quê)
 const CHARS={villa:{dan:['bp_dan_quan_gia','bp_dan_giup_viec','bp_dan_lam_vuon','bp_dan_dau_bep','bp_dan_be_trai','bp_dan_be_gai'],quan:'bp_quan'},
- office:{dan:['cs_dan_nhan_vien_nam','cs_dan_nhan_vien_nu','cs_dan_bao_ve','cs_dan_thuc_tap','cs_dan_lao_cong','cs_dan_giao_hang'],quan:'cs_quan'}};CHARS.office2=CHARS.office;
+ office:{dan:['cs_dan_nhan_vien_nam','cs_dan_nhan_vien_nu','cs_dan_bao_ve','cs_dan_thuc_tap','cs_dan_lao_cong','cs_dan_giao_hang'],quan:'cs_quan'}};CHARS.office2=CHARS.office3=CHARS.office;
 const danSet=()=>{const c=CHARS[THEME];return c&&c.dan.every(n=>TEX[n])?c.dan:DAN};
 const quanName=()=>{const c=CHARS[THEME];return c&&TEX[c.quan]?c.quan:'quan'};
 const dH=n=>DAN_H[n]||(/be_|tre_em/.test(n)?.64:.78);
@@ -274,8 +281,9 @@ const MHC={top:[[932,305],[805,305],[680,305],[555,305],[428,305]],bot:[[387,452
 const ray2=new THREE.Raycaster(),m2=new THREE.Vector2();
 function groundAt(px,py){m2.set(px/AW*2-1,-(py/AH)*2+1);ray2.setFromCamera(m2,camera);const o=ray2.ray.origin,d=ray2.ray.direction,t=-o.y/d.y;return[o.x+d.x*t,o.z+d.z*t]}
 // cỡ (s) và tâm dọc (y) của bàn cờ ảnh theo bối cảnh, để bàn khớp với nền
-const MHP={villa:{s:0.93,y:0.585},office:{s:0.93,y:0.585},office2:{s:1.08,y:0.635}};
-function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y},asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
+const MHP={villa:{s:0.93,y:0.585},office:{s:0.93,y:0.585},office2:{full:1,asp:1493/640},office3:{full:1,asp:1493/640}};
+MHP.office={full:1,asp:1493/640};
+function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.max(AW*1.12,AH*P.asp*0.9),H=W/P.asp;return{x:(AW-W)/2,y:(AH-H)/2,W,H}}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
 let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
 function mhMat(R){const ox=R.W*0.5,oy=R.H*0.54,P=new DOMMatrix();P.m34=-1/(R.W*1.5);
  return new DOMMatrix().translate(ox,oy).multiply(P).rotateAxisAngle(0,1,0,MHYAW*180/Math.PI).translate(-ox,-oy)}
@@ -283,7 +291,7 @@ function mhLayout(){camera.updateMatrixWorld();const R=mhRect(),bd=$('board');
  bd.style.left=R.x+'px';bd.style.top=R.y+'px';bd.style.width=R.W+'px';bd.style.height=R.H+'px';
  bd.style.transform=`perspective(${R.W*1.5}px) rotateY(${MHYAW}rad)`;const M=mhMat(R);
  const T=(lx,ly)=>{const p=M.transformPoint(new DOMPoint(lx,ly,0,1));return[R.x+p.x/p.w,R.y+p.y/p.w]};
- const L=[];const add=(i,x,y,hw)=>{const lx=x/1360*R.W,ly=y/765*R.H,w=hw/1360*R.W,[px,py]=T(lx,ly),[ax,ay]=T(lx-w,ly),[cx,cy]=T(lx+w,ly),g=groundAt(px,py),a=groundAt(ax,ay),c=groundAt(cx,cy);
+ const L=[];const C0=MHCS[THEME]||MHC,CW=C0.w||1360,CH=C0.h||765;const add=(i,x,y,hw)=>{const lx=x/CW*R.W,ly=y/CH*R.H,w=hw/CW*R.W,[px,py]=T(lx,ly),[ax,ay]=T(lx-w,ly),[cx,cy]=T(lx+w,ly),g=groundAt(px,py),a=groundAt(ax,ay),c=groundAt(cx,cy);
   L[i]={x:g[0],z:g[1],k:Math.hypot(c[0]-a[0],c[1]-a[1])/2}};
  const C=MHCS[THEME]||MHC;C.top.forEach((p,j)=>add(1+j,p[0],p[1],C.hwD));C.bot.forEach((p,j)=>add(7+j,p[0],p[1],C.hwD));
  add(0,...C.q[0],C.hwQ);add(6,...C.q[6],C.hwQ);placeCells(L)}
@@ -294,15 +302,15 @@ function placeCells(L){
  for(const m of khoaPlanes){const l=L[m.userData.idx];m.position.set(l.x,0.022,l.z);m.scale.set(l.k,l.k,1)}}
 function relayout(){if(IMG()){controls.update();mhLayout()}else placeCells(cells3.map((_,i)=>{const p=cellPosT(i);return{x:p[0],z:p[1],k:1}}))}
 // nền hiện đại: mỗi bối cảnh hiện đại nhớ nền riêng, mặc định là nền hợp với nó (nếu đã có ảnh)
-const MBG={villa:'bt',office:'pho',office2:'vpn'},BGL={bt:false,pho:false,vpn:false};
+const MBG={villa:'bt',office:'fcs',office2:'fvp',office3:'fvpt'},BGL={bt:false,pho:false,vpn:false};
 const bgKey=()=>MBG[THEME]?'oaqBg_'+THEME:'oaqBg';
 // mỗi bối cảnh gắn cố định một nền (người dùng 17/12: bỏ mục chọn nền)
-const THBG={village:'lang',mh1:'lang',mh2:'cho',mh3:'cho',villa:'bt',office:'pho',office2:'vpn'};
+const THBG={village:'lang',mh1:'lang',mh2:'cho',mh3:'cho',villa:'bt',office:'fcs',office2:'fvp',office3:'fvpt'};
 function applyBg(){let v=THBG[THEME]||'lang';if(v in BGL&&!BGL[v])v='cho';
- setChip('bg',v);for(const k of['cho','go','chieu','bt','pho','vpn'])$('app').classList.toggle(k,v===k&&(k!=='cho'||BGOK)&&(!(k in BGL)||BGL[k]));$('app').classList.toggle('lang',IMG()&&v==='lang')}
+ setChip('bg',v);for(const k of['cho','go','chieu','bt','pho','vpn','fcs','fvp','fvpt'])$('app').classList.toggle(k,v===k&&(k!=='cho'||BGOK)&&(!(k in BGL)||BGL[k]));$('app').classList.toggle('lang',IMG()&&v==='lang')}
 let BGOK=false,THEME_SAVED=null;
 // Biệt phủ / Công sở: tự mở khi đã có ảnh bàn cờ, chưa có thì hiện "sắp có"
-for(const [th,f] of [['villa','mh_ban_bp.webp'],['office','mh_ban_cs.webp'],['office2','mh_ban_vp.webp']]){const im=new Image();im.onload=()=>{const b=document.querySelector(`#theme button[data-v="${th}"]`);b.disabled=false;b.querySelector('.ph').outerHTML=`<img src="${A+f}" alt="">`;b.querySelector('i').dataset.i='tag_fix';b.querySelector('i').textContent=t('tag_fix');if(THEME_SAVED===th&&world)applyTheme(th)};im.src=A+f}
+for(const [th,f] of [['villa','mh_ban_bp.webp'],['office','mh_canh_cs.webp'],['office2','mh_canh_vp.webp'],['office3','mh_canh_vpt.webp']]){const im=new Image();im.onload=()=>{const b=document.querySelector(`#theme button[data-v="${th}"]`);b.disabled=false;b.querySelector('.ph').outerHTML=`<img src="${A+f}" alt="">`;b.querySelector('i').dataset.i='tag_fix';b.querySelector('i').textContent=t('tag_fix');if(THEME_SAVED===th&&world)applyTheme(th)};im.src=A+f}
 $('rowBg').style.display='none';for(const [k,f] of [['bt','nen_biet_thu.jpg'],['pho','nen_pho.jpg'],['vpn','nen_van_phong.jpg']]){const im=new Image();im.onload=()=>{BGL[k]=true;document.querySelector(`#bg button[data-v="${k}"]`).style.display='';applyBg()};im.src=A+f}
 {const im=new Image();im.onload=()=>{BGOK=true;applyBg()};im.src=A+'nen_cho_huyen.jpg'}
 function applyTheme(th){THEME=th;try{localStorage.oaqTheme=th}catch(_){}
@@ -422,7 +430,7 @@ function tick(now){
 /* ================= luật ================= */
 let G=null,humanResolve=null,selected=null,turnNow=0,sessionId=0;
 const own=p=>p===0?[7,8,9,10,11]:[1,2,3,4,5];
-function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').dataset.v==='1',sk:$('skill').dataset.v==='1'&&['office','office2'].includes(THEME),cards:[{tc:1,np:1,dc:1},{tc:1,np:1,dc:1}],lock:[-1,-1],extra:[0,0]}}
+function newState(){const cs=[];for(let i=0;i<12;i++)cs.push(isQ(i)?{d:0,q:1}:{d:5,q:0});return{cells:cs,dan:[0,0],quan:[0,0],quanNon:$('non').dataset.v==='1',sk:$('skill').dataset.v==='1'&&['office','office2','office3'].includes(THEME),cards:[{tc:1,np:1,dc:1},{tc:1,np:1,dc:1}],lock:[-1,-1],extra:[0,0]}}
 const capturable=(S,i)=>{const c=S.cells[i];return !(c.q>0&&S.quanNon&&c.d<5)};
 function* moveGen(S,p,start,dir){
  const nx=i=>(i+dir+12)%12;
