@@ -55,5 +55,13 @@ Prompt trong `docs/gemini-prompts-biet-phu-hoat-anh.md`, vẽ bằng Gemini (Nan
 | `fx_lap_lanh_vang.png` | 5 | 4 hiệu ứng vàng: sao 4 cánh, cụm 5 ngôi sao, vòng lấp lánh, mấy đồng xu | 4 món chung một tấm chưa cắt. Tham chiếu phong cách: `dan_nam.png` |
 | `bp_bieu_tuong.png` | 6 | 4 huy hiệu tròn viền kem, chỉ vàng: bể bơi, vườn hoa, nhà kính, két sắt | 4 món chung một tấm chưa cắt. Mặt số két sắt chỉ có vạch, không số |
 
+## Văn phòng: sự kiện và đồ cầm tay
+
+Prompt trong `docs/gemini-prompts-van-phong-su-kien.md`, vẽ bằng Gemini (Nano Banana 3, style golden_hour_anime, 16:9, 2K) ngày 18/12/2026 trên nền hồng sen `#FF00FF`, rồi tách nền thành PNG trong suốt thật (cách tách ghi trong tài liệu prompt). Đã xoá dấu sao Gemini cùng nền.
+
+| File | Mục | Nội dung | Ghi chú |
+|---|---|---|---|
+| `vp_bieu_tuong.png` | 1 | 4 huy hiệu tròn viền vàng: cúp điện, deadline, hộp phạt, thăng chức | 2720x1530, nền trong suốt, đạt ngay lần đầu. 4 huy hiệu cùng cỡ 582x582, cách đều 646 px (x = 100, 746, 1392, 2038; y = 474). Hộp phạt đứng trên mảng cỏ nhỏ trong huy hiệu. Tham chiếu: `bp_bieu_tuong.png` |
+
 ## Còn thiếu
 Chưa có trong chat Gemini: A2 `dan_nu.png` (prompt có nhưng Gemini không ra ảnh), `o_dan_top.png`, `huong_ten.png`, bộ nút trống không chữ.
