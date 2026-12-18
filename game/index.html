@@ -552,7 +552,8 @@ function pickAt(cx,cy){[cx,cy]=toApp(cx,cy);mouse.set(cx/AW*2-1,-(cy/AH)*2+1);ra
 const canPick=i=>i!==null&&humanResolve&&!skBusy&&own(turnNow).includes(i)&&G.cells[i].d>0&&(cardMode==='dc'||movesOf(G,turnNow).some(m=>m[0]===i));
 const canTarget=i=>cardMode==='np'?(i!==null&&humanResolve&&own(1-turnNow).includes(i)&&G.cells[i].d>0):canPick(i);
 const ptrs=new Map();const sph=new THREE.Spherical(),off=new THREE.Vector3();
-function rotateBy(dx,dy){if(IMG()){const y=Math.max(-0.36,Math.min(0.36,MHYAW+dx*0.004));if(y!==MHYAW){MHYAW=y;if(!rafP){rafP=1;requestAnimationFrame(()=>{rafP=0;mhLayout()})}}return}off.copy(camera.position).sub(controls.target);sph.setFromVector3(off);
+function rotateBy(dx,dy){if(IMG()){if((MHP[THEME]||{}).full)return; // cảnh hiện đại cố định, không nghiêng (người dùng 18/12)
+ const y=Math.max(-0.36,Math.min(0.36,MHYAW+dx*0.004));if(y!==MHYAW){MHYAW=y;if(!rafP){rafP=1;requestAnimationFrame(()=>{rafP=0;mhLayout()})}}return}off.copy(camera.position).sub(controls.target);sph.setFromVector3(off);
  sph.theta=Math.max(-0.9,Math.min(0.9,sph.theta-dx*0.006));sph.phi=Math.max(0.5,Math.min(1.15,sph.phi-dy*0.006));
  off.setFromSpherical(sph);camera.position.copy(controls.target).add(off)}
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];ptrs.set(e.pointerId,[e.clientX,e.clientY])});
