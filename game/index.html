@@ -48,7 +48,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 .chips button.on{background:linear-gradient(#c8372a,#8e1c12);border-color:var(--gold);color:#fff3d6}
 .chips button:disabled{opacity:.45;cursor:default}
 .lbl{font-weight:800;font-size:calc(15px*var(--u)*1.1);text-align:left;margin:calc(6px*var(--u)) 0 calc(4px*var(--u))}
-.chips.cards{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:calc(8px*var(--u));width:100%;padding:2px 2px 6px;scroll-snap-type:x proximity;touch-action:none;scrollbar-width:thin;scrollbar-color:#f3c96988 #0000}
+.chips.cards{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:calc(8px*var(--u));width:100%;padding:2px 2px 6px;scroll-snap-type:x proximity;touch-action:none;scrollbar-width:none}
+.chips.cards::-webkit-scrollbar{display:none}
+.thbar{position:relative;height:4px;border-radius:99px;background:#ffffff1f;margin:2px 2px 0}.thbar i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:var(--gold);box-shadow:0 0 6px #f3c96988}
 .chips.cards button{flex:0 0 calc(168px*var(--u)*1.1);scroll-snap-align:start}
 .cards i:empty{display:none}
 .moreRow{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u));margin-top:calc(8px*var(--u))}
@@ -117,7 +119,7 @@ button.b:active{transform:scale(.98)}
 <div class="ov" id="menu"><div class="card pill">
  <img class="logo" src="assets/logo.webp" alt="Ô ĂN QUAN">
  <div class="lbl" data-i="theme"></div>
- <div class="chips cards" id="theme" data-v="village"><button data-v="village"><img src="assets/th_village.webp" alt=""><span data-i="t_village"></span><i data-i="tag_3d"></i></button><button data-v="mh3"><img src="assets/th_mh3.webp" alt=""><span data-i="t_mh3"></span><i data-i="tag_rot"></i></button><button data-v="mh1"><img src="assets/th_mh1.webp" alt=""><span data-i="t_mh1"></span><i data-i="tag_fix"></i></button><button data-v="mh2"><img src="assets/th_mh2.webp" alt=""><span data-i="t_mh2"></span><i data-i="tag_fix"></i></button><button data-v="villa" disabled><div class="ph">🏛️</div><span data-i="t_villa"></span><i data-i="soon"></i></button><button data-v="office" disabled><div class="ph">🏢</div><span data-i="t_office"></span><i data-i="soon"></i></button><button data-v="office2" disabled><div class="ph">💼</div><span data-i="t_office2"></span><i data-i="soon"></i></button><button data-v="office3" disabled><div class="ph">🏙️</div><span data-i="t_office3"></span><i data-i="soon"></i></button></div>
+ <div class="chips cards" id="theme" data-v="village"><button data-v="village"><img src="assets/th_village.webp" alt=""><span data-i="t_village"></span><i data-i="tag_3d"></i></button><button data-v="mh3"><img src="assets/th_mh3.webp" alt=""><span data-i="t_mh3"></span><i data-i="tag_rot"></i></button><button data-v="mh1"><img src="assets/th_mh1.webp" alt=""><span data-i="t_mh1"></span><i data-i="tag_fix"></i></button><button data-v="mh2"><img src="assets/th_mh2.webp" alt=""><span data-i="t_mh2"></span><i data-i="tag_fix"></i></button><button data-v="villa" disabled><div class="ph">🏛️</div><span data-i="t_villa"></span><i data-i="soon"></i></button><button data-v="office" disabled><div class="ph">🏢</div><span data-i="t_office"></span><i data-i="soon"></i></button><button data-v="office2" disabled><div class="ph">💼</div><span data-i="t_office2"></span><i data-i="soon"></i></button><button data-v="office3" disabled><div class="ph">🏙️</div><span data-i="t_office3"></span><i data-i="soon"></i></button></div><div class="thbar" id="thbar"><i></i></div>
  <div class="row"><span data-i="mode"></span><div class="chips" id="mode" data-v="1"><button data-v="1" data-i="m1"></button><button data-v="2" data-i="m2"></button></div></div>
  <div class="row" id="rowDiff"><span data-i="diff"></span><div class="chips" id="diff" data-v="0"><button data-v="0" data-i="d0"></button><button data-v="1" data-i="d1"></button><button data-v="3" data-i="d3"></button></div></div>
  <button class="b" id="start" data-i="play"></button>
@@ -595,6 +597,7 @@ function tryLandscape(){try{const el=document.documentElement;const p=el.request
  th.addEventListener('pointerdown',e=>{d={x:toApp(e.clientX,e.clientY)[0],s:th.scrollLeft,m:0}});
  addEventListener('pointermove',e=>{if(!d)return;const x=toApp(e.clientX,e.clientY)[0],dx=x-d.x;if(Math.abs(dx)>6)d.m=1;if(d.m)th.scrollLeft=d.s-dx});
  addEventListener('pointerup',()=>{if(d&&d.m){const c=e=>{e.stopPropagation();e.preventDefault()};th.addEventListener('click',c,{capture:true,once:true});setTimeout(()=>th.removeEventListener('click',c,{capture:true}),50)}d=null});
+ const bar=$('thbar').firstChild,upd=()=>{const W=th.scrollWidth,V=th.clientWidth;$('thbar').style.visibility=W>V+2?'':'hidden';bar.style.width=(V/W*100)+'%';bar.style.left=(W>V?th.scrollLeft/(W-V)*(100-V/W*100):0)+'%'};th.addEventListener('scroll',upd);addEventListener('resize',upd);setTimeout(upd,300);new MutationObserver(upd).observe(th,{subtree:true,attributes:true,childList:true});
  th.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){th.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
 /* ================= khởi động ================= */
 (async()=>{
