@@ -143,6 +143,11 @@ button.b:active{transform:scale(.98)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+// nền màn tải: ảnh toàn cảnh (docs/gemini-prompts-nen-man-tai.md); có file theo bối cảnh thì dùng, không thì dùng load_bg, chưa có thì giữ nền xanh
+{let th='village';try{th=localStorage.oaqTheme||'village'}catch(_){}
+ const per={village:'load_bg_lang',mh1:'load_bg_lang',mh2:'load_bg_cho',mh3:'load_bg_cho',villa:'load_bg_biet_phu',office:'load_bg_cong_so',office2:'load_bg_cong_so',office3:'load_bg_cong_so'};
+ const tryF=(list)=>{if(!list.length)return;const f=list[0],im=new Image();im.onload=()=>{$('load').style.background='linear-gradient(#0b1a2c66,#0b1a2cb0),url(assets/'+f+'.webp) center/cover no-repeat'};im.onerror=()=>tryF(list.slice(1));im.src='assets/'+f+'.webp'};
+ tryF([per[th]||'load_bg','load_bg'])}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= i18n ================= */
 const I18={
