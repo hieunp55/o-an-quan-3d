@@ -260,12 +260,12 @@ const DAN_H={dan_nam:.78,dan_nu:.78,dan_cu_ong:.78,dan_cu_ba:.76,dan_tre_em:.64,
 let decor,decor3,arrows=[],khoaPlanes=[],flashPlane,flashQ,world,cells3=[],labels=[],pickMeshes=[],selPlane,fxList=[],flyList=[];
 /* ===== theme: làng quê (3D) hoặc mô hình (ảnh bàn cờ nghiêng + quân đặt lên ảnh) ===== */
 let THEME='village';
-const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_canh_cs.webp',office2:'mh_canh_vp.webp',office3:'mh_canh_vpt.webp'};
+const IMG_TH={mh1:'mh_ban1.webp',mh2:'mh_ban2.webp',villa:'mh_ban_bp.webp',office:'mh_ban_cs.webp',office2:'mh_canh_vp.webp',office3:'mh_canh_vpt.webp'};
 // toạ độ ô trên từng ảnh bàn (hệ 1360x765); bản Biệt phủ / Công sở rộng hơn bản sân gạch
 const MHC_W={top:[[972,305],[822,305],[678,305],[532,305],[383,305]],bot:[[365,450],[520,450],[680,450],[838,450],[998,450]],q:{0:[1100,400],6:[258,400]},hwD:58,hwQ:62};
 // ảnh cảnh liền bàn (18/12): toạ độ theo pixel ảnh gốc 1493x640
 const MHCS={villa:MHC_W,
- office:{w:1493,h:640,top:[[1062,240],[905,240],[745,240],[588,240],[432,240]],bot:[[390,405],[568,405],[746,405],[925,405],[1102,405]],q:{0:[1200,225],6:[290,225]},hwD:62,hwQ:64},
+ office:MHC_W,
  office2:{w:1493,h:640,top:[[1027,285],[885,285],[745,285],[605,285],[467,285]],bot:[[432,470],[589,470],[745,470],[900,470],[1064,470]],q:{0:[1190,330],6:[300,340]},hwD:60,hwQ:64},
  office3:{w:1493,h:640,top:[[990,270],[869,270],[746,270],[625,270],[500,270]],bot:[[472,430],[612,430],[748,430],[882,430],[1022,430]],q:{0:[1150,320],6:[300,330]},hwD:56,hwQ:60}};
 // nhân vật theo theme (có ảnh thì dùng, chưa có thì dùng nhân vật làng quê)
@@ -288,6 +288,7 @@ const MHP={villa:{full:1,asp:1493/640},office:{s:0.93,y:0.585},office2:{full:1,a
 MHP.office={full:1,asp:1493/640};
 // nền và bàn cờ tách riêng (18/12): nền tĩnh vẽ quanh bàn theo ảnh khung docs/khung (vị trí bàn k lấy từ khung.json), kéo thì chỉ bàn nghiêng
 MHP.villa={full:1,asp:1492/640,sep:'mh_nen_bp.webp',k:{x:0.07578,y:-0.00547,w:0.84844,h:1.11395}};
+MHP.office={...MHP.villa,sep:'mh_nen_cs.webp'};
 function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.max(AW*1.12,AH*P.asp*0.9),H=W/P.asp,S={x:(AW-W)/2,y:(AH-H)/2,W,H};if(!P.sep)return S;const k=P.k,R={x:S.x+k.x*W,y:S.y+k.y*H,W:k.w*W,H:k.h*H,S};return R}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
 let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
 function mhMat(R){const ox=R.W*0.5,oy=R.H*0.54,P=new DOMMatrix();P.m34=-1/(R.W*1.5);
