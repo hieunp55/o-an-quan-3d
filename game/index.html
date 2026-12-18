@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f6e2c;font-family:"B
 #app{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;transform-origin:0 0;background:linear-gradient(#0000,#0002),#4f6e2c url(assets/nen_lang.jpg) center/cover no-repeat}
 #app.mh3{background:linear-gradient(#0000,#0002),#4f6e2c url(assets/nen_lang.jpg) center/cover no-repeat}
 #app.mh{background:url(assets/mh_nen.jpg) center/cover no-repeat,radial-gradient(ellipse at 50% 48%,#f6ebd2 0%,#dcc79f 62%,#b99a68 100%)}
-#board{transform-origin:50% 54%;position:absolute;display:none;pointer-events:none;max-width:none;filter:drop-shadow(0 10px 12px #4a2e1255)}#app.mh #board{display:block}#scene{position:absolute;display:none;pointer-events:none;max-width:none}#app.mh.full #scene{display:block}#app.full #board{filter:none}
+#board{transform-origin:50% 54%;position:absolute;display:none;pointer-events:none;max-width:none;filter:drop-shadow(0 10px 12px #4a2e1255)}#app.mh #board{display:block}
 #app.go{background:url(assets/mh3_nen.jpg) center/cover no-repeat,#c9a46a}
 #app.chieu{background:url(assets/mh3_nen_chieu.jpg) center/cover no-repeat,#6b4a2a}
 #app.cho{background:linear-gradient(#0000,#0002),#7a5a3a url(assets/nen_cho_huyen.jpg) center/cover no-repeat}
@@ -111,7 +111,7 @@ button.b:active{transform:scale(.98)}
 </style></head><body>
 <div id="app">
 <div id="load"><div class="lw"><img src="assets/logo.webp" alt="Ô ĂN QUAN"><div class="t3">3D</div><div class="lbar"><i id="lbar"></i></div><div class="lp"><span id="lmsg">Đang chuẩn bị bàn cờ…</span> <span id="pc">0%</span></div></div></div>
-<script>(function(){var a=document.getElementById("app"),r=innerHeight>innerWidth*1.02;if(r){a.style.width=innerHeight+"px";a.style.height=innerWidth+"px";a.style.transform="translateX("+innerWidth+"px) rotate(90deg)"}try{if(localStorage.oaqLang==="en")document.getElementById("lmsg").textContent="Setting up the board…"}catch(e){}})()</script><img id="scene" alt=""><img id="board" alt=""><canvas id="c"></canvas>
+<script>(function(){var a=document.getElementById("app"),r=innerHeight>innerWidth*1.02;if(r){a.style.width=innerHeight+"px";a.style.height=innerWidth+"px";a.style.transform="translateX("+innerWidth+"px) rotate(90deg)"}try{if(localStorage.oaqLang==="en")document.getElementById("lmsg").textContent="Setting up the board…"}catch(e){}})()</script><img id="board" alt=""><canvas id="c"></canvas>
 <div id="msg" class="pill"></div><div id="hint" class="pill"></div>
 <div class="panel" id="p1"></div><div class="panel" id="p0"></div>
 <div class="skb" id="sk1" style="display:none"></div><div class="skb" id="sk0" style="display:none"></div>
@@ -286,15 +286,13 @@ function groundAt(px,py){m2.set(px/AW*2-1,-(py/AH)*2+1);ray2.setFromCamera(m2,ca
 // cỡ (s) và tâm dọc (y) của bàn cờ ảnh theo bối cảnh, để bàn khớp với nền
 const MHP={villa:{full:1,asp:1493/640},office:{s:0.93,y:0.585},office2:{full:1,asp:1493/640},office3:{full:1,asp:1493/640}};
 MHP.office={full:1,asp:1493/640};
-// ảnh cảnh liền bàn: chỉ phần bàn cờ (đa giác CUT, pixel ảnh 1493x640) nghiêng khi kéo, nền đứng yên (lớp _nen do scripts/build_canh_tach.py sinh)
-const CUT={"villa":[[0,178],[385,178],[385,128],[1095,128],[1095,178],[1493,178],[1493,640],[0,640]],"office":[[0,122],[372,122],[372,66],[1122,66],[1122,122],[1493,122],[1493,640],[0,640]],"office2":[[80,185],[200,185],[200,115],[440,115],[440,185],[1420,185],[1420,565],[80,565]],"office3":[[165,190],[1335,190],[1335,525],[165,525]]};
 function mhRect(){const P=MHP[THEME]||{s:1,y:MH_Y};if(P.full){const W=Math.max(AW*1.12,AH*P.asp*0.9),H=W/P.asp;return{x:(AW-W)/2,y:(AH-H)/2,W,H}}const asp=2048/1152;let W=AW*1.04*P.s;if(W/asp>AH*1.4*P.s)W=AH*1.4*P.s*asp;const H=W/asp;return{x:(AW-W)/2,y:AH*P.y-0.54*H,W,H}}
 let MHYAW=0,rafP=0;const MH_Y=0.6; // tâm bàn cờ ảnh theo chiều dọc màn hình (lớn hơn = gần người chơi hơn)
 function mhMat(R){const ox=R.W*0.5,oy=R.H*0.54,P=new DOMMatrix();P.m34=-1/(R.W*1.5);
  return new DOMMatrix().translate(ox,oy).multiply(P).rotateAxisAngle(0,1,0,MHYAW*180/Math.PI).translate(-ox,-oy)}
 function mhLayout(){camera.updateMatrixWorld();const R=mhRect(),bd=$('board');
  bd.style.left=R.x+'px';bd.style.top=R.y+'px';bd.style.width=R.W+'px';bd.style.height=R.H+'px';
- bd.style.transform=`perspective(${R.W*1.5}px) rotateY(${MHYAW}rad)`;const sc=$('scene'),cu=CUT[THEME];if(cu){sc.style.left=R.x+'px';sc.style.top=R.y+'px';sc.style.width=R.W+'px';sc.style.height=R.H+'px';bd.style.clipPath='polygon('+cu.map(p=>(p[0]/14.93).toFixed(2)+'% '+(p[1]/6.4).toFixed(2)+'%').join(',')+')'}else bd.style.clipPath='';const M=mhMat(R);
+ bd.style.transform=`perspective(${R.W*1.5}px) rotateY(${MHYAW}rad)`;const M=mhMat(R);
  const T=(lx,ly)=>{const p=M.transformPoint(new DOMPoint(lx,ly,0,1));return[R.x+p.x/p.w,R.y+p.y/p.w]};
  const L=[];const C0=MHCS[THEME]||MHC,CW=C0.w||1360,CH=C0.h||765;const add=(i,x,y,hw)=>{const lx=x/CW*R.W,ly=y/CH*R.H,w=hw/CW*R.W,[px,py]=T(lx,ly),[ax,ay]=T(lx-w,ly),[cx,cy]=T(lx+w,ly),g=groundAt(px,py),a=groundAt(ax,ay),c=groundAt(cx,cy);
   L[i]={x:g[0],z:g[1],k:Math.hypot(c[0]-a[0],c[1]-a[1])/2}};
@@ -322,7 +320,7 @@ function applyTheme(th){THEME=th;try{localStorage.oaqTheme=th}catch(_){}
  setChip('theme',th);const img=IMG();$('app').classList.toggle('mh',img);$('app').classList.toggle('mh3',th==='mh3');controls.enableZoom=!img;
  if(!world)return;decor.visible=th==='village';decor3.visible=th==='mh3';
  MHYAW=0;
- $('app').classList.toggle('full',img&&!!CUT[th]);if(img){$('board').src=A+IMG_TH[th];if(CUT[th])$('scene').src=A+IMG_TH[th].replace('.webp','_nen.webp');camera.position.copy(controls.target).add(new THREE.Vector3(0,.76,.65))}
+ if(img){$('board').src=A+IMG_TH[th];camera.position.copy(controls.target).add(new THREE.Vector3(0,.76,.65))}
  fitCamera();selSkin(img);applyBg();
  if(G)refreshAll()}
 let selV=null;
